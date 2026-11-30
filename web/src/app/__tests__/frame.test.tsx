@@ -3,13 +3,20 @@ import { translate } from "@/src/shared/i18n";
 import { placePageActions } from "@forgen-team/ui";
 import { withAppSettings } from "../actionLayout";
 import { toAppActions } from "../PageActions";
-import { backFallbackFor, pageWidthFor, usesGeneration } from "../frame";
+import { backFallbackFor, pageWidthFor, shellPageWidthFor, usesGeneration } from "../frame";
 import { messages } from "../i18n";
 import { titleKeyFor } from "../titles";
 
 const t = translate(messages, "ko");
 
 describe("frame rules", () => {
+  it("shell title-row width = body width; today caps at 1440 (TodayColumns) though its Page is full", () => {
+    expect(shellPageWidthFor("/")).toBe("today");
+    expect(shellPageWidthFor("")).toBe("today");
+    expect(shellPageWidthFor("/settings")).toBe(pageWidthFor("/settings"));
+    expect(shellPageWidthFor("/lectures/3")).toBe("full");
+  });
+
   it("picks the page width from the path", () => {
     expect(pageWidthFor("/")).toBe("full");
     expect(pageWidthFor("/map")).toBe("full");

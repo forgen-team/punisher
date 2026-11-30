@@ -13,6 +13,8 @@ export interface WitemsRuntime {
   setTitle(title: string | null): void;
   /** shell page subtitle under the title (ctx.setSubtitle, witems#54) — undefined when the shell predates it */
   setSubtitle?: (subtitle: string | null) => void;
+  /** shell title row width = this screen's Page width (ctx.setPageWidth, witems#67) — undefined when the shell predates it */
+  setPageWidth?: (width: "narrow" | "default" | "wide" | "reading" | "today" | "full" | null) => void;
   /** shell page actions (ctx.setActions) — undefined when the shell predates it */
   setActions?: (actions: ShellAction[] | null) => void;
   /** shell ⌘K commands (ctx.setCommands) — undefined when the shell predates it */

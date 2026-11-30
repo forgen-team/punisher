@@ -33,6 +33,9 @@ export interface AppCommand {
   shortcut?: string;
 }
 
+/** ctx.setPageWidth 값 — ui Page width 이름 + 오늘 홈 "today"(1440) */
+export type ShellPageWidth = "narrow" | "default" | "wide" | "reading" | "today" | "full";
+
 export interface AppContext {
   contract: 1;
   app: string;
@@ -48,6 +51,11 @@ export interface AppContext {
   setTitle(title: string | null): void;
   /** Optional: one line under the title (date, state) — null clears. Older shells lack it (witems#54). */
   setSubtitle?(subtitle: string | null): void;
+  /**
+   * Optional: the screen's body width — same names as ui Page width ("narrow"·"default"·"wide"·"reading"·"full", today "today").
+   * The shell ends its title/actions row at that width (witems#67). null = no cap. Older shells lack it.
+   */
+  setPageWidth?(width: ShellPageWidth | null): void;
   /**
    * Optional: numbers on the section menu (manifest nav.items) — keys are section paths { "/": n }, unknown
    * items and n ≤ 0 are ignored.

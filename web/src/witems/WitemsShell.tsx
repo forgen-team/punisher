@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { LocaleSync } from "@/src/entities/punisher";
 import { shellHasActions, shellHasCommands, witemsRuntime } from "@/src/shared/config/runtime";
 import { useTrackInAppNavigation } from "@/src/shared/lib/in-app-history";
@@ -7,6 +7,7 @@ import { actionsSignature, useScreenChrome } from "@/src/shared/lib/screen-chrom
 import { useSearchShortcut } from "@/src/shared/lib/shortcuts";
 import { useRouter } from "@/src/shared/lib/router";
 import { AppPage, useFrameActions, useFrameTitle } from "@/src/app/AppPage";
+import { shellPageWidthFor } from "@/src/app/frame";
 import { useAppCommands } from "@/src/app/commands";
 import { useSectionBadges } from "./sectionBadges";
 
@@ -34,6 +35,12 @@ export function WitemsShell() {
   useEffect(() => {
     witemsRuntime()?.setSubtitle?.(subtitle);
   }, [subtitle]);
+
+  // 셸 머리줄 폭 = 이 화면 본문 폭(ctx.setPageWidth, witems#67) — 넓은 화면에서 동작이 본문 끝에 붙게. 없는 셸이면 건너뛴다.
+  const { pathname } = useLocation();
+  useEffect(() => {
+    witemsRuntime()?.setPageWidth?.(shellPageWidthFor(pathname));
+  }, [pathname]);
 
   const actions = useFrameActions();
   const sent = useRef("");
