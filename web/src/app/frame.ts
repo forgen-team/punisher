@@ -15,6 +15,14 @@ export function pageWidthFor(pathname: string): PageWidth {
 }
 
 /**
+ * 셸 머리줄 폭(ctx.setPageWidth, witems#67) — 본문 Page 폭과 같은 값. 오늘("/")은 Page 가 full 이지만 본문(TodayColumns)이
+ * 1440 에서 막히므로(ui fg-page:has(.fg-today-cols)) 머리줄도 "today" 로 맞춘다.
+ */
+export function shellPageWidthFor(pathname: string): PageWidth | "today" {
+  return (pathname || "/") === "/" ? "today" : pageWidthFor(pathname);
+}
+
+/**
  * ← 가 주소로 바로 들어왔을 때 갈 곳(policy/20 §5 목적지 2) — 그 경로가 속한 섹션 첫 화면, 섹션 밖이면 처음("/").
  * 섹션 첫 화면이면 null(← 없음).
  */

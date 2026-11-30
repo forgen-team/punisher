@@ -41,7 +41,7 @@ vi.mock("@/src/pages", async () => {
 function mountAt(path: string, withSubtitle = true) {
   const runtime = {
     apiBase: "/apps-api/punisher/", portal: document.body, setTitle: vi.fn(), setActions: vi.fn(), setCommands: vi.fn(), setBadges: vi.fn(),
-    ...(withSubtitle ? { setSubtitle: vi.fn() } : {}),
+    ...(withSubtitle ? { setSubtitle: vi.fn(), setPageWidth: vi.fn() } : {}),
   };
   setWitemsRuntime(runtime);
   render(
@@ -90,6 +90,17 @@ describe("WitemsShell (inside the shell)", () => {
     expect(runtime.setSubtitle).toHaveBeenLastCalledWith(null);
     setWitemsRuntime(null);
     expect(() => mountAt("/", false)).not.toThrow();
+  });
+
+  it.each([
+    ["/", "today"],
+    ["/settings", "narrow"],
+    ["/settings/prompts", "wide"],
+    ["/history", "default"],
+    ["/map", "full"],
+  ])("tells the shell the body width so its title row ends where the body ends (%s → %s, witems#67)", (path, width) => {
+    const runtime = mountAt(path);
+    expect(runtime.setPageWidth).toHaveBeenLastCalledWith(width);
   });
 
   it("leaves the settings action out on the settings screen", () => {
