@@ -95,7 +95,8 @@ describe("WitemsShell (inside the shell)", () => {
   it.each([
     ["/", "today"],
     ["/settings", "default"],
-    ["/inquiries/1", "default"],
+    ["/inquiries/1", "reading"],
+    ["/lectures/1", "reading"],
     ["/settings/prompts", "split"],
     ["/history", "split"],
     ["/map", "full"],

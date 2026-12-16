@@ -26,6 +26,7 @@ interface LectureLayoutProps {
  * - lg~2xl: 접은 목차(아이콘 + 섹션 점) | 본문 | 보조 열(w-72) — 1024~1279 에서는 본문이 가독 폭보다 좁아질 수 있다
  * - 2xl 이상: 펼친 목차(w-56) | 본문 | 보조 열(w-80)
  * 목차가 없을 때(생성 시작 직후)도 열 자리는 그대로 둬서 섹션이 생길 때 본문이 옆으로 밀리지 않게 한다.
+ * 세 열은 시작선(왼쪽)에 붙고 남는 폭은 오른쪽에 둔다(policy/20 §7 개정 4 — 본문을 가운데 띄우지 않는다). 강의·해설 공통.
  */
 export function LectureLayout({ sections, totalMinutes, activeAnchor, assist, children }: LectureLayoutProps) {
   const t = useT(messages);
@@ -41,7 +42,7 @@ export function LectureLayout({ sections, totalMinutes, activeAnchor, assist, ch
         {hasToc && <SectionToc sections={sections} totalMinutes={totalMinutes} activeAnchor={activeAnchor} />}
       </aside>
       {/* 본문 폭·글자 배율: 설정 > 읽기(이 기기). 보통 = 42rem(max-w-2xl) */}
-      <article style={readingStyle} className="mx-auto w-full min-w-0 max-w-[var(--reading-measure,42rem)] pb-16">{children}</article>
+      <article style={readingStyle} className="w-full min-w-0 max-w-[var(--reading-measure,42rem)] pb-16">{children}</article>
       {assist && <aside className={`${STICKY} hidden w-72 lg:block 2xl:w-80`}>{assist}</aside>}
     </div>
   );

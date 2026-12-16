@@ -143,12 +143,14 @@ describe("AppShell (standalone frame)", () => {
     ["/history", "split", "split"],
     ["/map", "canvas", "full"],
     ["/settings", "read", "default"],
+    ["/inquiries/1", null, "full"],
   ])("frame class does not change between screens; the Page carries the kind (%s → %s)", (path, kind, width) => {
     renderAt(path);
     const frame = document.querySelector(".fg-frame") as HTMLElement;
     expect(frame.className).toBe("fg-frame fg-frame--default");
     expect(document.querySelector(".fg-page")).toHaveClass(`fg-page--${width}`);
-    expect(document.querySelector(".fg-page")).toHaveAttribute("data-page-kind", kind);
+    if (kind) { expect(document.querySelector(".fg-page")).toHaveAttribute("data-page-kind", kind); }
+    else { expect(document.querySelector(".fg-page")).not.toHaveAttribute("data-page-kind"); }
   });
 
   it("⌘K opens the palette with the shell's command list; a link command moves", () => {
