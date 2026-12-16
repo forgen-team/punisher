@@ -1,31 +1,59 @@
 import { describe, expect, it } from "vitest";
 import { translate } from "@/src/shared/i18n";
-import { placePageActions } from "@forgen-team/ui";
+import { PAGE_WIDTH_MAX, SHELL_FRAME_MAX, placePageActions, shellCenterClass } from "@forgen-team/ui";
 import { withAppSettings } from "../actionLayout";
 import { toAppActions } from "../PageActions";
-import { backFallbackFor, pageWidthFor, shellPageWidthFor, usesGeneration } from "../frame";
+import { backFallbackFor, pageKindFor, pageWidthFor, shellPageWidthFor, usesGeneration } from "../frame";
 import { messages } from "../i18n";
 import { titleKeyFor } from "../titles";
 
 const t = translate(messages, "ko");
 
 describe("frame rules", () => {
-  it("shell title-row width = body width; today caps at 1440 (TodayColumns) though its Page is full", () => {
+  it("shell title-row width = body width; today caps at 1440 (TodayColumns) though its Page is split", () => {
     expect(shellPageWidthFor("/")).toBe("today");
     expect(shellPageWidthFor("")).toBe("today");
-    expect(shellPageWidthFor("/settings")).toBe(pageWidthFor("/settings"));
-    expect(shellPageWidthFor("/lectures/3")).toBe("full");
+    for (const path of ["/map", "/history", "/settings", "/settings/prompts", "/inquiries/1", "/lectures/3"]) {
+      expect(shellPageWidthFor(path)).toBe(pageWidthFor(path));
+    }
   });
 
-  it("picks the page width from the path", () => {
-    expect(pageWidthFor("/")).toBe("full");
+  it("picks the screen kind from the path: lists/list-detail split, map/lecture canvas, forms/settings/reading read", () => {
+    const kinds: Array<[string, string]> = [
+      ["/", "split"],
+      ["/history", "split"],
+      ["/settings/prompts", "split"],
+      ["/map", "canvas"],
+      ["/lectures/1", "canvas"],
+      ["/settings", "read"],
+      ["/inquiries/1", "read"],
+      ["/check/1", "read"],
+      ["/cards", "read"],
+      ["/chapters/new", "read"],
+      ["/instant/j", "read"],
+      ["/start", "read"],
+      ["/nope", "read"],
+    ];
+    for (const [path, kind] of kinds) { expect(pageKindFor(path), path).toBe(kind); }
+  });
+
+  it("the width comes from the kit's kind table: read 768, split and canvas uncapped", () => {
+    expect(pageWidthFor("/settings")).toBe("default");
+    expect(pageWidthFor("/history")).toBe("split");
     expect(pageWidthFor("/map")).toBe("full");
-    expect(pageWidthFor("/lectures/1")).toBe("full");
-    expect(pageWidthFor("/inquiries/1")).toBe("reading");
-    expect(pageWidthFor("/settings")).toBe("narrow");
-    expect(pageWidthFor("/settings/prompts")).toBe("wide");
-    expect(pageWidthFor("/history")).toBe("default");
-    expect(pageWidthFor("/check/1")).toBe("default");
+    expect(PAGE_WIDTH_MAX[pageWidthFor("/settings")]).toBe("768px");
+    for (const path of ["/", "/history", "/settings/prompts", "/map", "/lectures/1"]) {
+      expect(PAGE_WIDTH_MAX[pageWidthFor(path)], path).toBeUndefined();
+    }
+  });
+
+  it("one frame = the whole app area (C-8 rev 4): no frame cap, no centring, so every screen starts at the same left line", () => {
+    expect(SHELL_FRAME_MAX).toBe("none");
+    for (const path of ["/", "/map", "/history", "/settings", "/settings/prompts", "/inquiries/1"]) {
+      const cls = shellCenterClass(pageWidthFor(path));
+      // 남는 클래스는 여백 0 인 fg-shell-frame 뿐(상한 없는 폭은 빈 문자열)
+      expect(["", "fg-shell-frame"], path).toContain(cls);
+    }
   });
 
   it("← goes nowhere on section first screens and to the section first screen otherwise", () => {

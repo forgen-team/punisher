@@ -94,9 +94,10 @@ describe("WitemsShell (inside the shell)", () => {
 
   it.each([
     ["/", "today"],
-    ["/settings", "narrow"],
-    ["/settings/prompts", "wide"],
-    ["/history", "default"],
+    ["/settings", "default"],
+    ["/inquiries/1", "default"],
+    ["/settings/prompts", "split"],
+    ["/history", "split"],
     ["/map", "full"],
   ])("tells the shell the body width so its title row ends where the body ends (%s → %s, witems#67)", (path, width) => {
     const runtime = mountAt(path);
