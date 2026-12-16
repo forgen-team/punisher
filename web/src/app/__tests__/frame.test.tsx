@@ -3,7 +3,7 @@ import { translate } from "@/src/shared/i18n";
 import { PAGE_WIDTH_MAX, SHELL_FRAME_MAX, placePageActions, shellCenterClass } from "@forgen-team/ui";
 import { withAppSettings } from "../actionLayout";
 import { toAppActions } from "../PageActions";
-import { backFallbackFor, pageKindFor, pageWidthFor, shellPageWidthFor, usesGeneration } from "../frame";
+import { backFallbackFor, pageKindFor, pagePropsFor, pageWidthFor, shellPageWidthFor, usesGeneration } from "../frame";
 import { messages } from "../i18n";
 import { titleKeyFor } from "../titles";
 
@@ -13,9 +13,12 @@ describe("frame rules", () => {
   it("shell title-row width = body width; today caps at 1440 (TodayColumns) though its Page is split", () => {
     expect(shellPageWidthFor("/")).toBe("today");
     expect(shellPageWidthFor("")).toBe("today");
-    for (const path of ["/map", "/history", "/settings", "/settings/prompts", "/inquiries/1", "/lectures/3"]) {
+    for (const path of ["/map", "/history", "/settings", "/settings/prompts"]) {
       expect(shellPageWidthFor(path)).toBe(pageWidthFor(path));
     }
+    // 강의·해설(T-reading): 머리줄은 독서 폭
+    expect(shellPageWidthFor("/inquiries/1")).toBe("reading");
+    expect(shellPageWidthFor("/lectures/3")).toBe("reading");
   });
 
   it("picks the screen kind from the path: lists/list-detail split, map/lecture canvas, forms/settings/reading read", () => {
@@ -24,9 +27,9 @@ describe("frame rules", () => {
       ["/history", "split"],
       ["/settings/prompts", "split"],
       ["/map", "canvas"],
-      ["/lectures/1", "canvas"],
+      ["/lectures/1", "reading"],
       ["/settings", "read"],
-      ["/inquiries/1", "read"],
+      ["/inquiries/1", "reading"],
       ["/check/1", "read"],
       ["/cards", "read"],
       ["/chapters/new", "read"],
@@ -45,6 +48,15 @@ describe("frame rules", () => {
     for (const path of ["/", "/history", "/settings/prompts", "/map", "/lectures/1"]) {
       expect(PAGE_WIDTH_MAX[pageWidthFor(path)], path).toBeUndefined();
     }
+  });
+
+  it("reading screens (lecture, inquiry) never cap the Page: the body column alone takes the reading measure beside the TOC and aside", () => {
+    for (const path of ["/lectures/1", "/inquiries/1"]) {
+      expect(pagePropsFor(path), path).toEqual({ width: "full" });
+      expect(PAGE_WIDTH_MAX[pageWidthFor(path)], path).toBeUndefined();
+    }
+    expect(pagePropsFor("/settings")).toEqual({ kind: "read" });
+    expect(pagePropsFor("/map")).toEqual({ kind: "canvas" });
   });
 
   it("one frame = the whole app area (C-8 rev 4): no frame cap, no centring, so every screen starts at the same left line", () => {
