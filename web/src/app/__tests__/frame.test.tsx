@@ -3,24 +3,13 @@ import { translate } from "@/src/shared/i18n";
 import { PAGE_WIDTH_MAX, SHELL_FRAME_MAX, placePageActions, shellCenterClass } from "@forgen-team/ui";
 import { withAppSettings } from "../actionLayout";
 import { toAppActions } from "../PageActions";
-import { backFallbackFor, pageKindFor, pagePropsFor, pageWidthFor, shellPageWidthFor, usesGeneration } from "../frame";
+import { backFallbackFor, pageKindFor, pagePropsFor, pageWidthFor, usesGeneration } from "../frame";
 import { messages } from "../i18n";
 import { titleKeyFor } from "../titles";
 
 const t = translate(messages, "ko");
 
 describe("frame rules", () => {
-  it("shell title-row width = body width; today caps at 1440 (TodayColumns) though its Page is split", () => {
-    expect(shellPageWidthFor("/")).toBe("today");
-    expect(shellPageWidthFor("")).toBe("today");
-    for (const path of ["/map", "/history", "/settings", "/settings/prompts"]) {
-      expect(shellPageWidthFor(path)).toBe(pageWidthFor(path));
-    }
-    // 강의·해설(T-reading): 머리줄은 독서 폭
-    expect(shellPageWidthFor("/inquiries/1")).toBe("reading");
-    expect(shellPageWidthFor("/lectures/3")).toBe("reading");
-  });
-
   it("picks the screen kind from the path: lists/list-detail split, map/lecture canvas, forms/settings/reading read", () => {
     const kinds: Array<[string, string]> = [
       ["/", "split"],

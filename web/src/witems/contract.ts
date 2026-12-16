@@ -54,6 +54,7 @@ export interface AppContext {
   /**
    * Optional: the screen's body width — same names as ui Page width ("narrow"·"default"·"wide"·"split"·"reading"·"full", today "today").
    * split·full = no cap (the app area); today = 1440.
+   * punisher sends only null since C-8 rev 5 (2026-12-17): the title row always runs to the end of the app area.
    * The shell ends its title/actions row at that width (witems#67). null = no cap. Older shells lack it.
    */
   setPageWidth?(width: ShellPageWidth | null): void;

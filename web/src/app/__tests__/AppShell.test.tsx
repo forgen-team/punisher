@@ -153,6 +153,19 @@ describe("AppShell (standalone frame)", () => {
     else { expect(document.querySelector(".fg-page")).not.toHaveAttribute("data-page-kind"); }
   });
 
+  it.each(["/", "/history", "/settings", "/lectures/1"])(
+    "the title row is not inside the width-capped body — kind width applies to the body only (%s, C-8 rev 5)",
+    (path) => {
+      renderAt(path);
+      const page = document.querySelector(".fg-page") as HTMLElement;
+      const head = screen.getByRole("heading", { level: 1 }).closest(".fg-page > *") as HTMLElement;
+      expect(head.parentElement).toBe(page);
+      expect(head).not.toHaveClass("fg-page__body");
+      expect(head.closest(".fg-page__body")).toBeNull();
+      expect(page.querySelector(":scope > .fg-page__body")).not.toBeNull();
+    },
+  );
+
   it("⌘K opens the palette with the shell's command list; a link command moves", () => {
     renderAt("/map");
     expect(screen.queryByRole("dialog")).toBeNull();

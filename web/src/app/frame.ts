@@ -38,17 +38,6 @@ export function pageWidthFor(pathname: string): PageWidth {
 }
 
 /**
- * 셸 머리줄 폭(ctx.setPageWidth, witems#67) — 본문 폭과 같은 값. 오늘("/")은 Page 가 split(상한 없음)이지만
- * 본문(TodayColumns)이 1440 에서 막히므로(ui fg-page:has(.fg-today-cols)) 머리줄도 "today" 로 맞춘다.
- * 강의·해설(reading)은 독서 폭 "reading"(policy/21 T-reading).
- */
-export function shellPageWidthFor(pathname: string): PageWidth | "today" {
-  const path = pathname || "/";
-  if (path === "/") { return "today"; }
-  return pageKindFor(path) === "reading" ? "reading" : pageWidthFor(path);
-}
-
-/**
  * ← 가 주소로 바로 들어왔을 때 갈 곳(policy/20 §5 목적지 2) — 그 경로가 속한 섹션 첫 화면, 섹션 밖이면 처음("/").
  * 섹션 첫 화면이면 null(← 없음).
  */
