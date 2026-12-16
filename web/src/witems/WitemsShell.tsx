@@ -7,7 +7,6 @@ import { actionsSignature, useScreenChrome } from "@/src/shared/lib/screen-chrom
 import { useSearchShortcut } from "@/src/shared/lib/shortcuts";
 import { useRouter } from "@/src/shared/lib/router";
 import { AppPage, useFrameActions, useFrameTitle } from "@/src/app/AppPage";
-import { shellPageWidthFor } from "@/src/app/frame";
 import { useAppCommands } from "@/src/app/commands";
 import { useSectionBadges } from "./sectionBadges";
 
@@ -36,10 +35,11 @@ export function WitemsShell() {
     witemsRuntime()?.setSubtitle?.(subtitle);
   }, [subtitle]);
 
-  // 셸 머리줄 폭 = 이 화면 본문 폭(ctx.setPageWidth, witems#67) — 넓은 화면에서 동작이 본문 끝에 붙게. 없는 셸이면 건너뛴다.
+  // 셸 머리줄은 늘 앱 자리 끝까지(policy/20 §7 C-8 2026-12-17 개정 5, ui 0.1.0-beta.50 — 종류 폭은 본문에만).
+  // 화면 종류가 바뀌어도 머리 동작이 움직이지 않게 본문 폭을 알리지 않고 null(상한 없음)만 보낸다. 없는 셸이면 건너뛴다.
   const { pathname } = useLocation();
   useEffect(() => {
-    witemsRuntime()?.setPageWidth?.(shellPageWidthFor(pathname));
+    witemsRuntime()?.setPageWidth?.(null);
   }, [pathname]);
 
   const actions = useFrameActions();

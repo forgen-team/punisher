@@ -92,18 +92,15 @@ describe("WitemsShell (inside the shell)", () => {
     expect(() => mountAt("/", false)).not.toThrow();
   });
 
-  it.each([
-    ["/", "today"],
-    ["/settings", "default"],
-    ["/inquiries/1", "reading"],
-    ["/lectures/1", "reading"],
-    ["/settings/prompts", "split"],
-    ["/history", "split"],
-    ["/map", "full"],
-  ])("tells the shell the body width so its title row ends where the body ends (%s → %s, witems#67)", (path, width) => {
-    const runtime = mountAt(path);
-    expect(runtime.setPageWidth).toHaveBeenLastCalledWith(width);
-  });
+  it.each(["/", "/settings", "/inquiries/1", "/lectures/1", "/settings/prompts", "/history", "/map"])(
+    "never ties the shell title row to the body width — it runs to the end of the app area (%s, C-8 rev 5)",
+    (path) => {
+      const runtime = mountAt(path);
+      const setPageWidth = runtime.setPageWidth as ReturnType<typeof vi.fn>;
+      expect(setPageWidth).toHaveBeenCalled();
+      for (const call of setPageWidth.mock.calls) { expect(call).toEqual([null]); }
+    },
+  );
 
   it("leaves the settings action out on the settings screen", () => {
     const runtime = mountAt("/settings");
