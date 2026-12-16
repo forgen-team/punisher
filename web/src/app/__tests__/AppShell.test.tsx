@@ -110,8 +110,10 @@ describe("AppShell (standalone frame)", () => {
     const today = within(tabs).getByRole("link", { name: /오늘/ });
     expect(within(today).getByText("3")).toBeInTheDocument();
     expect(today).toHaveAttribute("aria-current", "page");
-    // 오늘 화면만 틀 폭 today
-    expect(document.querySelector(".fg-frame--today")).not.toBeNull();
+    // 틀은 창 전체(폭 이름 없음 = default) — 오늘 1440 은 본문 TodayColumns 가 지킨다. Page 는 split(상한 없음)
+    expect(document.querySelector(".fg-frame--today")).toBeNull();
+    expect(document.querySelector(".fg-page")).toHaveClass("fg-page--split");
+    expect(document.querySelector(".fg-page")).toHaveAttribute("data-page-kind", "split");
     // 상단 바에 검색·설정 링크가 없다(설정은 페이지 동작)
     expect(screen.queryByRole("link", { name: "검색" })).toBeNull();
     // 섹션 첫 화면에는 ← 가 없다
@@ -128,11 +130,25 @@ describe("AppShell (standalone frame)", () => {
     expect(screen.queryByText("11월 27일 금요일")).toBeNull();
   });
 
-  it("marks the section of a sub-screen and uses the default frame width", () => {
+  it("marks the section of a sub-screen; the frame is the same on every screen and the form is a read page", () => {
     renderAt("/chapters/new");
     const tabs = screen.getByRole("navigation", { name: "punisher 섹션" });
     expect(within(tabs).getByRole("link", { name: "지도" })).toHaveAttribute("aria-current", "page");
     expect(document.querySelector(".fg-frame--default")).not.toBeNull();
+    expect(document.querySelector(".fg-page")).toHaveClass("fg-page--default");
+    expect(document.querySelector(".fg-page")).toHaveAttribute("data-page-kind", "read");
+  });
+
+  it.each([
+    ["/history", "split", "split"],
+    ["/map", "canvas", "full"],
+    ["/settings", "read", "default"],
+  ])("frame class does not change between screens; the Page carries the kind (%s → %s)", (path, kind, width) => {
+    renderAt(path);
+    const frame = document.querySelector(".fg-frame") as HTMLElement;
+    expect(frame.className).toBe("fg-frame fg-frame--default");
+    expect(document.querySelector(".fg-page")).toHaveClass(`fg-page--${width}`);
+    expect(document.querySelector(".fg-page")).toHaveAttribute("data-page-kind", kind);
   });
 
   it("⌘K opens the palette with the shell's command list; a link command moves", () => {
