@@ -54,7 +54,7 @@ export function MapConceptList({ nodes, coverage = [], selectedId, onSelect, sta
                     key={node.id}
                     onClick={() => onSelect(node.id)}
                     selected={node.id === selectedId}
-                    leading={<MapStateSwatch state={state} />}
+                    leading={<MapStateSwatch state={state} mastered={stages?.get(node.id) === "mastered"} />}
                     title={node.name}
                     meta={meta}
                     badge={state === "recommended" ? { label: t.stateRecommended, tone: "accent" } : state === "requested" ? { label: t.stateRequested } : undefined}

@@ -54,3 +54,31 @@ export function fitsAtMinZoom(boxes: readonly FitBox[], width: number, height: n
   const zoom = Math.min(width / (1 + FIT_PADDING) / (right - left), height / (1 + FIT_PADDING) / (bottom - top));
   return zoom >= FIT_MIN_ZOOM;
 }
+
+const center = (b: FitBox) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+
+/**
+ * 고른 묶음(기준 노드 등)이 화면보다 작으면 가까운 노드부터 하한 배율로 다 들어가는 데까지 더한다.
+ * 작은 묶음을 최대 배율로 가운데 두면 남는 자리에 이웃 노드가 반쯤 잘려 보인다 — 묶음 상자가 화면을 채우면
+ * 다음 노드는 맞춤 여백(FIT_PADDING) 밖에 있어 잘린 채 보이지 않는다. 전체(undefined)·하한으로도 안 들어가는 묶음은 그대로.
+ */
+export function growFit(base: FitIds, boxes: ReadonlyMap<string, FitBox>, width: number, height: number): FitIds {
+  if (!base) { return base; }
+  const chosen = base.filter((ref) => boxes.has(ref.id));
+  const boxOf = (list: { id: string }[]) => list.map((ref) => boxes.get(ref.id) as FitBox);
+  if (chosen.length === 0 || !fitsAtMinZoom(boxOf(chosen), width, height)) { return base; }
+  const centers = boxOf(chosen).map((box) => center(box));
+  const mid = { x: centers.reduce((s, c) => s + c.x, 0) / centers.length, y: centers.reduce((s, c) => s + c.y, 0) / centers.length };
+  const taken = new Set(chosen.map((ref) => ref.id));
+  const rest = [...boxes.entries()]
+    .filter(([id]) => !taken.has(id))
+    .map(([id, box]) => ({ id, d: Math.hypot(center(box).x - mid.x, center(box).y - mid.y) }))
+    .sort((a, b) => a.d - b.d);
+  const out = [...chosen];
+  for (const { id } of rest) {
+    const next = [...out, { id }];
+    if (!fitsAtMinZoom(boxOf(next), width, height)) { break; }
+    out.push({ id });
+  }
+  return out;
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GraphNode } from "@/src/shared/api/punisher";
-import { FIT_ALL_MAX_NODES, FIT_MIN_ZOOM, FIT_PADDING, fitCandidates, fitsAtMinZoom } from "../lib/initialFit";
+import { FIT_ALL_MAX_NODES, FIT_MIN_ZOOM, FIT_PADDING, fitCandidates, fitsAtMinZoom, growFit } from "../lib/initialFit";
 
 const node = (id: string, patch: Partial<GraphNode> = {}) => ({ id, state: "not_started", locked: false, frontier: false, ...patch }) as unknown as GraphNode;
 const many = (n: number) => Array.from({ length: n }, (_, index) => node(`c${index}`));
@@ -48,5 +48,25 @@ describe("fitsAtMinZoom", () => {
   it("상자나 화면 크기가 없으면 false", () => {
     expect(fitsAtMinZoom([], 800, 500)).toBe(false);
     expect(fitsAtMinZoom([box(0, 0)], 0, 0)).toBe(false);
+  });
+});
+
+describe("growFit", () => {
+  // 가로 사슬(챕터 보기): 폭 200, 사이 80.
+  const chain = new Map(Array.from({ length: 6 }, (_, index) => [`c${index}`, { x: index * 280, y: 0, width: 200, height: 60 }]));
+
+  it("기준 노드 둘레의 가까운 노드를 하한 배율로 다 들어가는 데까지 더한다(가장자리에 반쯤 잘린 노드가 남지 않게)", () => {
+    const grown = growFit([{ id: "c2" }], chain, 1000, 600);
+    expect(grown?.map((ref) => ref.id).sort()).toEqual(["c0", "c1", "c2", "c3"]);
+    expect(fitsAtMinZoom((grown ?? []).map((ref) => chain.get(ref.id)!), 1000, 600)).toBe(true);
+  });
+
+  it("전체(undefined)는 그대로, 다 들어가면 더하지 않고 다 들어간 묶음 그대로", () => {
+    expect(growFit(undefined, chain, 1000, 600)).toBeUndefined();
+    expect(growFit([{ id: "c0" }], chain, 100000, 600)?.map((ref) => ref.id).sort()).toEqual(["c0", "c1", "c2", "c3", "c4", "c5"]);
+  });
+
+  it("기준이 하한 배율로도 안 들어가면 그대로 둔다", () => {
+    expect(growFit([{ id: "c0" }], chain, 100, 60)).toEqual([{ id: "c0" }]);
   });
 });

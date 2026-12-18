@@ -2,9 +2,9 @@ import { defineMessages } from "@/src/shared/i18n";
 
 export const messages = defineMessages({
   ko: {
-    notSaved: "강의가 저장되지 않았습니다.",
-    generateFailed: "강의 생성에 실패했습니다.",
-    disconnected: "생성 작업과 연결이 끊겼습니다.",
+    notSaved: "강의가 저장되지 않았어요.",
+    generateFailed: "강의를 만들지 못했어요.",
+    disconnected: "생성 작업과 연결이 끊겼어요.",
     connecting: "연결 중",
     planning: "계획 중",
     writing: "작성 중",

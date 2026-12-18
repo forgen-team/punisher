@@ -77,7 +77,7 @@ interface RecommendationBundleProps {
   dailyMinutes: number;
 }
 
-/** 공부할 것 › 오늘의 추천 — 강의만. 빈 상태·소진은 [새 챕터 열기], 남은 강의가 적으면 끝 줄. */
+/** 공부할 것 › 오늘의 추천 — 강의만. 빈 상태·소진은 [새 챕터], 남은 강의가 적으면 끝 줄. */
 export function RecommendationBundle({ items, exhausted, nextChapter, lectureMinutes, dailyMinutes }: RecommendationBundleProps) {
   const t = useT(messages);
   const toast = useToast();

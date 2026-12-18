@@ -25,7 +25,8 @@ function metaOf(c: ChapterDraft["concepts"][number], t: (typeof messages)["ko"])
 
 /** 미리보기: 배우는 순서대로 개념·선행·목표 수 — Footer 의 [지도에 반영]을 눌러야 지도에 반영된다. */
 export function DraftPreview({ draft, names }: DraftPreviewProps) {
-  const inChapter = new Map(draft.concepts.map((c) => [c.id, c.name]));
+  // 선행은 개념 id 나 챕터 안 열쇠(key, 예: "pod-network")로 온다 — 둘 다 이름으로 바꾼다.
+  const inChapter = new Map(draft.concepts.flatMap((c) => [[c.id, c.name], [c.key, c.name]] as const));
   const nameOf = (id: string) => inChapter.get(id) ?? names.get(id) ?? id;
   const newCount = draft.concepts.filter((c) => c.action !== "reuse").length;
   const titleId = useId();

@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import type { AreaCoverage, GraphNode } from "@/src/shared/api/punisher";
+import { messages } from "../i18n";
 import { MapConceptList, groupByArea } from "../ui/MapConceptList";
 
 const node = (over: Partial<GraphNode> & Pick<GraphNode, "id" | "name" | "depth">): GraphNode => ({
@@ -70,5 +71,17 @@ describe("지도 목록 보기", () => {
     renderList({ stages: new Map([["db.index", "mastered"], ["os.thread", "seen"]]) });
     expect(screen.getByText("배움 · 숙달")).toBeInTheDocument();
     expect(screen.getByText("추천 · 본 적 있음")).toBeInTheDocument();
+  });
+
+  it("숙달 개념의 앞 견본만 그래프 노드처럼 초록 링을 두른다", () => {
+    renderList({ stages: new Map([["db.index", "mastered"], ["os.process", "familiar"]]) });
+    const swatch = (name: RegExp) => screen.getByRole("button", { name }).querySelector("span[aria-hidden='true']");
+    expect(swatch(/인덱스/)?.classList.contains("outline-success")).toBe(true);
+    expect(swatch(/프로세스/)?.classList.contains("outline-success")).toBe(false);
+  });
+
+  it("영역 선택지의 이미 만든 챕터는 '내 챕터: <이름>'(새 챕터는 만드는 동작의 낱말)", () => {
+    expect(messages.ko.chapterOption("쿠버네티스 네트워킹")).toBe("내 챕터: 쿠버네티스 네트워킹");
+    expect(messages.en.chapterOption("K8s")).toBe("My chapter: K8s");
   });
 });

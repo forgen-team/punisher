@@ -17,14 +17,19 @@ const BASE_STATE: Record<MapDisplayState, Parameters<typeof MapStateIcon>[0]["st
 };
 
 /** 상태 견본(노드와 같은 색·테두리 모양·아이콘) — 범례와 지도 목록 보기의 행 앞에 쓴다. 요청됨은 점선 테두리. */
-export function MapStateSwatch({ state }: { state: MapDisplayState }) {
+export function MapStateSwatch({ state, mastered = false }: { state: MapDisplayState; mastered?: boolean }) {
   const base = BASE_STATE[state];
   const style = MAP_STATE_STYLES[base];
   return (
     <span
       aria-hidden="true"
       // ListRow 의 leading 은 아이콘을 20px 로 키운다 — 견본 안 아이콘은 노드와 같은 14px 로 고정.
-      className={cn("inline-flex size-6 shrink-0 items-center justify-center border-2 text-fg [&_svg]:!size-3.5", state === "dismissed" && "opacity-60")}
+      // 숙달은 노드처럼 초록 링(바깥 선)을 두른다.
+      className={cn(
+        "inline-flex size-6 shrink-0 items-center justify-center border-2 text-fg [&_svg]:!size-3.5",
+        state === "dismissed" && "opacity-60",
+        mastered && "outline outline-2 outline-offset-2 outline-success",
+      )}
       // 필요 없음은 노드처럼 잠김 바탕에 흐리게.
       style={{
         borderColor: style.border,
@@ -36,6 +41,13 @@ export function MapStateSwatch({ state }: { state: MapDisplayState }) {
     </span>
   );
 }
+
+/** 숙달 단계 범례: 단계 · 그 단계 노드가 흔히 띠는 상태 견본 · 설명 키. 본 적 있음은 읽는 중, 익숙·숙달은 배움 노드다. */
+const STAGE_LEGEND = [
+  ["seen", "in_progress", "legendStageSeen"],
+  ["familiar", "completed", "legendStageFamiliar"],
+  ["mastered", "completed", "legendStageMastered"],
+] as const satisfies ReadonlyArray<readonly [string, MapDisplayState, string]>;
 
 const LEGEND_ORDER: MapDisplayState[] = ["completed", "in_progress", "recommended", "known", "requested", "dismissed", "locked", "not_started"];
 
@@ -64,16 +76,16 @@ export function MapLegendSheet({ open, onClose }: { open: boolean; onClose: () =
         ))}
       </ul>
       <ul aria-label={t.legendStages} className="mt-4 flex flex-col gap-3 border-t border-line-subtle pt-4 text-sm">
-        {([["seen", t.legendStageSeen], ["familiar", t.legendStageFamiliar], ["mastered", t.legendStageMastered]] as const).map(([stage, text]) => (
+        {STAGE_LEGEND.map(([stage, swatch, text]) => (
           <li key={stage} className="flex items-center gap-3">
-            {/* 위 상태 줄의 견본 칸만큼 비워 이름·설명 열을 맞춘다. */}
-            <span aria-hidden="true" className="size-6 shrink-0" />
+            <MapStateSwatch state={swatch} mastered={stage === "mastered"} />
             <span className="w-20 shrink-0 font-medium text-fg">{stageName(t, stage)}</span>
-            <span className="min-w-0 text-fg-secondary">{text}</span>
+            <span className="min-w-0 text-fg-secondary">{t[text]}</span>
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-xs text-fg-muted">{t.legendNote}</p>
+      {/* 바닥줄(footer)이 없는 시트라 마지막 줄 아래 여백을 시트 바닥줄과 같은 단계로 둔다. */}
+      <p className="mt-4 pb-6 text-xs text-fg-muted">{t.legendNote}</p>
     </Sheet>
   );
 }

@@ -22,7 +22,7 @@ interface MapControlsProps {
   onViewChange: (view: MapView) => void;
   goalId: string;
   goals: Goal[];
-  /** 내 챕터(영역 선택지에 '새 챕터: <이름>'으로) */
+  /** 내 챕터(영역 선택지에 '내 챕터: <이름>'으로) */
   chapters: GraphChapter[];
   /** 영역 선택지에 "백엔드 · 38%" 처럼 진행 %를 붙이기 위한 영역 요약 */
   coverage: AreaCoverage[];

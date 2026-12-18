@@ -10,8 +10,8 @@ func TestTodayReasonsFollowLocale(t *testing.T) {
 		Concepts: map[string]TodayConcept{"a": {ID: "a", Name: "A", Area: "os", Depth: 1, State: NotStarted, HasPending: true}},
 		Resume:   []ResumeItem{{LectureID: "l", ConceptID: "a", Title: "T", Percent: 40}},
 	}
-	if r := BuildToday(in).Items[0].Reason; !strings.Contains(r, "지난번 40%") {
-		t.Fatalf("ko reason: %q", r)
+	if r := BuildToday(in).Items[0].Reason; !strings.Contains(r, "지난번 40%") || strings.Contains(r, "니다") {
+		t.Fatalf("ko reason (해요체): %q", r)
 	}
 	in.Locale = LocaleEN
 	if r := BuildToday(in).Items[0].Reason; !strings.HasPrefix(r, "You read 40%") {

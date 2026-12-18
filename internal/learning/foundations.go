@@ -57,7 +57,7 @@ func (b *todayBuilder) addFoundations() {
 			continue
 		}
 		b.add(c, Recommendation{Kind: RecEssentialGap, Reason: inLocale(b.in.Locale,
-			"0단계 기초 경로에서 아직 배우지 않은 다음 개념입니다. 이어지는 강의를 읽는 데 바탕이 됩니다.",
+			"0단계 기초 경로에서 아직 배우지 않은 다음 개념이에요. 이어지는 강의를 읽는 데 바탕이 돼요.",
 			"The next concept you have not learned on the Foundations path. It is the groundwork for the lectures that follow.")})
 	}
 }

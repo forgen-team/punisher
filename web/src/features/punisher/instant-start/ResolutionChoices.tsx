@@ -18,6 +18,18 @@ interface ResolutionChoicesProps {
   onPick: (conceptId: string) => void;
   /** 주면 [나중에 공부] — 고르지 않고 공부할 주제(학습 요청)에 남긴다 */
   onLater?: () => void;
+  /** 보낸 글 — 입력 칸은 보내면 비우므로 첫 줄 앞에 남긴다(미리보기 줄과 같은 꼴) */
+  query?: string;
+}
+
+function SentQuery({ query }: { query?: string }) {
+  if (!query) { return null; }
+  return (
+    <>
+      <span className="font-medium text-fg">{query}</span>
+      {" · "}
+    </>
+  );
 }
 
 function mapHref(id: string): string {
@@ -25,7 +37,7 @@ function mapHref(id: string): string {
 }
 
 /** 자유 질의 해석 결과: 오늘의 출발점 · 관련 개념 · 선행 경로. */
-export function ResolutionChoices({ response, disabled, onPick, onLater }: ResolutionChoicesProps) {
+export function ResolutionChoices({ response, disabled, onPick, onLater, query }: ResolutionChoicesProps) {
   const { data: concepts } = useConcepts();
   const t = useT(messages);
   const resolution = response.resolution;
@@ -36,6 +48,7 @@ export function ResolutionChoices({ response, disabled, onPick, onLater }: Resol
     return (
       <p role="status" className="flex flex-wrap items-center gap-1.5 text-sm text-fg">
         <CheckCircle2 className="size-4 text-success" aria-hidden="true" />
+        <SentQuery query={query} />
         <strong className="font-semibold">{nameOf(id)}</strong>{t.alreadyLearned}
         <Link className="text-accent-text underline underline-offset-2" href={mapHref(id)}>
           {t.viewOnMap}
@@ -55,6 +68,7 @@ export function ResolutionChoices({ response, disabled, onPick, onLater }: Resol
     return (
       <div className="flex flex-wrap items-center gap-2">
         <p role="status" className="text-sm text-fg-secondary">
+          <SentQuery query={query} />
           {t.noMatch(resolution?.error ? ` (${resolution.error})` : "")}
         </p>
         {laterButton}
@@ -68,7 +82,8 @@ export function ResolutionChoices({ response, disabled, onPick, onLater }: Resol
   return (
     <div className="flex flex-col gap-3 border-y border-line py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-fg">
+        <p role="status" className="text-sm text-fg">
+          <SentQuery query={query} />
           {start ? (
             <>
               {t.startingPoint}<strong className="font-semibold">{nameOf(start)}</strong>

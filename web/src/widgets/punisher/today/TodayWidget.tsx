@@ -10,7 +10,7 @@ import { InlineError } from "@/src/shared/ui/punisher";
 import { messages } from "./i18n";
 import { recheckWithoutLecture, reviewBundleState, reviewTotal } from "./lib/reviewBundle";
 import { lectureMinutes } from "./lib/recommendations";
-import { BoxPad, BoxSkeleton, ChapterProgressBundle, RecentInquiries, RecommendationBundle, ResumeBundle, ReviewBundle, StudyTopicsBundle } from "./ui";
+import { BoxPad, BoxSkeleton, ChapterProgressBundle, RecommendationBundle, ResumeBundle, ReviewBundle, StudyTopicsBundle } from "./ui";
 
 const DATE: Intl.DateTimeFormatOptions = { month: "long", day: "numeric", weekday: "long" };
 
@@ -35,8 +35,8 @@ function BoxError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
 }
 
 /**
- * 오늘(T-home) — 종류 상자 3개: 처리할 것(복습) · 공부할 것(이어보기 → 내 챕터 → 오늘의 추천) · 강의·챕터 만들기(입력 → 공부할 주제 → 최근 질문).
- * 폰 1열(처리할 것 → 공부할 것 → 강의·챕터 만들기), 본문 1024 이상 2열 3fr/2fr(왼쪽 처리할 것·공부할 것, 오른쪽 강의·챕터 만들기).
+ * 오늘(T-home) — 종류 상자 3개: 처리할 것(복습) · 공부할 것(이어보기 → 내 챕터 → 오늘의 추천) · 강의·새 챕터(입력 → 공부할 주제).
+ * 폰 1열(처리할 것 → 공부할 것 → 강의·새 챕터), 본문 1024 이상 2열 3fr/2fr(왼쪽 처리할 것·공부할 것, 오른쪽 강의·새 챕터).
  * 제목·설정·배너·섹션 탭은 틀이 그린다. 셸 안·단독판 구성이 같다.
  */
 export function TodayWidget() {
@@ -121,7 +121,6 @@ export function TodayWidget() {
         </div>
       </BoxPad>
       <StudyTopicsBundle starting={isPending} onStart={(id, query, requestId) => void start(id, query, requestId)} />
-      <RecentInquiries />
       </div>
     </TodaySection>
   );

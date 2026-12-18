@@ -2,6 +2,7 @@ package i18n
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -26,5 +27,13 @@ func TestFlagReasonCodes(t *testing.T) {
 	}
 	if FlagReasonCodes("") != nil {
 		t.Fatal("empty flag reason")
+	}
+}
+
+func TestReasonKoUsesHaeyo(t *testing.T) {
+	for code, text := range reasonKo {
+		if strings.Contains(text, "니다") {
+			t.Fatalf("%s: 해요체가 아니다: %q", code, text)
+		}
 	}
 }

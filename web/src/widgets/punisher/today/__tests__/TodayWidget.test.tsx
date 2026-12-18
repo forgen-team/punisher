@@ -25,6 +25,7 @@ const api = {
   chapterProgress: vi.fn(async () => chapters),
   startInstant: vi.fn(async (): Promise<InstantResponse> => instant),
   createInquiry: vi.fn(async () => ({ id: "q1" })),
+  createStudyRequest: vi.fn(async (query: string) => ({ id: "s9", query })),
   dismissConcept: vi.fn(async () => undefined),
   restoreConcept: vi.fn(async () => undefined),
   dismissLecture: vi.fn(async () => undefined),
@@ -130,10 +131,10 @@ describe("오늘 — 상자·묶음", () => {
     expect(within(recs).getByRole("link", { name: /SQL 인덱스 기초/ })).toHaveAttribute("href", "/start?concept=db.index");
     expect(within(recs).getByText("읽던 강의 다음 · 약 12분")).toBeInTheDocument();
     expect(recs).toHaveTextContent("남은 강의 약 3일 치");
-    expect(within(recs).getByRole("link", { name: "새 챕터 열기" })).toHaveAttribute("href", "/chapters/new");
+    expect(within(recs).getByRole("link", { name: "새 챕터" })).toHaveAttribute("href", "/chapters/new");
   });
 
-  it("추천이 없으면 빈 상태, 소진이면 다른 문구 — 둘 다 [새 챕터 열기]", async () => {
+  it("추천이 없으면 빈 상태, 소진이면 다른 문구 — 둘 다 [새 챕터]", async () => {
     today = { ...today, items: [], nextChapter: undefined };
     const first = renderToday();
     expect(await screen.findByText("오늘 추천할 강의가 없어요")).toBeInTheDocument();
@@ -141,7 +142,7 @@ describe("오늘 — 상자·묶음", () => {
     today = { ...today, exhausted: true };
     renderToday();
     expect(await screen.findByText("지금 지도의 강의를 다 마쳤어요")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "새 챕터 열기" })).toHaveAttribute("href", "/chapters/new");
+    expect(screen.getByRole("link", { name: "새 챕터" })).toHaveAttribute("href", "/chapters/new");
   });
 
   it("오늘 날짜는 본문이 아니라 화면 부제(Page subtitle)로 넘긴다", async () => {
@@ -159,14 +160,17 @@ describe("오늘 — 상자·묶음", () => {
     expect(screen.queryByRole("group", { name: /^이어보기/ })).toBeNull();
   });
 
-  it("강의·챕터 만들기: 입력 하나 + 보내기(질문하기 전환 없음), 공부할 주제(RSS 글에서 · 준비됨 [강의 시작])", async () => {
+  it("강의·새 챕터: 보이는 라벨이 달린 입력 하나 + 보내기(질문하기 전환 없음), 공부할 주제, 최근 질문 묶음 없음", async () => {
     requests = [
       { id: "s1", source: "rss", sourceRef: "", query: "TLS 핸드셰이크", context: null, resolvedConceptIds: ["net.tls"], status: "resolved", idempotencyKey: "", resolveAttempts: 1, learned: false, createdAt: "", updatedAt: "" },
     ];
     renderToday();
-    const ask = await box("강의·챕터 만들기");
+    const ask = await box("강의·새 챕터");
     expect(within(ask).queryByRole("radio")).toBeNull();
-    expect(within(ask).getByRole("textbox", { name: "공부하고 싶은 것" })).toBeInTheDocument();
+    const input = within(ask).getByRole("textbox", { name: "공부하고 싶은 것" });
+    expect(input).not.toHaveAttribute("aria-label");
+    expect(within(ask).getByText("공부하고 싶은 것")).toBeVisible();
+    expect(within(ask).queryByRole("group", { name: /^최근 질문/ })).toBeNull();
     expect(within(ask).getByRole("button", { name: "보내기" })).toBeDisabled();
     const topics = await within(ask).findByRole("group", { name: /^공부할 주제/ });
     expect(topics).toHaveTextContent("RSS 글에서");
@@ -175,7 +179,7 @@ describe("오늘 — 상자·묶음", () => {
 });
 
 async function send(text: string) {
-  const ask = await box("강의·챕터 만들기");
+  const ask = await box("강의·새 챕터");
   fireEvent.change(within(ask).getByRole("textbox", { name: "공부하고 싶은 것" }), { target: { value: text } });
   fireEvent.click(within(ask).getByRole("button", { name: "보내기" }));
   return ask;
@@ -192,11 +196,13 @@ describe("오늘 — 공부하고 싶은 것 → 범위 미리보기", () => {
     };
     renderToday();
     const ask = await send("TCP 핸드셰이크");
-    expect(await within(ask).findByText("AI가 강의 한 편(TCP 핸드셰이크)으로 만들게요")).toBeInTheDocument();
+    expect(await within(ask).findByRole("status")).toHaveTextContent("TCP 핸드셰이크 · AI가 강의 한 편(TCP 핸드셰이크)으로 만들게요");
+    // 보내면 칸은 비우고, 보낸 글은 미리보기 줄에 남는다.
+    expect(within(ask).getByRole("textbox", { name: "공부하고 싶은 것" })).toHaveValue("");
     expect(api.createInquiry).not.toHaveBeenCalled();
 
     fireEvent.click(within(ask).getByRole("button", { name: "새 챕터로 바꾸기" }));
-    expect(within(ask).getByText("AI가 새 챕터(개념 약 8개)로 만들게요")).toBeInTheDocument();
+    expect(within(ask).getByRole("status")).toHaveTextContent("AI가 새 챕터(개념 약 8개)로 만들게요");
     fireEvent.click(within(ask).getByRole("button", { name: "강의 한 편으로 바꾸기" }));
 
     instant = { status: "started", jobId: "j1", conceptId: "net.tcp" };
@@ -205,14 +211,14 @@ describe("오늘 — 공부하고 싶은 것 → 범위 미리보기", () => {
     expect(api.startInstant).toHaveBeenLastCalledWith({ conceptId: "net.tcp", query: "TCP 핸드셰이크" });
   });
 
-  it("지도에 없는 주제: 막다른 길 대신 새 챕터 — 강의로 바꾸기 없음, [챕터 설계]는 입력한 글을 넘긴다", async () => {
+  it("지도에 없는 주제: 막다른 길 대신 새 챕터 — 강의로 바꾸기 없음, [새 챕터]는 입력한 글을 넘긴다", async () => {
     instant = { status: "needs_selection", resolution: { query: "q", method: "none", conceptIds: [], startingConceptId: "", path: [], scope: "chapter", chapterSize: 9 } };
     renderToday();
     const ask = await send("쿠버네티스 네트워킹");
-    expect(await within(ask).findByText("AI가 새 챕터(개념 약 9개)로 만들게요")).toBeInTheDocument();
+    expect(await within(ask).findByRole("status")).toHaveTextContent("쿠버네티스 네트워킹 · AI가 새 챕터(개념 약 9개)로 만들게요");
     expect(within(ask).queryByRole("button", { name: "강의 한 편으로 바꾸기" })).toBeNull();
     expect(within(ask).queryByText(/다른 표현으로/)).toBeNull();
-    fireEvent.click(within(ask).getByRole("button", { name: "챕터 설계" }));
+    fireEvent.click(within(ask).getByRole("button", { name: "새 챕터" }));
     await waitFor(() => expect(location).toBe(`/chapters/new?topic=${encodeURIComponent("쿠버네티스 네트워킹")}`));
   });
 
@@ -223,11 +229,24 @@ describe("오늘 — 공부하고 싶은 것 → 범위 미리보기", () => {
     };
     renderToday();
     const ask = await send("네트워크 전송 계층");
-    expect(await within(ask).findByText("AI가 새 챕터(개념 약 7개)로 만들게요")).toBeInTheDocument();
+    expect(await within(ask).findByRole("status")).toHaveTextContent("AI가 새 챕터(개념 약 7개)로 만들게요");
     fireEvent.click(within(ask).getByRole("button", { name: "강의 한 편으로 바꾸기" }));
     fireEvent.click(within(ask).getByRole("button", { name: "강의 시작" }));
     expect(within(ask).getByRole("button", { name: "출발점부터 시작" })).toBeInTheDocument();
+    // 선택지로 바뀌어도 보낸 글은 첫 줄에 남는다(칸은 비어 있다).
+    expect(within(ask).getByRole("status")).toHaveTextContent(/^네트워크 전송 계층 · /);
     expect(api.startInstant).toHaveBeenCalledTimes(1);
+  });
+
+  it("해석이 없으면 보낸 글 · 못 찾음 줄, [나중에 공부]는 보낸 글을 공부할 주제에 남긴다", async () => {
+    instant = { status: "needs_selection" };
+    renderToday();
+    const ask = await send("양자 컴퓨팅");
+    expect(await within(ask).findByRole("status")).toHaveTextContent(/^양자 컴퓨팅 · /);
+    expect(within(ask).getByRole("textbox", { name: "공부하고 싶은 것" })).toHaveValue("");
+    fireEvent.click(within(ask).getByRole("button", { name: "나중에 공부" }));
+    await waitFor(() => expect(api.createStudyRequest).toHaveBeenCalled());
+    expect(api.createStudyRequest).toHaveBeenCalledWith("양자 컴퓨팅");
   });
 });
 
@@ -236,20 +255,34 @@ describe("오늘 — 내 챕터 진도", () => {
     id, title, total: 6, mastered, next: next ? { conceptId: `c.${id}`, name: next } : null, createdAt: "",
   });
 
-  it("최근 챕터 3줄: 이름 · 숙달 N/M · 다음 개념 + [이어서](다음 개념 강의로)", async () => {
+  it("최근 챕터 3줄: 이름 · 숙달 N/M · 다음 개념 + 오른쪽 아이콘 [<챕터> 이어서](다음 개념 강의로), 4개 이상이면 모두 보기 → 지도", async () => {
     chapters = [chapter("a", "웹 성능", 2, "CDN"), chapter("b", "쿠버네티스", 0, "파드"), chapter("c", "TLS", 5, "인증서"), chapter("d", "DNS", 1, "레코드")];
     renderToday();
     const list = await group("내 챕터");
-    const rows = within(list).getAllByRole("link");
+    const rows = within(list).getAllByRole("listitem");
     expect(rows).toHaveLength(3);
-    expect(rows[0]).toHaveAttribute("href", "/map?chapter=a");
     expect(rows[0]).toHaveTextContent("웹 성능");
     expect(rows[0]).toHaveTextContent("숙달 2/6 · 다음: CDN");
+    expect(within(rows[0]).getByRole("button", { name: "웹 성능 이어서" })).not.toHaveTextContent("이어서");
     expect(within(list).queryByText("DNS")).toBeNull();
+    expect(within(list).getByRole("link", { name: /모두 보기/ })).toHaveAttribute("href", "/map");
     // 상자 합계 = 이어보기 1 + 내 챕터 4 + 추천 2.
     await waitFor(() => expect(within(screen.getByRole("region", { name: "공부할 것" })).getByRole("heading", { name: /^공부할 것/ })).toHaveTextContent("공부할 것7"));
     instant = { status: "existing", lectureId: "l5", conceptId: "c.a" };
     fireEvent.click(within(list).getByRole("button", { name: "웹 성능 이어서" }));
+    await waitFor(() => expect(location).toBe("/lectures/l5"));
+    expect(api.startInstant).toHaveBeenLastCalledWith({ conceptId: "c.a" });
+  });
+
+  it("행을 눌러도 다음 개념 강의로, 다 읽은 챕터는 지도의 그 챕터로(이어서 없음), 3개 이하면 모두 보기 없음", async () => {
+    chapters = [chapter("a", "웹 성능", 2, "CDN"), chapter("z", "OS", 6, null)];
+    renderToday();
+    const list = await group("내 챕터");
+    expect(within(list).queryByRole("link", { name: /모두 보기/ })).toBeNull();
+    expect(within(list).getByRole("link", { name: /OS/ })).toHaveAttribute("href", "/map?chapter=z");
+    expect(within(list).queryByRole("button", { name: "OS 이어서" })).toBeNull();
+    instant = { status: "existing", lectureId: "l5", conceptId: "c.a" };
+    fireEvent.click(within(list).getByRole("button", { name: /^웹 성능 숙달 2\/6/ }));
     await waitFor(() => expect(location).toBe("/lectures/l5"));
     expect(api.startInstant).toHaveBeenLastCalledWith({ conceptId: "c.a" });
   });

@@ -216,7 +216,7 @@ func BuildToday(in TodayInput) TodayResult {
 		if c, ok := in.Concepts[r.ConceptID]; ok && !IsDone(NormalizeState(c.State)) && !c.Dismissed {
 			b.add(c, Recommendation{Kind: RecResume, LectureID: r.LectureID, Title: r.Title, Anchor: r.Anchor,
 				Percent: r.Percent, EstimatedMinutes: remainingMinutes(r), ParentLectureID: r.ParentLectureID,
-				Reason: fmt.Sprintf(inLocale(in.Locale, "지난번 %d%%까지 본 강의입니다. 멈춘 위치에서 이어서 끝내면 흐름이 끊기지 않습니다.",
+				Reason: fmt.Sprintf(inLocale(in.Locale, "지난번 %d%%까지 본 강의예요. 멈춘 위치에서 이어서 끝내면 흐름이 끊기지 않아요.",
 					"You read %d%% of this lecture last time. Finish it from where you stopped to keep the flow."), r.Percent)})
 		}
 	}
@@ -227,7 +227,7 @@ func BuildToday(in TodayInput) TodayResult {
 		next := StartingPoint(g.Path, in.Edges, states)
 		if c, ok := b.learnable(next); ok {
 			b.add(c, Recommendation{Kind: RecGoalPath, GoalID: g.ID,
-				Reason: fmt.Sprintf(inLocale(in.Locale, "목표 '%s'로 가는 경로에서 아직 배우지 않은 가장 앞선 선행 개념입니다.",
+				Reason: fmt.Sprintf(inLocale(in.Locale, "목표 '%s'로 가는 경로에서 아직 배우지 않은 가장 앞선 선행 개념이에요.",
 					"The earliest prerequisite you have not learned on the path to your goal '%s'."), g.Title)})
 		}
 	}
@@ -284,9 +284,9 @@ func (b *todayBuilder) addRequest(r RequestInput) {
 			continue
 		}
 		loc := b.in.Locale
-		reason := fmt.Sprintf(inLocale(loc, "학습 요청 '%s'에 답하는 개념입니다.", "This concept answers your study request '%s'."), r.Query)
+		reason := fmt.Sprintf(inLocale(loc, "학습 요청 '%s'에 답하는 개념이에요.", "This concept answers your study request '%s'."), r.Query)
 		if next != target {
-			reason = fmt.Sprintf(inLocale(loc, "학습 요청 '%s'을(를) 이해하려면 먼저 필요한 선행 개념입니다.",
+			reason = fmt.Sprintf(inLocale(loc, "학습 요청 '%s'을(를) 이해하려면 먼저 필요한 선행 개념이에요.",
 				"A prerequisite you need first to understand your study request '%s'."), r.Query)
 		}
 		b.add(c, Recommendation{Kind: RecStudyRequest, StudyRequestID: r.ID, Reason: reason})

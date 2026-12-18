@@ -8,7 +8,7 @@ import { MAP_STATE_STYLES, mapNodeState, useResolvedTheme } from "@/src/entities
 import { mapDisplayState, stateLabel, withStage } from "../lib/displayState";
 import type { ConceptStage, GraphEdge, GraphNode } from "@/src/shared/api/punisher";
 import { NODE_HEIGHT, layoutGraph, nodeWidth, type LaidOutNode } from "../lib/elkLayout";
-import { FIT_MAX_ZOOM, FIT_MIN_ZOOM, FIT_PADDING, fitCandidates, fitsAtMinZoom, type FitBox } from "../lib/initialFit";
+import { FIT_MAX_ZOOM, FIT_MIN_ZOOM, FIT_PADDING, fitCandidates, fitsAtMinZoom, growFit, type FitBox } from "../lib/initialFit";
 import { ConceptNode, type ConceptFlowNode } from "./ConceptNode";
 import { messages } from "../i18n";
 import { useT } from "@/src/shared/i18n";
@@ -102,7 +102,10 @@ export default function MapCanvas({ nodes, edges, highlightIds, selectedId, stag
         return node ? [nodeBox(node, positions.get(node.id))] : [];
       });
     const candidates = fitCandidates(nodes, selectedId, recentConceptIds);
-    return candidates.find((ids) => fitsAtMinZoom(boxes(ids), size.width, size.height)) ?? candidates[candidates.length - 1];
+    const chosen = candidates.find((ids) => fitsAtMinZoom(boxes(ids), size.width, size.height)) ?? candidates[candidates.length - 1];
+    // 고른 묶음이 화면보다 작으면 가까운 노드로 채워 가장자리에 반쯤 잘린 노드가 남지 않게 한다.
+    const all = new Map(nodes.map((n) => [n.id, nodeBox(n, positions.get(n.id))]));
+    return growFit(chosen, all, size.width, size.height);
   }, [nodes, positions, selectedId, recentConceptIds, size]);
 
   // 캔버스 밖(오른쪽 '다음에 공부하면 좋은 것' 등)에서 고른 개념이 화면에 없으면 그 노드로 옮긴다(배율은 유지, 하한 FIT_MIN_ZOOM).

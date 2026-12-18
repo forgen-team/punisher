@@ -21,7 +21,7 @@ interface Plan {
 }
 
 /**
- * 오늘 › 강의·챕터 만들기 — '공부하고 싶은 것' 입력 하나 + [보내기].
+ * 오늘 › 강의·새 챕터 — '공부하고 싶은 것' 입력 하나 + [보내기].
  * 보내면 지도에서 개념을 찾아 범위를 한 줄로 보인다: 강의 한 편(개념 이름) / 새 챕터(개념 약 n개). 한 번에 다른 쪽으로 바꾼다.
  * 강의: 딱 맞는 개념이 하나면 바로 시작, 여럿이면 후보 고르기. 챕터: 입력한 글을 넘겨 새 챕터 설계(/chapters/new?topic=)로.
  * 질문 해설(묻기)은 강의를 읽다가 구절에서만 연다 — 여기서는 만들지 않는다.
@@ -30,11 +30,13 @@ export function StudyInput() {
   const router = useRouter();
   const t = useT(messages);
   const toast = useToast();
-  // 쓰던 글은 이 기기에 보관한다 — 다른 화면에 갔다 와도 남고, 보내면 지운다(점검 17).
+  // 쓰던 글은 이 기기에 보관한다 — 다른 화면에 갔다 와도 남는다. 보내면 칸을 비우고 보낸 글은 미리보기 줄에 보인다(점검 17).
   const draft = useDraftState("instant-query", "");
   const query = draft.value;
   const [plan, setPlan] = useState<Plan | null>(null);
   const [choices, setChoices] = useState<InstantResponse | null>(null);
+  // 보낸 글 — 칸을 비운 뒤에도 미리보기·선택지 줄에 보이고, 고르기·나중에 공부에 넘긴다.
+  const [sent, setSent] = useState("");
   // 새 챕터 화면으로 넘어가는 동안 한 번 더 누르지 않게.
   const [navigating, setNavigating] = useState(false);
   const instant = useLaunchInstant();
@@ -54,7 +56,8 @@ export function StudyInput() {
     setChoices(null);
     try {
       const res = await instant.launch({ query: trimmed });
-      draft.clear();
+      draft.discard();
+      setSent(trimmed);
       if (res?.resolution) {
         setPlan({ query: trimmed, resolution: res.resolution, scope: suggestedScope(res.resolution) });
       } else if (res) {
@@ -85,15 +88,15 @@ export function StudyInput() {
 
   async function pick(conceptId: string) {
     try {
-      setChoices(await instant.launch({ conceptId, query: plan?.query }));
+      setChoices(await instant.launch({ conceptId, query: sent || undefined }));
     } catch {
       // 선택지를 유지하고 오류만 표시한다.
     }
   }
 
   function studyLater() {
-    if (!plan || later.isPending) { return; }
-    later.mutate(plan.query, {
+    if (!sent || later.isPending) { return; }
+    later.mutate(sent, {
       onSuccess: () => {
         setPlan(null);
         setChoices(null);
@@ -123,7 +126,11 @@ export function StudyInput() {
       : t.chapterPlan(plan.resolution.chapterSize || DEFAULT_CHAPTER_SIZE);
     preview = (
       <div className="flex flex-col gap-2 border-y border-line py-3">
-        <p role="status" className="text-sm font-medium text-fg">{line}</p>
+        <p role="status" className="text-sm text-fg-secondary">
+          <span className="font-medium text-fg">{plan.query}</span>
+          {" · "}
+          {line}
+        </p>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="ghost" size="sm" disabled={isPending || later.isPending} onClick={studyLater}>
             {t.studyLater}
@@ -154,11 +161,11 @@ export function StudyInput() {
       <form onSubmit={handleSubmit} className="flex flex-col gap-2">
         <TextField
           multiline
+          label={t.label}
           value={query}
           onValueChange={({ value }) => draft.setValue(value)}
           placeholder={t.placeholder}
           textareaProps={{
-            "aria-label": t.label,
             maxLength: MAX,
             rows: 3,
             enterKeyHint: "send",
@@ -181,7 +188,7 @@ export function StudyInput() {
         <InlineError error={instant.error ?? later.error} />
         {preview}
         {choices && (
-          <ResolutionChoices response={choices} disabled={isPending || later.isPending} onPick={pick} onLater={studyLater} />
+          <ResolutionChoices response={choices} query={sent} disabled={isPending || later.isPending} onPick={pick} onLater={studyLater} />
         )}
       </div>
     </div>

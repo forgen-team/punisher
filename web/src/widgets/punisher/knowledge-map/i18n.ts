@@ -4,7 +4,7 @@ export const messages = defineMessages({
   ko: {
     // 지도 · 빈 상태
     emptyMapTitle: "아직 지도가 비었어요",
-    openChapter: "새 챕터 열기",
+    openChapter: "새 챕터",
     newChapter: "새 챕터",
     emptyTitle: "표시할 개념이 없어요",
     // 페이지 동작 · 시트
@@ -36,7 +36,7 @@ export const messages = defineMessages({
     // 툴바
     area: "영역",
     allAreas: "전체 영역",
-    chapterOption: (title: string) => `새 챕터: ${title}`,
+    chapterOption: (title: string) => `내 챕터: ${title}`,
     areaOption: (area: string, percent: number) => `${area} · ${percent}%`,
     goalPath: "목표 경로",
     noGoalPath: "목표 경로 없음",
@@ -91,7 +91,7 @@ export const messages = defineMessages({
   },
   en: {
     emptyMapTitle: "The map is still empty",
-    openChapter: "Open a new chapter",
+    openChapter: "New chapter",
     newChapter: "New chapter",
     emptyTitle: "No concepts to show",
     manageGoals: "Manage goals",
@@ -118,7 +118,7 @@ export const messages = defineMessages({
     nodeUnlocksShort: (n: number) => ` · +${n} unlocked`,
     area: "Area",
     allAreas: "All areas",
-    chapterOption: (title: string) => `New chapter: ${title}`,
+    chapterOption: (title: string) => `My chapter: ${title}`,
     areaOption: (area: string, percent: number) => `${area} · ${percent}%`,
     goalPath: "Goal path",
     noGoalPath: "No goal path",

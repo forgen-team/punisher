@@ -128,7 +128,7 @@ export interface Graph {
   coverage: AreaCoverage[];
   /** 아직 개념에 연결되지 않은(분류 중) 학습 요청 */
   pendingRequests: MapRequest[];
-  /** 내 챕터(새 챕터: <이름> 묶음) */
+  /** 내 챕터(내 챕터: <이름> 묶음) */
   chapters: GraphChapter[];
   /** 내 수준에서 0단계 기초가 기본으로 접혀 있음(노드는 hiddenByDefault) */
   foundationsHidden: boolean;
