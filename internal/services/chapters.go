@@ -251,7 +251,8 @@ type ChapterProgressItem struct {
 
 // ChapterProgress lists the user's chapters, newest first, with the mastered
 // count from the computed concept stages (learning.ConceptStage) and the next
-// concept to study. Concepts no longer on the map (retired, hidden) are not counted.
+// concept to study. Concepts no longer on the map (retired, hidden) or marked
+// '필요 없음' are not counted, as on Today.
 func (s *Service) ChapterProgress(ctx context.Context, userID string) ([]ChapterProgressItem, error) {
 	chapters, err := s.Store.ListChapters(ctx, userID)
 	if err != nil || len(chapters) == 0 {
@@ -265,9 +266,16 @@ func (s *Service) ChapterProgress(ctx context.Context, userID string) ([]Chapter
 	if err != nil {
 		return nil, err
 	}
+	dismissed, err := s.Store.ConceptDismissals(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
 	names := make(map[string]string, len(catalog))
 	states := make(map[string]string, len(catalog))
 	for _, c := range catalog {
+		if dismissed[c.ID] {
+			continue
+		}
 		names[c.ID], states[c.ID] = c.Name, c.State
 	}
 	ids := []string{}

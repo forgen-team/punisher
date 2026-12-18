@@ -81,12 +81,28 @@ func TestChapterProgressAndStages(t *testing.T) {
 		}
 	}
 
-	// A failed answer while mastered drops the seed one step (familiar), not to seen.
+	// A failed answer while mastered drops the seed to its current box (seen): 틀리면 내려가요.
 	if _, err := testDB(s).ExecContext(ctx, `UPDATE user_objective_mastery SET box = 0, lapses = 1 WHERE user_id = ? AND concept_id = ?`, user, seed); err != nil {
 		t.Fatal(err)
 	}
 	one, err := s.Mastery(ctx, user, seed)
-	if err != nil || one.Stage != learning.StageFamiliar {
+	if err != nil || one.Stage != learning.StageSeen {
 		t.Fatalf("after a lapse = %+v (%v)", one.ConceptMasterySummary, err)
+	}
+	list, err = s.ChapterProgress(ctx, user)
+	if err != nil || len(list) != 1 || list[0].Mastered != 0 || list[0].Seen != 2 {
+		t.Fatalf("progress after a lapse = %+v (%v)", list, err)
+	}
+
+	// '필요 없음' concepts leave the chapter: not counted, never the next concept.
+	if err := s.Store.DismissConcept(ctx, user, a); err != nil {
+		t.Fatal(err)
+	}
+	list, err = s.ChapterProgress(ctx, user)
+	if err != nil || len(list) != 1 {
+		t.Fatalf("progress = %+v (%v)", list, err)
+	}
+	if p := list[0]; p.Total != 5 || p.Seen != 1 || p.Next == nil || p.Next.ConceptID == a {
+		t.Fatalf("after dismissing a = %+v next=%+v", p, p.Next)
 	}
 }

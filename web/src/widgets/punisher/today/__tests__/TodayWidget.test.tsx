@@ -41,6 +41,13 @@ vi.mock("@/src/shared/api/punisher", async (importOriginal) => {
 });
 
 const { TodayWidget } = await import("../TodayWidget");
+const { useLeaveGuard } = await import("@/src/shared/lib/leave-guard");
+
+/** 다른 곳에 저장하지 않은 편집이 있는 상태 — 앱 안 이동이 확인 창을 띄운다. */
+function UnsavedElsewhere() {
+  useLeaveGuard(true);
+  return null;
+}
 const { useScreenChrome } = await import("@/src/shared/lib/screen-chrome");
 
 /** 화면이 틀에 넘긴 부제(Page subtitle)를 읽어 둔다. */
@@ -56,13 +63,14 @@ function ChromeProbe() {
 // 첫 렌더는 부품 모듈을 불러오느라 느리다 — 상자 세 개의 쿼리가 다 끝날 때까지 기다린다.
 configure({ asyncUtilTimeout: 4000 });
 
-function renderToday() {
+function renderToday(options: { unsaved?: boolean } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
     <MemoryRouter>
       <QueryClientProvider client={client}>
         <TodayWidget />
         <ChromeProbe />
+        {options.unsaved && <UnsavedElsewhere />}
       </QueryClientProvider>
     </MemoryRouter>,
   );
@@ -220,6 +228,35 @@ describe("오늘 — 공부하고 싶은 것 → 범위 미리보기", () => {
     expect(within(ask).queryByText(/다른 표현으로/)).toBeNull();
     fireEvent.click(within(ask).getByRole("button", { name: "새 챕터" }));
     await waitFor(() => expect(location).toBe(`/chapters/new?topic=${encodeURIComponent("쿠버네티스 네트워킹")}`));
+  });
+
+  it("기다리는 동안 새로 쓴 글은 응답이 와도 지우지 않는다(보낸 글과 같을 때만 비운다)", async () => {
+    let answer: (value: InstantResponse) => void = () => {};
+    api.startInstant.mockImplementationOnce(() => new Promise<InstantResponse>((resolve) => { answer = resolve; }));
+    renderToday();
+    const ask = await send("TCP 핸드셰이크");
+    const field = within(ask).getByRole("textbox", { name: "공부하고 싶은 것" });
+    fireEvent.change(field, { target: { value: "UDP 는 왜 빠른가" } });
+    await act(async () => {
+      answer({ status: "needs_selection", resolution: { query: "q", method: "none", conceptIds: [], startingConceptId: "", path: [], scope: "chapter", chapterSize: 9 } });
+    });
+    expect(await within(ask).findByRole("status")).toHaveTextContent("TCP 핸드셰이크 · AI가 새 챕터");
+    expect(field).toHaveValue("UDP 는 왜 빠른가");
+  });
+
+  it("[새 챕터]에서 떠나기 확인 창이 뜨고 머물면 버튼을 다시 누를 수 있다", async () => {
+    instant = { status: "needs_selection", resolution: { query: "q", method: "none", conceptIds: [], startingConceptId: "", path: [], scope: "chapter", chapterSize: 9 } };
+    renderToday({ unsaved: true });
+    const ask = await send("쿠버네티스 네트워킹");
+    await within(ask).findByRole("status");
+    const start = within(ask).getByRole("button", { name: "새 챕터" });
+    fireEvent.click(start);
+    const dialog = await screen.findByRole("alertdialog");
+    const stay = within(dialog).getAllByRole("button").find((b) => b.textContent !== "나가기");
+    fireEvent.click(stay!);
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(location).toBe("/");
+    expect(within(ask).getByRole("button", { name: "새 챕터" })).toBeEnabled();
   });
 
   it("넓은 주제에 개념이 여럿: 강의 한 편으로 바꾸면 [강의 시작]은 개념 고르기로", async () => {

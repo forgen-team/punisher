@@ -67,7 +67,7 @@ export interface ChapterProgress {
   familiar: number;
   /** 본 적 있는 개념 수(강의를 열었고 아직 익숙 전) */
   seen: number;
-  /** 이어서 공부할 개념 — 모두 숙달했으면 null */
+  /** 이어서 공부할 개념 — 모든 강의를 읽었으면 null */
   next: { conceptId: string; name: string } | null;
   createdAt: string;
 }

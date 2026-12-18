@@ -1,9 +1,9 @@
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Button, TextField, useToast } from "@forgen-team/ui";
 import { useConcepts, useCreateStudyRequest } from "@/src/entities/punisher";
 import { InlineError } from "@/src/shared/ui/punisher";
 import { useDraftState } from "@/src/shared/lib/drafts";
-import { useRouter } from "@/src/shared/lib/router";
+import { useConfirmLeave, useRouter } from "@/src/shared/lib/router";
 import type { InstantResponse, Resolution, StudyScope } from "@/src/shared/api/punisher";
 import { useT } from "@/src/shared/i18n";
 import { ResolutionChoices } from "./ResolutionChoices";
@@ -28,11 +28,15 @@ interface Plan {
  */
 export function StudyInput() {
   const router = useRouter();
+  const confirmLeave = useConfirmLeave();
   const t = useT(messages);
   const toast = useToast();
   // 쓰던 글은 이 기기에 보관한다 — 다른 화면에 갔다 와도 남는다. 보내면 칸을 비우고 보낸 글은 미리보기 줄에 보인다(점검 17).
   const draft = useDraftState("instant-query", "");
   const query = draft.value;
+  // 응답을 기다리는 동안 새로 쓴 글을 지우지 않게, 응답이 온 때의 칸 값을 읽는다.
+  const latestQuery = useRef(query);
+  latestQuery.current = query;
   const [plan, setPlan] = useState<Plan | null>(null);
   const [choices, setChoices] = useState<InstantResponse | null>(null);
   // 보낸 글 — 칸을 비운 뒤에도 미리보기·선택지 줄에 보이고, 고르기·나중에 공부에 넘긴다.
@@ -56,7 +60,7 @@ export function StudyInput() {
     setChoices(null);
     try {
       const res = await instant.launch({ query: trimmed });
-      draft.discard();
+      if (latestQuery.current.trim() === trimmed) { draft.discard(); }
       setSent(trimmed);
       if (res?.resolution) {
         setPlan({ query: trimmed, resolution: res.resolution, scope: suggestedScope(res.resolution) });
@@ -81,9 +85,11 @@ export function StudyInput() {
     }
   }
 
-  function designChapter(current: Plan) {
+  async function designChapter(current: Plan) {
+    // 떠나기 확인 창에서 머물면 이동하지 않으므로 버튼도 막지 않는다.
+    if (!(await confirmLeave())) { return; }
     setNavigating(true);
-    router.push(newChapterHref(current.query));
+    router.push(newChapterHref(current.query), { guard: false });
   }
 
   async function pick(conceptId: string) {
@@ -146,7 +152,7 @@ export function StudyInput() {
               variant="primary"
               size="sm"
               loading={isPending}
-              onClick={() => (lecture ? void startLecture(plan) : designChapter(plan))}
+              onClick={() => (lecture ? void startLecture(plan) : void designChapter(plan))}
             >
               {lecture ? t.startLecture : t.designChapter}
             </Button>

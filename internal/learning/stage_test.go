@@ -14,7 +14,9 @@ func TestObjectiveStage(t *testing.T) {
 		{"first unaided correct", Mastery{Best: BestUnaided, Box: 1}, StageFamiliar},
 		{"failed after the first correct", Mastery{Best: BestUnaided, Box: 0}, StageSeen},
 		{"second correct reaches the target", Mastery{Best: BestUnaided, Box: 2}, StageMastered},
-		{"failed while mastered drops one step", Mastery{Best: BestUnaided, Box: 0, Lapses: 1}, StageFamiliar},
+		// 틀리면 내려간다 — 지금 박스로 정한다(최고 기록·이전 숙달은 붙잡지 않는다).
+		{"failed while mastered drops to the current box", Mastery{Best: BestUnaided, Box: 0, Lapses: 1}, StageSeen},
+		{"lapsed then answered alone again", Mastery{Best: BestUnaided, Box: 1, Lapses: 1}, StageFamiliar},
 	}
 	for _, c := range cases {
 		if got := ObjectiveStage(c.m, DefaultMasteryTarget); got != c.want {
@@ -24,6 +26,10 @@ func TestObjectiveStage(t *testing.T) {
 	// A lower target (혼자 답함) makes the first unaided correct already mastered.
 	if got := ObjectiveStage(Mastery{Best: BestUnaided, Box: 1}, LevelAlone); got != StageMastered {
 		t.Errorf("target 3: got %q", got)
+	}
+	// …and a wrong answer after it drops it, though the best record stays unaided.
+	if got := ObjectiveStage(Mastery{Best: BestUnaided, Box: 0}, LevelAlone); got != StageSeen {
+		t.Errorf("target 3 after a wrong answer: got %q", got)
 	}
 }
 

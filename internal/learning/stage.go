@@ -2,11 +2,15 @@ package learning
 
 // Concept stages shown on the map and in chapter progress ('본 적 있음 · 익숙 · 숙달').
 // They are computed from the existing review state (no table of their own):
-//   - seen: the lecture was opened, or an answer was recorded with help or revealed;
-//   - familiar: answered alone (best = unaided) and the latest graded result held
-//     (box ≥ 1), or it fell back from mastered (a lapse) — one step down, not two;
+//   - seen: the lecture was opened, or an answer was recorded (with help, revealed,
+//     or alone but missed since — the current box fell to 0);
+//   - familiar: the current box is ≥ 1 (the latest graded result was an unaided correct);
 //   - mastered: the display level reached the learner's mastery target
-//     (default LevelRemember = box 2, i.e. two unaided correct answers at least 12h apart).
+//     (default LevelRemember = box 2, i.e. two unaided correct answers at least 12h apart)
+//     and the current box has not dropped (box ≥ 1).
+//
+// A wrong answer resets the box to 0, so every stage follows the current state
+// ('틀리면 내려가요') — not the best record or an earlier mastery.
 const (
 	StageNone     = ""
 	StageSeen     = "seen"
@@ -21,9 +25,9 @@ func ObjectiveStage(m Mastery, target int) string {
 	switch {
 	case m.Best == BestNone || m.Best == "":
 		return StageNone
-	case DisplayLevel(m) >= target:
+	case m.Box >= 1 && DisplayLevel(m) >= target:
 		return StageMastered
-	case m.Best == BestUnaided && (m.Box >= 1 || m.Lapses > 0):
+	case m.Box >= 1:
 		return StageFamiliar
 	}
 	return StageSeen
