@@ -158,6 +158,7 @@ type Store interface {
 	ChapterDraft(ctx context.Context, userID, draftID string) (d chapter.Draft, input json.RawMessage, applied bool, err error)
 	ApplyChapter(ctx context.Context, userID, draftID string, d chapter.Draft, input json.RawMessage) (string, error)
 	ListChapters(ctx context.Context, userID string) ([]ChapterInfo, error)
+	ChapterConceptOrder(ctx context.Context, userID string) (map[string][]string, error)
 
 	// mastery checks ("확인하기")
 	CreateCheckSession(ctx context.Context, n NewCheckSession) (models.CheckSession, bool, error)

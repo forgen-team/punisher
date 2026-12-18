@@ -12,6 +12,15 @@ export function useChapterSuggestions() {
   });
 }
 
+/** 내 챕터 진도(숙달 N/M · 다음 개념) — 최근 챕터 먼저. */
+export function useChapterProgress() {
+  return useQuery({
+    queryKey: punisherKeys.chapterProgress(),
+    queryFn: () => punisherApi.chapterProgress(),
+    ...punisherQueryDefaults,
+  });
+}
+
 /** 고른 제안·직접 입력으로 챕터 초안(미리보기)을 만든다 — 지도는 아직 바뀌지 않는다. */
 export function useCreateChapterDraft() {
   return useMutation({
@@ -27,6 +36,7 @@ export function useApplyChapterDraft() {
     onSuccess: () => {
       void invalidateLearningState(queryClient);
       void queryClient.invalidateQueries({ queryKey: punisherKeys.chapterSuggestions() });
+      void queryClient.invalidateQueries({ queryKey: punisherKeys.chapterProgress() });
     },
   });
 }

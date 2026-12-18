@@ -44,6 +44,17 @@ describe("서버 사유 code 번역", () => {
     expect(localizeServerText(undefined, "fallback", "ko")).toBe("fallback");
   });
 
+  it("기본 제공자 실패는 제품 이름 대신 AI, 고치기 전에 저장된 문구(합쇼체·Claude)도 새 문구로", () => {
+    expect(reasonMessages.ko["claude.failed"]).toBe("AI 호출에 실패했어요. 잠시 후 다시 시도해 주세요.");
+    for (const code of ["claude.failed", "claude.daily_cap", "claude.timeout"] as const) {
+      expect(reasonMessages.ko[code]).not.toMatch(/Claude/);
+      expect(reasonMessages.en[code]).not.toMatch(/Claude/);
+    }
+    const legacy = "Claude 호출에 실패했습니다. 잠시 후 다시 시도해 주세요.";
+    expect(localizeServerText(legacy, "fallback", "ko")).toBe(reasonMessages.ko["claude.failed"]);
+    expect(localizeServerText(legacy, "fallback", "en")).toBe(reasonMessages.en["claude.failed"]);
+  });
+
   it("오류 code 가 카탈로그에 있으면 서버 문구 대신 화면 언어 안내", () => {
     setCurrentLocale("en");
     const err = new PunisherApiError(422, "CHAPTER_INVALID", "server text");

@@ -143,6 +143,7 @@ func NewRouter(deps RouterDependencies) http.Handler {
 
 		r.Get("/chapters", learn.ListChapters)
 		r.Get("/chapters/suggestions", learn.ChapterSuggestions)
+		r.Get("/chapters/progress", learn.ChapterProgress)
 		r.Post("/chapters/drafts", learn.CreateChapterDraft)
 		r.Post("/chapters/drafts/{id}/apply", learn.ApplyChapterDraft)
 

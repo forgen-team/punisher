@@ -230,3 +230,83 @@ func (s *Service) ApplyChapterDraft(ctx context.Context, userID, draftID string)
 	}
 	return s.Store.ApplyChapter(ctx, userID, draftID, d, input)
 }
+
+// ChapterNext is the concept a chapter continues with.
+type ChapterNext struct {
+	ConceptID string `json:"conceptId"`
+	Name      string `json:"name"`
+}
+
+// ChapterProgressItem is one chapter's row on Today: the count per stage and the next concept.
+type ChapterProgressItem struct {
+	ID        string       `json:"id"`
+	Title     string       `json:"title"`
+	Total     int          `json:"total"`
+	Mastered  int          `json:"mastered"`
+	Familiar  int          `json:"familiar"`
+	Seen      int          `json:"seen"`
+	Next      *ChapterNext `json:"next"`
+	CreatedAt time.Time    `json:"createdAt"`
+}
+
+// ChapterProgress lists the user's chapters, newest first, with the mastered
+// count from the computed concept stages (learning.ConceptStage) and the next
+// concept to study. Concepts no longer on the map (retired, hidden) or marked
+// '필요 없음' are not counted, as on Today.
+func (s *Service) ChapterProgress(ctx context.Context, userID string) ([]ChapterProgressItem, error) {
+	chapters, err := s.Store.ListChapters(ctx, userID)
+	if err != nil || len(chapters) == 0 {
+		return []ChapterProgressItem{}, err
+	}
+	order, err := s.Store.ChapterConceptOrder(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	catalog, err := s.Store.ConceptCatalog(ctx, userID, s.Store.LocaleFor(ctx, userID))
+	if err != nil {
+		return nil, err
+	}
+	dismissed, err := s.Store.ConceptDismissals(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	names := make(map[string]string, len(catalog))
+	states := make(map[string]string, len(catalog))
+	for _, c := range catalog {
+		if dismissed[c.ID] {
+			continue
+		}
+		names[c.ID], states[c.ID] = c.Name, c.State
+	}
+	ids := []string{}
+	for _, list := range order {
+		ids = append(ids, list...)
+	}
+	summaries, err := s.MasteryBatch(ctx, userID, ids)
+	if err != nil {
+		return nil, err
+	}
+	stages := make(map[string]string, len(summaries))
+	for _, m := range summaries {
+		stages[m.ConceptID] = m.Stage
+	}
+	out := make([]ChapterProgressItem, 0, len(chapters))
+	for _, ch := range chapters {
+		visible := make([]string, 0, len(order[ch.ID]))
+		for _, id := range order[ch.ID] {
+			if _, ok := names[id]; ok {
+				visible = append(visible, id)
+			}
+		}
+		if len(visible) == 0 {
+			continue
+		}
+		p := learning.ChapterProgress(visible, stages, states)
+		item := ChapterProgressItem{ID: ch.ID, Title: ch.Title, Total: p.Total, Mastered: p.Mastered, Familiar: p.Familiar, Seen: p.Seen, CreatedAt: ch.CreatedAt}
+		if p.Next != "" {
+			item.Next = &ChapterNext{ConceptID: p.Next, Name: names[p.Next]}
+		}
+		out = append(out, item)
+	}
+	return out, nil
+}

@@ -128,7 +128,7 @@ export interface Graph {
   coverage: AreaCoverage[];
   /** 아직 개념에 연결되지 않은(분류 중) 학습 요청 */
   pendingRequests: MapRequest[];
-  /** 내 챕터(새 챕터: <이름> 묶음) */
+  /** 내 챕터(내 챕터: <이름> 묶음) */
   chapters: GraphChapter[];
   /** 내 수준에서 0단계 기초가 기본으로 접혀 있음(노드는 hiddenByDefault) */
   foundationsHidden: boolean;
@@ -241,7 +241,13 @@ export interface Resolution {
   startingConceptId: string;
   path: PathStep[] | null;
   error?: string;
+  /** 강의 한 편 / 새 챕터 — 넓거나 지도에 없는 주제면 챕터(서버 StudyScope) */
+  scope?: StudyScope;
+  /** 챕터로 만들 때 개념 수 추정(5~12) */
+  chapterSize?: number;
 }
+
+export type StudyScope = "lecture" | "chapter";
 
 export type InstantStatus = "existing" | "started" | "attached" | "needs_selection" | "already_learned" | "inquiry";
 

@@ -69,11 +69,32 @@ describe("새 챕터 T-steps", () => {
     expect(replace).toHaveBeenCalledWith("/check/p9");
   });
 
+  it("새로 열리는 개념이 0개면 미리보기가 그 사실을 말하고 [지도에 반영]은 꺼진다", () => {
+    const reused = { ...draftRes, draft: { ...draftRes.draft, concepts: draftRes.draft.concepts.map((c) => ({ ...c, action: "reuse" })) } };
+    create.mutate.mockImplementationOnce((_b: unknown, o?: { onSuccess?: (r: unknown) => void }) => o?.onSuccess?.(reused));
+    render(<ChapterPickerWidget />);
+    fireEvent.click(screen.getByRole("checkbox", { name: /웹 성능/ }));
+    fireEvent.click(screen.getByRole("button", { name: "설계 보기" }));
+    expect(screen.getByText("새로 열리는 개념이 없어요 · 모두 이미 지도에 있어요")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "지도에 반영" })).toBeDisabled();
+  });
+
   it("설계 단계의 [이전]은 제안 고르기로 돌아간다", () => {
     render(<ChapterPickerWidget />);
     fireEvent.click(screen.getByRole("checkbox", { name: /웹 성능/ }));
     fireEvent.click(screen.getByRole("button", { name: "설계 보기" }));
     fireEvent.click(screen.getByRole("button", { name: "이전" }));
     expect(create.reset).toHaveBeenCalled();
+  });
+
+  it("오늘에서 넘긴 글(initialTopic)은 다시 쓰지 않고 바로 설계해 미리보기로", () => {
+    create.mutate.mockClear();
+    const { rerender } = render(<ChapterPickerWidget initialTopic="쿠버네티스 네트워킹" />);
+    expect(create.mutate).toHaveBeenCalledTimes(1);
+    expect(create.mutate).toHaveBeenCalledWith({ suggestionIds: [], freeText: "쿠버네티스 네트워킹" }, expect.anything());
+    expect(replace).toHaveBeenCalledWith("/chapters/new");
+    expect(screen.getByText("2/4 · 설계")).toBeInTheDocument();
+    rerender(<ChapterPickerWidget initialTopic="쿠버네티스 네트워킹" />);
+    expect(create.mutate).toHaveBeenCalledTimes(1);
   });
 });

@@ -5,10 +5,10 @@ import { Background, Controls, MiniMap, Panel, ReactFlow, type Edge, type ReactF
 import { Maximize2, Minimize2 } from "lucide-react";
 import { Button } from "@forgen-team/ui";
 import { MAP_STATE_STYLES, mapNodeState, useResolvedTheme } from "@/src/entities/punisher";
-import { mapDisplayState, stateLabel } from "../lib/displayState";
-import type { GraphEdge, GraphNode } from "@/src/shared/api/punisher";
+import { mapDisplayState, stateLabel, withStage } from "../lib/displayState";
+import type { ConceptStage, GraphEdge, GraphNode } from "@/src/shared/api/punisher";
 import { NODE_HEIGHT, layoutGraph, nodeWidth, type LaidOutNode } from "../lib/elkLayout";
-import { FIT_MAX_ZOOM, FIT_MIN_ZOOM, FIT_PADDING, fitCandidates, fitsAtMinZoom, type FitBox } from "../lib/initialFit";
+import { FIT_MAX_ZOOM, FIT_MIN_ZOOM, FIT_PADDING, fitCandidates, fitsAtMinZoom, growFit, type FitBox } from "../lib/initialFit";
 import { ConceptNode, type ConceptFlowNode } from "./ConceptNode";
 import { messages } from "../i18n";
 import { useT } from "@/src/shared/i18n";
@@ -21,7 +21,8 @@ export interface MapCanvasProps {
   highlightIds: Set<string> | null;
   selectedId: string | null;
   /** 숙달 링을 그릴 개념(숙달한 개념 전체) */
-  masteredIds: ReadonlySet<string>;
+  /** 개념 id → 숙달 단계(본 적 있음 · 익숙 · 숙달) — 숙달이면 노드에 링 */
+  stages: ReadonlyMap<string, ConceptStage>;
   /** 최근에 본 강의의 개념(최근 순) — 진행 중이 여럿일 때 첫 화면 기준 */
   recentConceptIds: readonly string[];
   onSelect: (id: string) => void;
@@ -31,7 +32,7 @@ function nodeBox(node: GraphNode, pos: LaidOutNode | undefined): FitBox {
   return { x: pos?.x ?? 0, y: pos?.y ?? 0, width: nodeWidth(node.depth), height: NODE_HEIGHT };
 }
 
-export default function MapCanvas({ nodes, edges, highlightIds, selectedId, masteredIds, recentConceptIds, onSelect }: MapCanvasProps) {
+export default function MapCanvas({ nodes, edges, highlightIds, selectedId, stages, recentConceptIds, onSelect }: MapCanvasProps) {
   const t = useT(messages);
   const theme = useResolvedTheme();
   const [positions, setPositions] = useState<Map<string, LaidOutNode> | null>(null);
@@ -75,11 +76,11 @@ export default function MapCanvas({ nodes, edges, highlightIds, selectedId, mast
           name: n.name,
           depth: n.depth,
           displayState: mapNodeState(n),
-          stateLabel: stateLabel(t, mapDisplayState(n)),
+          stateLabel: withStage(t, stateLabel(t, mapDisplayState(n)), mapDisplayState(n), stages.get(n.id)),
           unlocks: n.unlocks,
           proposed: n.status === "proposed",
           inquiries: n.inquiries?.length ?? 0,
-          mastered: masteredIds.has(n.id),
+          mastered: stages.get(n.id) === "mastered",
           dismissed: Boolean(n.dismissed),
           dimmed: highlightIds !== null && !highlightIds.has(n.id),
           highlighted: highlightIds?.has(n.id) ?? false,
@@ -88,7 +89,7 @@ export default function MapCanvas({ nodes, edges, highlightIds, selectedId, mast
         },
       };
     });
-  }, [nodes, positions, highlightIds, selectedId, masteredIds, onSelect, t]);
+  }, [nodes, positions, highlightIds, selectedId, stages, onSelect, t]);
 
   // 첫 화면: 후보(고른 개념 / 좁힌 보기 전체 → 진행·추천 / 최근 진행 1개 …) 가운데 FIT_MIN_ZOOM 으로 다 들어가는 첫 묶음,
   // 하나도 안 들어가면 기준 노드 하나를 가운데에 둔다. fitView 는 캔버스가 처음 그려질 때 한 번만 쓰인다.
@@ -101,7 +102,10 @@ export default function MapCanvas({ nodes, edges, highlightIds, selectedId, mast
         return node ? [nodeBox(node, positions.get(node.id))] : [];
       });
     const candidates = fitCandidates(nodes, selectedId, recentConceptIds);
-    return candidates.find((ids) => fitsAtMinZoom(boxes(ids), size.width, size.height)) ?? candidates[candidates.length - 1];
+    const chosen = candidates.find((ids) => fitsAtMinZoom(boxes(ids), size.width, size.height)) ?? candidates[candidates.length - 1];
+    // 고른 묶음이 화면보다 작으면 가까운 노드로 채워 가장자리에 반쯤 잘린 노드가 남지 않게 한다.
+    const all = new Map(nodes.map((n) => [n.id, nodeBox(n, positions.get(n.id))]));
+    return growFit(chosen, all, size.width, size.height);
   }, [nodes, positions, selectedId, recentConceptIds, size]);
 
   // 캔버스 밖(오른쪽 '다음에 공부하면 좋은 것' 등)에서 고른 개념이 화면에 없으면 그 노드로 옮긴다(배율은 유지, 하한 FIT_MIN_ZOOM).

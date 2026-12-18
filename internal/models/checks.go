@@ -25,6 +25,8 @@ type ObjectiveMastery struct {
 	// LastGrader: who graded the last evidence (llm | self | llm_regrade; "" = none).
 	LastGrader string     `json:"lastGrader"`
 	UpdatedAt  *time.Time `json:"updatedAt"`
+	// ConceptState: the learner's state of the objective's concept ("" = not started), for the stage.
+	ConceptState string `json:"-"`
 }
 
 // ConceptMastery is the payload of GET /v1/mastery?conceptId=.
@@ -42,6 +44,8 @@ type ConceptMasterySummary struct {
 	MasteryTarget int  `json:"masteryTarget"`
 	// UncheckedCount: active objectives without any evidence ("새 목표 n개 미확인").
 	UncheckedCount int `json:"uncheckedCount"`
+	// Stage: "" | seen | familiar | mastered ('본 적 있음 · 익숙 · 숙달', learning.ConceptStage).
+	Stage string `json:"stage"`
 }
 
 // CheckSession is a '확인하기' (or P2 review) session.

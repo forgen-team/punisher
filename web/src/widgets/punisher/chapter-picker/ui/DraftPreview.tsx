@@ -23,11 +23,17 @@ function metaOf(c: ChapterDraft["concepts"][number], t: (typeof messages)["ko"])
     .join(" · ");
 }
 
+/** 이 설계로 지도에 새로 생기는 개념 수(이미 지도에 있는 개념을 다시 쓰는 것은 빼고) — 0이면 반영할 것이 없다. */
+export function newConceptCount(draft: ChapterDraft): number {
+  return draft.concepts.filter((c) => c.action !== "reuse").length;
+}
+
 /** 미리보기: 배우는 순서대로 개념·선행·목표 수 — Footer 의 [지도에 반영]을 눌러야 지도에 반영된다. */
 export function DraftPreview({ draft, names }: DraftPreviewProps) {
-  const inChapter = new Map(draft.concepts.map((c) => [c.id, c.name]));
+  // 선행은 개념 id 나 챕터 안 열쇠(key, 예: "pod-network")로 온다 — 둘 다 이름으로 바꾼다.
+  const inChapter = new Map(draft.concepts.flatMap((c) => [[c.id, c.name], [c.key, c.name]] as const));
   const nameOf = (id: string) => inChapter.get(id) ?? names.get(id) ?? id;
-  const newCount = draft.concepts.filter((c) => c.action !== "reuse").length;
+  const newCount = newConceptCount(draft);
   const titleId = useId();
   const t = useT(messages);
   const actionLabels = useT(CONCEPT_ACTION_LABELS);

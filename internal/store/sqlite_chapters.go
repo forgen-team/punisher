@@ -232,3 +232,38 @@ func (s *SQLiteStore) ListChapters(ctx context.Context, userID string) ([]Chapte
 	}
 	return out, nil
 }
+
+// ChapterConceptOrder returns each chapter's concept ids in the opened draft's
+// (prerequisite) order, reused shared concepts included — only created and
+// promoted concepts carry concepts.chapter_id.
+func (s *SQLiteStore) ChapterConceptOrder(ctx context.Context, userID string) (map[string][]string, error) {
+	type row struct {
+		chapterID string
+		draft     json.RawMessage
+	}
+	list, err := collect(s.c().query(ctx, `
+		SELECT d.chapter_id, d.draft FROM chapter_drafts d JOIN chapters ch ON ch.id = d.chapter_id
+		WHERE d.user_id = $1 AND ch.user_id = $1`, userID), func(r rowScanner) (row, error) {
+		var x row
+		err := r.Scan(&x.chapterID, rawJSON(&x.draft))
+		return x, err
+	})
+	if err != nil {
+		return nil, fmt.Errorf("chapter concept order: %w", err)
+	}
+	out := make(map[string][]string, len(list))
+	for _, x := range list {
+		var d chapter.Draft
+		if err := json.Unmarshal(x.draft, &d); err != nil {
+			return nil, fmt.Errorf("chapter %s draft: %w", x.chapterID, err)
+		}
+		ids := make([]string, 0, len(d.Concepts))
+		for _, c := range d.Concepts {
+			if c.ID != "" {
+				ids = append(ids, c.ID)
+			}
+		}
+		out[x.chapterID] = ids
+	}
+	return out, nil
+}

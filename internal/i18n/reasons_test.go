@@ -2,6 +2,7 @@ package i18n
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -26,5 +27,26 @@ func TestFlagReasonCodes(t *testing.T) {
 	}
 	if FlagReasonCodes("") != nil {
 		t.Fatal("empty flag reason")
+	}
+}
+
+func TestReasonKoUsesHaeyo(t *testing.T) {
+	for code, text := range reasonKo {
+		if strings.Contains(text, "니다") {
+			t.Fatalf("%s: 해요체가 아니다: %q", code, text)
+		}
+	}
+}
+
+// The default provider's failures say "AI", not the product name; texts stored
+// before the rewording (합쇼체, Claude) still map back to their codes.
+func TestClaudeFailuresSayAI(t *testing.T) {
+	for _, code := range []string{ReasonClaudeFailed, ReasonClaudeDailyCap, ReasonClaudeTimeout} {
+		if text := ReasonKo(code); strings.Contains(text, "Claude") || !strings.Contains(text, "AI") {
+			t.Fatalf("%s: %q", code, text)
+		}
+	}
+	if got := ReasonCodes([]string{"Claude 호출에 실패했습니다. 잠시 후 다시 시도해 주세요."}); !reflect.DeepEqual(got, []string{ReasonClaudeFailed}) {
+		t.Fatalf("legacy text: %v", got)
 	}
 }

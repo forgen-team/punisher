@@ -15,12 +15,12 @@ import {
   useNotes,
   useUndoKnown,
 } from "@/src/entities/punisher";
-import { describePunisherError, type ConceptDetail as ConceptDetailData, type GraphNode, type UserConceptState } from "@/src/shared/api/punisher";
+import { describePunisherError, type ConceptDetail as ConceptDetailData, type ConceptStage, type GraphNode, type UserConceptState } from "@/src/shared/api/punisher";
 import { useT } from "@/src/shared/i18n";
 import { Link, useRouter } from "@/src/shared/lib/router";
 import { InlineError } from "@/src/shared/ui/punisher";
 import { messages } from "../i18n";
-import { mapDisplayState, stateLabel } from "../lib/displayState";
+import { mapDisplayState, stateLabel, withStage } from "../lib/displayState";
 
 const GRAPH_QUERY_KEY = ["punisher", "graph"] as const;
 
@@ -28,6 +28,8 @@ interface ConceptDetailProps {
   conceptId: string;
   /** 지도에서 이 개념의 노드(요청·추천 표시에 쓴다) — 지도에 없는 개념이면 없다 */
   node?: GraphNode;
+  /** 숙달 단계(지도가 한 번에 받은 값) */
+  stage?: ConceptStage;
   /** panel: 데스크톱 옆 패널(제목·닫기 ×) / screen: 폰 전체 화면(제목은 화면 머리) */
   variant: "panel" | "screen";
   onClose: () => void;
@@ -54,7 +56,7 @@ function stateFrom(c: ConceptDetailData, node: GraphNode | undefined) {
   return { ...base, dismissed: c.dismissed ?? node?.dismissed };
 }
 
-function DetailBody({ c, node, onSelect }: { c: ConceptDetailData; node?: GraphNode; onSelect: (id: string) => void }) {
+function DetailBody({ c, node, stage, onSelect }: { c: ConceptDetailData; node?: GraphNode; stage?: ConceptStage; onSelect: (id: string) => void }) {
   const t = useT(messages);
   const router = useRouter();
   const toast = useToast();
@@ -130,7 +132,7 @@ function DetailBody({ c, node, onSelect }: { c: ConceptDetailData; node?: GraphN
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-fg-secondary">{`${areaLabel(c.area)} · ${stateLabel(t, state)}`}</p>
+      <p className="text-sm text-fg-secondary">{`${areaLabel(c.area)} · ${withStage(t, stateLabel(t, state), state, stage)}`}</p>
       <div className="flex flex-col gap-2">
         {lectureAction}
         {state === "dismissed" && (
@@ -180,7 +182,7 @@ function DetailBody({ c, node, onSelect }: { c: ConceptDetailData; node?: GraphN
  * 개념 상세(`?node=`): 데스크톱은 지도 오른쪽 옆 패널(닫기 ×), 폰은 전체 화면(제목은 화면 머리가 그린다).
  * 영역 · 상태 → [강의 열기/시작] [나중에 공부] → 이미 앎 스위치 → 선행 개념 → 질문·메모 링크.
  */
-export function ConceptDetail({ conceptId, node, variant, onClose, onSelect }: ConceptDetailProps) {
+export function ConceptDetail({ conceptId, node, stage, variant, onClose, onSelect }: ConceptDetailProps) {
   const titleId = useId();
   const t = useT(messages);
   const detail = useConceptDetail(conceptId);
@@ -191,7 +193,7 @@ export function ConceptDetail({ conceptId, node, variant, onClose, onSelect }: C
   ) : detail.error ? (
     <ErrorState title={describePunisherError(detail.error)} onRetry={() => void detail.refetch()} />
   ) : c ? (
-    <DetailBody key={c.id} c={c} node={node} onSelect={onSelect} />
+    <DetailBody key={c.id} c={c} node={node} stage={stage} onSelect={onSelect} />
   ) : null;
 
   if (variant === "screen") {

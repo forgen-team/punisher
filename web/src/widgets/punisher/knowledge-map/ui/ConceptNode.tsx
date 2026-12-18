@@ -23,7 +23,7 @@ export interface ConceptNodeData extends Record<string, unknown> {
   proposed: boolean;
   /** 이 개념에 대한 내 질문('이 질문에 답하기' 해설) 수 */
   inquiries: number;
-  /** 숙달한 개념 — 상태 색은 그대로 두고 테두리 링만 더한다 */
+  /** 숙달한 개념 — 상태 색은 그대로 두고 테두리 링만 더한다(이름·aria 의 단계는 stateLabel 에 붙어 있다) */
   mastered: boolean;
   /** '필요 없음'으로 뺀 개념 — 흐리게 그리고 작은 표시를 단다(누를 수는 있다). */
   dismissed: boolean;
@@ -52,7 +52,7 @@ function ConceptNodeImpl({ id, data }: NodeProps<ConceptFlowNode>) {
         type="button"
         onClick={() => data.onSelect(id)}
         aria-pressed={data.selected}
-        aria-label={`${data.name}, ${data.stateLabel}${recommended ? t.nodeUnlocks(data.unlocks) : ""}${data.proposed ? t.nodeProposed : ""}${data.inquiries > 0 ? t.nodeInquiries(data.inquiries) : ""}${data.mastered ? t.nodeMastered : ""}`}
+        aria-label={`${data.name}, ${data.stateLabel}${recommended ? t.nodeUnlocks(data.unlocks) : ""}${data.proposed ? t.nodeProposed : ""}${data.inquiries > 0 ? t.nodeInquiries(data.inquiries) : ""}`}
         style={{
           width: nodeWidth(data.depth),
           height: NODE_HEIGHT,

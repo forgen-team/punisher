@@ -1,5 +1,5 @@
 import { mapNodeState, type MapNodeState } from "@/src/entities/punisher";
-import type { GraphNode } from "@/src/shared/api/punisher";
+import type { ConceptStage, GraphNode } from "@/src/shared/api/punisher";
 import type { messages } from "../i18n";
 
 /** 지도에 보이는 상태 — 노드 색 상태(MapNodeState)에 "요청됨"(공부할 주제로 요청한 개념)·"필요 없음"(추천에서 뺀 개념)을 더한다. */
@@ -9,6 +9,8 @@ type StateMessages = Pick<
   (typeof messages)["ko"],
   "stateCompleted" | "stateInProgress" | "stateKnown" | "stateRecommended" | "stateRequested" | "stateDismissed" | "stateLocked" | "stateNotStarted"
 >;
+
+type StageMessages = Pick<(typeof messages)["ko"], "stageSeen" | "stageFamiliar" | "stageMastered">;
 
 type StateSource = Pick<GraphNode, "state" | "locked" | "frontier"> & { requests?: GraphNode["requests"]; dismissed?: boolean };
 
@@ -36,4 +38,20 @@ export function stateLabel(t: StateMessages, state: MapDisplayState): string {
     case "locked": return t.stateLocked;
     default: return t.stateNotStarted;
   }
+}
+
+export function stageName(t: StageMessages, stage: ConceptStage | undefined): string {
+  switch (stage) {
+    case "seen": return t.stageSeen;
+    case "familiar": return t.stageFamiliar;
+    case "mastered": return t.stageMastered;
+    default: return "";
+  }
+}
+
+/** 상태 이름 뒤에 숙달 단계(본 적 있음 · 익숙 · 숙달)를 붙인다. 본 적 있음은 읽은 상태(읽는 중·배움·이미 앎)와 같은 뜻이라 그때는 붙이지 않는다. */
+export function withStage(t: StageMessages, label: string, display: MapDisplayState, stage: ConceptStage | undefined): string {
+  const read = display === "in_progress" || display === "completed" || display === "known";
+  if (!stage || (stage === "seen" && read)) { return label; }
+  return `${label} · ${stageName(t, stage)}`;
 }

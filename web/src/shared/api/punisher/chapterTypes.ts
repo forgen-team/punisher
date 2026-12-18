@@ -54,3 +54,20 @@ export interface GraphChapter {
   id: string;
   title: string;
 }
+
+/** GET /chapters/progress — 오늘의 '내 챕터' 한 줄(최근 챕터 먼저): 단계별 개념 수와 이어서 공부할 개념. */
+export interface ChapterProgress {
+  id: string;
+  title: string;
+  /** 지도에 있는 챕터 개념 수(M) */
+  total: number;
+  /** 숙달한 개념 수(N) */
+  mastered: number;
+  /** 익숙한 개념 수 */
+  familiar: number;
+  /** 본 적 있는 개념 수(강의를 열었고 아직 익숙 전) */
+  seen: number;
+  /** 이어서 공부할 개념 — 모든 강의를 읽었으면 null */
+  next: { conceptId: string; name: string } | null;
+  createdAt: string;
+}
