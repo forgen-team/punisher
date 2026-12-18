@@ -1,5 +1,5 @@
 import { useRouter } from "@/src/shared/lib/router";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button, ErrorState, Section, TextField } from "@forgen-team/ui";
 import { describeCheckError, useApplyChapterDraft, useChapterSuggestions, useCreateChapterDraft, useGraph, useStartDiagnostic } from "@/src/entities/punisher";
 import { checkHref } from "@/src/features/punisher/check-start";
@@ -11,6 +11,8 @@ import { FREE_TEXT_MAX, MAX_PICKS } from "./ui/constants";
 import { useLocale, translate } from "@/src/shared/i18n";
 import { messages } from "./i18n";
 import { pickSummary } from "./lib/pickSummary";
+
+const NEW_CHAPTER_PATH = "/chapters/new";
 
 /** 422 CHAPTER_INVALID 이면 서버가 준 문제 목록을 함께 보여 준다. */
 function designProblems(error: unknown): string[] {
@@ -66,8 +68,10 @@ interface OpenedChapter {
  * 새 챕터(T-steps) — 제안 고르기 → 설계 → 반영 → 배치 확인(n/4 · 단계 이름, Footer 고정). 제목·←·설정은 틀이 그린다.
  * 고른 제안·직접 입력·설계 미리보기는 이 기기에 보관한다(점검 17) — 반영하면 지운다. 생성은 Claude 게이트웨이로 하고,
  * 반영 전까지 지도는 바뀌지 않는다. 배치 확인은 /check/:id(배치 확인 세션)로 이어지고, 건너뛰면 "열었어요" 끝 화면.
+ * initialTopic(오늘의 '강의·챕터 만들기'에서 넘긴 글, ?topic=)이 있으면 직접 입력에 넣고 곧바로 설계한다 — 다시 쓰지 않게.
+ * 주소의 글은 한 번 쓰면 지운다(replace) — 새로고침·뒤로가기로 다시 설계하지 않는다.
  */
-export function ChapterPickerWidget() {
+export function ChapterPickerWidget({ initialTopic = "" }: { initialTopic?: string }) {
   const router = useRouter();
   const locale = useLocale();
   const t = translate(messages, locale);
@@ -84,6 +88,18 @@ export function ChapterPickerWidget() {
   const [opened, setOpened] = useState<OpenedChapter | null>(null);
   const [finished, setFinished] = useState(false);
   const placement = useStartDiagnostic();
+
+  const topicStarted = useRef(false);
+  useEffect(() => {
+    const topic = initialTopic.trim();
+    if (!topic || topicStarted.current) { return; }
+    topicStarted.current = true;
+    setDraft({ selected: [], freeText: topic, preview: null });
+    create.mutate({ suggestionIds: [], freeText: topic }, { onSuccess: (res) => setDraft((v) => ({ ...v, preview: res })) });
+    router.replace(NEW_CHAPTER_PATH);
+    // 처음 열 때 한 번만 — create·router·setDraft 는 매번 새 값이라 의존성에 넣지 않는다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialTopic]);
 
   const names = useMemo(() => new Map((graph.data?.nodes ?? []).map((n) => [n.id, n.name])), [graph.data]);
 

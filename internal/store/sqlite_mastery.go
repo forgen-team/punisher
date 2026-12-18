@@ -147,14 +147,15 @@ func (s *SQLiteStore) objectiveMastery(ctx context.Context, userID, where string
 		SELECT o.id, o.concept_id, `+locObjective("o", userLocaleSQL("$1"))+`, o.depth, o.ordinal,
 			COALESCE(m.box, 0), COALESCE(m.grad_step, 0), COALESCE(m.best, 'none'), COALESCE(m.integrative_ok, 0),
 			COALESCE(m.lapses, 0), m.next_review_at, COALESCE(m.stale, 0), COALESCE(m.queued, 0),
-			COALESCE(m.last_grader, ''), m.updated_at
+			COALESCE(m.last_grader, ''), m.updated_at, COALESCE(cs.state, '')
 		FROM objectives o
 		LEFT JOIN user_objective_mastery m ON m.objective_id = o.id AND m.user_id = $1
+		LEFT JOIN user_concept_states cs ON cs.concept_id = o.concept_id AND cs.user_id = $1
 		WHERE o.status = 'active' AND `+where+`
 		ORDER BY o.concept_id, o.ordinal`, userID, arg), func(row rowScanner) (models.ObjectiveMastery, error) {
 		var o models.ObjectiveMastery
 		err := row.Scan(&o.ObjectiveID, &o.ConceptID, &o.Text, &o.Depth, &o.Ordinal, &o.Box, &o.GradStep, &o.Best,
-			&o.IntegrativeOK, &o.Lapses, nts(&o.NextReviewAt), &o.Stale, &o.Queued, &o.LastGrader, nts(&o.UpdatedAt))
+			&o.IntegrativeOK, &o.Lapses, nts(&o.NextReviewAt), &o.Stale, &o.Queued, &o.LastGrader, nts(&o.UpdatedAt), &o.ConceptState)
 		o.Level = learning.DisplayLevel(learning.Mastery{Box: o.Box, Best: o.Best, IntegrativeOK: o.IntegrativeOK})
 		return o, err
 	})

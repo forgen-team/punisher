@@ -241,7 +241,13 @@ export interface Resolution {
   startingConceptId: string;
   path: PathStep[] | null;
   error?: string;
+  /** 강의 한 편 / 새 챕터 — 넓거나 지도에 없는 주제면 챕터(서버 StudyScope) */
+  scope?: StudyScope;
+  /** 챕터로 만들 때 개념 수 추정(5~12) */
+  chapterSize?: number;
 }
+
+export type StudyScope = "lecture" | "chapter";
 
 export type InstantStatus = "existing" | "started" | "attached" | "needs_selection" | "already_learned" | "inquiry";
 

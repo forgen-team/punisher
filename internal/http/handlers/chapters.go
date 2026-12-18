@@ -87,6 +87,21 @@ func (h *LearnHandler) ListChapters(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"chapters": list})
 }
 
+// ChapterProgress handles GET /v1/chapters/progress — each chapter's '숙달 N/M'
+// and next concept, newest first (Today's chapter rows).
+func (h *LearnHandler) ChapterProgress(w http.ResponseWriter, r *http.Request) {
+	userID, ok := requireUser(w, r)
+	if !ok {
+		return
+	}
+	list, err := h.Svc.ChapterProgress(r.Context(), userID)
+	if err != nil {
+		writeServiceError(w, r, "chapter progress", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"chapters": list})
+}
+
 // writeChapterError writes chapter-specific errors; returns true when it wrote.
 func writeChapterError(w http.ResponseWriter, r *http.Request, op string, err error) bool {
 	if err == nil {

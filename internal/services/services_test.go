@@ -310,3 +310,31 @@ func TestUserGlossKeyLanguage(t *testing.T) {
 		}
 	}
 }
+
+// TestStudyScope: one concept on the map → a lecture; a broad topic, a topic not
+// on the map (a proposal or nothing) → a new chapter sized within chapter limits.
+func TestStudyScope(t *testing.T) {
+	cases := []struct {
+		name     string
+		out      ResolveOutput
+		ids      int
+		proposed bool
+		scope    string
+		size     int
+	}{
+		{"one concept", ResolveOutput{Scope: "concept"}, 1, false, ScopeLecture, 8},
+		{"several close concepts", ResolveOutput{}, 3, false, ScopeLecture, 8},
+		{"broad topic", ResolveOutput{Scope: "topic", ChapterSize: 10}, 3, false, ScopeChapter, 10},
+		{"not on the map, proposed", ResolveOutput{ChapterSize: 30}, 1, true, ScopeChapter, 12},
+		{"nothing found", ResolveOutput{ChapterSize: 2}, 0, false, ScopeChapter, 5},
+	}
+	for _, c := range cases {
+		scope, size := StudyScope(c.out, c.ids, c.proposed)
+		if scope != c.scope || size != c.size {
+			t.Errorf("%s: got %s/%d, want %s/%d", c.name, scope, size, c.scope, c.size)
+		}
+	}
+	if p := prompts.Resolve("쿠버네티스 네트워킹", nil, nil); !strings.Contains(p, `"scope"`) || !strings.Contains(p, `"chapter_size"`) {
+		t.Fatal("the resolver must be asked for the scope and the chapter size")
+	}
+}

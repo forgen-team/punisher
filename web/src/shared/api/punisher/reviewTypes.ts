@@ -100,7 +100,12 @@ export interface ConceptMasterySummary {
   mastered: boolean;
   masteryTarget: number;
   uncheckedCount: number;
+  /** 본 적 있음 · 익숙 · 숙달("" = 아직) */
+  stage?: ConceptStage;
 }
+
+/** 개념 숙달 단계 — 서버가 이해도·확인 결과로 계산한다(learning.ConceptStage). */
+export type ConceptStage = "" | "seen" | "familiar" | "mastered";
 
 /** 일괄 숙달 조회 한 번의 개념 수 상한(서버 maxMasteryBatch). */
 export const MASTERY_BATCH_MAX = 300;

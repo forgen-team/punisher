@@ -72,7 +72,7 @@ export function KnowledgeMapWidget() {
   // 숙달 링: 지도 전체 개념을 한 번에(300개씩) 받아 숙달한 개념에 그린다(영역을 바꿔도 다시 받지 않게 전체 기준).
   const allIds = useMemo(() => (graph.data?.nodes ?? []).map((n) => n.id), [graph.data]);
   const mastery = useMasteryBatch(allIds);
-  const masteredIds = useMemo(() => new Set((mastery.data ?? []).filter((m) => m.mastered).map((m) => m.conceptId)), [mastery.data]);
+  const stages = useMemo(() => new Map((mastery.data ?? []).map((m) => [m.conceptId, m.stage ?? ""] as const)), [mastery.data]);
   // 이어보기(최근에 본 순) — 진행 중인 개념이 여럿이면 첫 화면을 가장 최근 것에 맞춘다.
   const today = useToday();
   const recentConceptIds = useMemo(
@@ -180,7 +180,7 @@ export function KnowledgeMapWidget() {
       return <EmptyState title={t.emptyTitle} />;
     }
     if (view === "list") {
-      return <MapConceptList nodes={nodes} coverage={coverageRows} selectedId={selectedId} onSelect={onSelect} />;
+      return <MapConceptList nodes={nodes} coverage={coverageRows} selectedId={selectedId} onSelect={onSelect} stages={stages} />;
     }
     return (
       <MapCanvas
@@ -188,7 +188,7 @@ export function KnowledgeMapWidget() {
         edges={edges}
         highlightIds={pathIds}
         selectedId={selectedId}
-        masteredIds={masteredIds}
+        stages={stages}
         recentConceptIds={recentConceptIds}
         onSelect={onSelect}
       />
@@ -209,7 +209,7 @@ export function KnowledgeMapWidget() {
   if (fullScreenDetail && selectedId) {
     return (
       <>
-        <ConceptDetail conceptId={selectedId} node={selectedNode} variant="screen" onClose={closeDetail} onSelect={onSelect} />
+        <ConceptDetail conceptId={selectedId} node={selectedNode} stage={stages.get(selectedId)} variant="screen" onClose={closeDetail} onSelect={onSelect} />
         {sheets}
       </>
     );
@@ -251,7 +251,7 @@ export function KnowledgeMapWidget() {
           <div className={view === "list" ? "min-w-0 overflow-y-auto p-4" : "min-w-0 overflow-hidden bg-canvas-subtle"}>{renderCanvas()}</div>
           <aside aria-label={t.detailLabel} className="min-w-0 overflow-y-auto overflow-x-hidden border-l border-line p-4">
             {selectedId ? (
-              <ConceptDetail conceptId={selectedId} node={selectedNode} variant="panel" onClose={closeDetail} onSelect={onSelect} />
+              <ConceptDetail conceptId={selectedId} node={selectedNode} stage={stages.get(selectedId)} variant="panel" onClose={closeDetail} onSelect={onSelect} />
             ) : (
               <p className="py-6 text-sm text-fg-muted">{t.detailPlaceholder}</p>
             )}

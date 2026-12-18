@@ -76,4 +76,15 @@ describe("새 챕터 T-steps", () => {
     fireEvent.click(screen.getByRole("button", { name: "이전" }));
     expect(create.reset).toHaveBeenCalled();
   });
+
+  it("오늘에서 넘긴 글(initialTopic)은 다시 쓰지 않고 바로 설계해 미리보기로", () => {
+    create.mutate.mockClear();
+    const { rerender } = render(<ChapterPickerWidget initialTopic="쿠버네티스 네트워킹" />);
+    expect(create.mutate).toHaveBeenCalledTimes(1);
+    expect(create.mutate).toHaveBeenCalledWith({ suggestionIds: [], freeText: "쿠버네티스 네트워킹" }, expect.anything());
+    expect(replace).toHaveBeenCalledWith("/chapters/new");
+    expect(screen.getByText("2/4 · 설계")).toBeInTheDocument();
+    rerender(<ChapterPickerWidget initialTopic="쿠버네티스 네트워킹" />);
+    expect(create.mutate).toHaveBeenCalledTimes(1);
+  });
 });

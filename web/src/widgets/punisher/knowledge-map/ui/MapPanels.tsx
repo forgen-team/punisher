@@ -3,7 +3,7 @@ import { MAP_STATE_STYLES, MapStateIcon } from "@/src/entities/punisher";
 import { useT } from "@/src/shared/i18n";
 import { cn } from "@/src/shared/lib/cn";
 import { messages } from "../i18n";
-import { stateLabel, type MapDisplayState } from "../lib/displayState";
+import { stageName, stateLabel, type MapDisplayState } from "../lib/displayState";
 
 const BASE_STATE: Record<MapDisplayState, Parameters<typeof MapStateIcon>[0]["state"]> = {
   completed: "completed",
@@ -60,6 +60,16 @@ export function MapLegendSheet({ open, onClose }: { open: boolean; onClose: () =
             <MapStateSwatch state={state} />
             <span className="w-20 shrink-0 font-medium text-fg">{stateLabel(t, state)}</span>
             <span className="min-w-0 text-fg-secondary">{description[state]}</span>
+          </li>
+        ))}
+      </ul>
+      <ul aria-label={t.legendStages} className="mt-4 flex flex-col gap-3 border-t border-line-subtle pt-4 text-sm">
+        {([["seen", t.legendStageSeen], ["familiar", t.legendStageFamiliar], ["mastered", t.legendStageMastered]] as const).map(([stage, text]) => (
+          <li key={stage} className="flex items-center gap-3">
+            {/* 위 상태 줄의 견본 칸만큼 비워 이름·설명 열을 맞춘다. */}
+            <span aria-hidden="true" className="size-6 shrink-0" />
+            <span className="w-20 shrink-0 font-medium text-fg">{stageName(t, stage)}</span>
+            <span className="min-w-0 text-fg-secondary">{text}</span>
           </li>
         ))}
       </ul>

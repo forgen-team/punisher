@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ActivityResponse, LearningSettingsResponse, Recommendation, ReviewSummary, StudyRequest, TodayResponse } from "@/src/shared/api/punisher";
+import { MemoryRouter, useLocation } from "react-router-dom";
+import type { ActivityResponse, ChapterProgress, InstantResponse, LearningSettingsResponse, Recommendation, ReviewSummary, StudyRequest, TodayResponse } from "@/src/shared/api/punisher";
 
 const rec = (patch: Partial<Recommendation>): Recommendation => ({
   kind: "goal_path", conceptId: "x", conceptName: "x", area: "network", depth: 1, title: "", reason: "", practicalSituation: "", estimatedMinutes: 10, ...patch,
@@ -12,6 +12,8 @@ let today: TodayResponse;
 let summary: ReviewSummary;
 let activity: ActivityResponse;
 let requests: StudyRequest[];
+let chapters: ChapterProgress[];
+let instant: InstantResponse;
 
 const api = {
   getToday: vi.fn(async () => today),
@@ -20,6 +22,9 @@ const api = {
   listStudyRequests: vi.fn(async () => requests),
   listInquiries: vi.fn(async () => []),
   listConcepts: vi.fn(async () => []),
+  chapterProgress: vi.fn(async () => chapters),
+  startInstant: vi.fn(async (): Promise<InstantResponse> => instant),
+  createInquiry: vi.fn(async () => ({ id: "q1" })),
   dismissConcept: vi.fn(async () => undefined),
   restoreConcept: vi.fn(async () => undefined),
   dismissLecture: vi.fn(async () => undefined),
@@ -39,8 +44,11 @@ const { useScreenChrome } = await import("@/src/shared/lib/screen-chrome");
 
 /** 화면이 틀에 넘긴 부제(Page subtitle)를 읽어 둔다. */
 let subtitle: string | null = null;
+let location = "";
 function ChromeProbe() {
   subtitle = useScreenChrome().subtitle;
+  const here = useLocation();
+  location = `${here.pathname}${here.search}`;
   return null;
 }
 
@@ -88,6 +96,11 @@ beforeEach(() => {
   summary = { due: 12, overdue: 0, queued: 0, estimatedMinutes: 15, backlogged: false, throughput: 20, grader: "self", reviewMinutes: 10, verify: 0, today: null };
   activity = { days: [], today: { reviewsDone: 0, reviewsDue: 12, cardsDone: 0, cardsDue: 8, lecturesDone: 0 }, restDays: [], restToday: false, dailyMinutes: 30 };
   requests = [];
+  chapters = [];
+  instant = { status: "needs_selection" };
+  window.localStorage.clear();
+  api.startInstant.mockClear();
+  api.createInquiry.mockClear();
 });
 
 describe("오늘 — 상자·묶음", () => {
@@ -146,18 +159,106 @@ describe("오늘 — 상자·묶음", () => {
     expect(screen.queryByRole("group", { name: /^이어보기/ })).toBeNull();
   });
 
-  it("묻기·새 주제: 전환 2 + 보내기, 공부할 주제(RSS 글에서 · 준비됨 [강의 시작])", async () => {
+  it("강의·챕터 만들기: 입력 하나 + 보내기(질문하기 전환 없음), 공부할 주제(RSS 글에서 · 준비됨 [강의 시작])", async () => {
     requests = [
       { id: "s1", source: "rss", sourceRef: "", query: "TLS 핸드셰이크", context: null, resolvedConceptIds: ["net.tls"], status: "resolved", idempotencyKey: "", resolveAttempts: 1, learned: false, createdAt: "", updatedAt: "" },
     ];
     renderToday();
-    const ask = await box("묻기·새 주제");
-    expect(within(ask).getByRole("radio", { name: "질문하기" })).toBeInTheDocument();
-    expect(within(ask).getByRole("radio", { name: "주제 공부하기" })).toBeInTheDocument();
+    const ask = await box("강의·챕터 만들기");
+    expect(within(ask).queryByRole("radio")).toBeNull();
+    expect(within(ask).getByRole("textbox", { name: "공부하고 싶은 것" })).toBeInTheDocument();
     expect(within(ask).getByRole("button", { name: "보내기" })).toBeDisabled();
     const topics = await within(ask).findByRole("group", { name: /^공부할 주제/ });
     expect(topics).toHaveTextContent("RSS 글에서");
     expect(within(topics).getByRole("button", { name: "강의 시작" })).toBeInTheDocument();
+  });
+});
+
+async function send(text: string) {
+  const ask = await box("강의·챕터 만들기");
+  fireEvent.change(within(ask).getByRole("textbox", { name: "공부하고 싶은 것" }), { target: { value: text } });
+  fireEvent.click(within(ask).getByRole("button", { name: "보내기" }));
+  return ask;
+}
+
+const path = (conceptId: string, name: string) =>
+  ({ conceptId, name, area: "network", depth: 1, state: "not_started", locked: false, isTarget: true, isNext: true }) as const;
+
+describe("오늘 — 공부하고 싶은 것 → 범위 미리보기", () => {
+  it("지도에 있는 개념 하나: 강의 한 편 → [새 챕터로 바꾸기] ↔ [강의 한 편으로 바꾸기] → [강의 시작]은 고르기 없이 그 개념", async () => {
+    instant = {
+      status: "needs_selection",
+      resolution: { query: "TCP 핸드셰이크", method: "alias", conceptIds: ["net.tcp"], startingConceptId: "net.tcp", path: [path("net.tcp", "TCP 핸드셰이크")], scope: "lecture", chapterSize: 8 },
+    };
+    renderToday();
+    const ask = await send("TCP 핸드셰이크");
+    expect(await within(ask).findByText("AI가 강의 한 편(TCP 핸드셰이크)으로 만들게요")).toBeInTheDocument();
+    expect(api.createInquiry).not.toHaveBeenCalled();
+
+    fireEvent.click(within(ask).getByRole("button", { name: "새 챕터로 바꾸기" }));
+    expect(within(ask).getByText("AI가 새 챕터(개념 약 8개)로 만들게요")).toBeInTheDocument();
+    fireEvent.click(within(ask).getByRole("button", { name: "강의 한 편으로 바꾸기" }));
+
+    instant = { status: "started", jobId: "j1", conceptId: "net.tcp" };
+    fireEvent.click(within(ask).getByRole("button", { name: "강의 시작" }));
+    await waitFor(() => expect(location).toBe("/instant/j1"));
+    expect(api.startInstant).toHaveBeenLastCalledWith({ conceptId: "net.tcp", query: "TCP 핸드셰이크" });
+  });
+
+  it("지도에 없는 주제: 막다른 길 대신 새 챕터 — 강의로 바꾸기 없음, [챕터 설계]는 입력한 글을 넘긴다", async () => {
+    instant = { status: "needs_selection", resolution: { query: "q", method: "none", conceptIds: [], startingConceptId: "", path: [], scope: "chapter", chapterSize: 9 } };
+    renderToday();
+    const ask = await send("쿠버네티스 네트워킹");
+    expect(await within(ask).findByText("AI가 새 챕터(개념 약 9개)로 만들게요")).toBeInTheDocument();
+    expect(within(ask).queryByRole("button", { name: "강의 한 편으로 바꾸기" })).toBeNull();
+    expect(within(ask).queryByText(/다른 표현으로/)).toBeNull();
+    fireEvent.click(within(ask).getByRole("button", { name: "챕터 설계" }));
+    await waitFor(() => expect(location).toBe(`/chapters/new?topic=${encodeURIComponent("쿠버네티스 네트워킹")}`));
+  });
+
+  it("넓은 주제에 개념이 여럿: 강의 한 편으로 바꾸면 [강의 시작]은 개념 고르기로", async () => {
+    instant = {
+      status: "needs_selection",
+      resolution: { query: "q", method: "llm", conceptIds: ["net.tcp", "net.udp"], startingConceptId: "net.tcp", path: [path("net.tcp", "TCP 핸드셰이크")], scope: "chapter", chapterSize: 7 },
+    };
+    renderToday();
+    const ask = await send("네트워크 전송 계층");
+    expect(await within(ask).findByText("AI가 새 챕터(개념 약 7개)로 만들게요")).toBeInTheDocument();
+    fireEvent.click(within(ask).getByRole("button", { name: "강의 한 편으로 바꾸기" }));
+    fireEvent.click(within(ask).getByRole("button", { name: "강의 시작" }));
+    expect(within(ask).getByRole("button", { name: "출발점부터 시작" })).toBeInTheDocument();
+    expect(api.startInstant).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("오늘 — 내 챕터 진도", () => {
+  const chapter = (id: string, title: string, mastered: number, next: string | null): ChapterProgress => ({
+    id, title, total: 6, mastered, next: next ? { conceptId: `c.${id}`, name: next } : null, createdAt: "",
+  });
+
+  it("최근 챕터 3줄: 이름 · 숙달 N/M · 다음 개념 + [이어서](다음 개념 강의로)", async () => {
+    chapters = [chapter("a", "웹 성능", 2, "CDN"), chapter("b", "쿠버네티스", 0, "파드"), chapter("c", "TLS", 5, "인증서"), chapter("d", "DNS", 1, "레코드")];
+    renderToday();
+    const list = await group("내 챕터");
+    const rows = within(list).getAllByRole("link");
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).toHaveAttribute("href", "/map?chapter=a");
+    expect(rows[0]).toHaveTextContent("웹 성능");
+    expect(rows[0]).toHaveTextContent("숙달 2/6 · 다음: CDN");
+    expect(within(list).queryByText("DNS")).toBeNull();
+    // 상자 합계 = 이어보기 1 + 내 챕터 4 + 추천 2.
+    await waitFor(() => expect(within(screen.getByRole("region", { name: "공부할 것" })).getByRole("heading", { name: /^공부할 것/ })).toHaveTextContent("공부할 것7"));
+    instant = { status: "existing", lectureId: "l5", conceptId: "c.a" };
+    fireEvent.click(within(list).getByRole("button", { name: "웹 성능 이어서" }));
+    await waitFor(() => expect(location).toBe("/lectures/l5"));
+    expect(api.startInstant).toHaveBeenLastCalledWith({ conceptId: "c.a" });
+  });
+
+  it("챕터가 없으면 묶음이 없다", async () => {
+    renderToday();
+    await group("오늘의 추천");
+    await waitFor(() => expect(api.chapterProgress).toHaveBeenCalled());
+    expect(screen.queryByRole("group", { name: /^내 챕터/ })).toBeNull();
   });
 });
 

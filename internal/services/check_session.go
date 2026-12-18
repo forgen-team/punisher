@@ -180,13 +180,18 @@ func (s *Service) masteryTarget(ctx context.Context, userID string) int {
 func summarizeMastery(conceptID string, list []models.ObjectiveMastery, target int) models.ConceptMasterySummary {
 	out := models.ConceptMasterySummary{ConceptID: conceptID, MasteryTarget: target}
 	levels := make([]int, 0, len(list))
+	stages := make([]string, 0, len(list))
+	state := ""
 	for _, o := range list {
 		levels = append(levels, o.Level)
+		stages = append(stages, learning.ObjectiveStage(learning.Mastery{Box: o.Box, Best: o.Best, IntegrativeOK: o.IntegrativeOK, Lapses: o.Lapses}, target))
+		state = o.ConceptState
 		if o.UpdatedAt == nil || o.Best == learning.BestNone {
 			out.UncheckedCount++
 		}
 	}
 	out.Level = learning.ConceptLevel(levels)
 	out.Mastered = learning.ConceptMastered(levels, target)
+	out.Stage = learning.ConceptStage(stages, state)
 	return out
 }

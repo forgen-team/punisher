@@ -32,6 +32,8 @@ export const punisherKeys = {
   mastery: (conceptId: string) => ["punisher", "mastery", conceptId] as const,
   /** 지도 숙달 링 — ["punisher","mastery"] 무효화에 같이 걸린다. */
   masteryBatch: (idsKey: string) => ["punisher", "mastery", "batch", idsKey] as const,
+  /** 오늘의 '내 챕터' 진도 — 숙달(["punisher","mastery"])·학습 상태가 바뀌면 같이 다시 받는다. */
+  chapterProgress: () => ["punisher", "mastery", "chapter-progress"] as const,
   masteryMetrics: () => ["punisher", "mastery-metrics"] as const,
   reviewSummary: () => ["punisher", "review-summary"] as const,
   checkHistory: () => ["punisher", "check-history"] as const,
@@ -53,4 +55,5 @@ export const punisherLearningStateKeys = [
   ["punisher", "completed-areas"],
   ["punisher", "concept-lectures"],
   ["punisher", "lecture-links"],
+  ["punisher", "mastery", "chapter-progress"],
 ] as const;

@@ -40,11 +40,15 @@ func Resolve(query string, candidates []ResolveCandidate, areas []string) string
    - id 는 "{영역 접두}.{영문-소문자-하이픈}" 형식(예: infra.pod-eviction). 영역 접두는 기존 후보 id 의 접두를 따릅니다.
    - prerequisites 는 반드시 후보 id 중에서 1~3개.
    - objectives 는 "~를 설명한다/~를 읽는다" 같은 관찰 가능한 문장 2~4개.
+3. 질문의 범위를 고르세요. 강의 한 편으로 다룰 개념 하나면 "concept", 여러 강의로 나눠 배울 넓은 주제(개념 5개 이상)면 "topic".
+   "chapter_size" 는 이 주제를 챕터로 만들 때 필요한 개념 수(5~12) 추정입니다.
 
 JSON만 출력:
 {
   "concept_ids": ["후보 id"],
   "confidence": 0.0~1.0,
+  "scope": "concept" 또는 "topic",
+  "chapter_size": 5~12,
   "proposed": null 또는 {"id": "...", "name": "한국어 이름", "area": "영역", "depth": 1~3,
                "summary": "한두 문장", "aliases": ["질문에 나온 표현"], "prerequisites": ["후보 id"],
                "objectives": ["..."]}

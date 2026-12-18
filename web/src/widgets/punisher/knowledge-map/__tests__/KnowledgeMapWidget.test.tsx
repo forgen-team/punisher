@@ -188,7 +188,13 @@ describe("지도 툴바와 본문", () => {
     const legend = await screen.findByRole("dialog", { name: "범례" });
     expect(within(legend).getByText("필요 없음")).toBeInTheDocument();
     expect(within(legend).getByText("추천에서 뺐어요")).toBeInTheDocument();
-    expect(within(legend).getAllByRole("listitem")).toHaveLength(8);
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(8 + 3);
+    const stages = within(legend).getByRole("list", { name: "숙달 단계" });
+    expect(within(stages).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+      "본 적 있음강의를 읽었어요",
+      "익숙확인하기에서 혼자 맞혔어요 · 틀리면 내려가요",
+      "숙달시간을 두고 다시 맞혔어요 · 초록 링",
+    ]);
   });
 
   it("shows the graph and the empty detail panel on a wide screen, the list on a phone", async () => {

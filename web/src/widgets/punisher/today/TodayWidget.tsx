@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { ErrorState, TodayColumns, TodaySection } from "@forgen-team/ui";
-import { useActivity, useLearningSettings, useReviewSummary, useToday } from "@/src/entities/punisher";
-import { AskBox, ResolutionChoices, useLaunchInstant } from "@/src/features/punisher/instant-start";
+import { useActivity, useChapterProgress, useLearningSettings, useReviewSummary, useToday } from "@/src/entities/punisher";
+import { ResolutionChoices, StudyInput, useLaunchInstant } from "@/src/features/punisher/instant-start";
 import { FirstSetup } from "@/src/features/punisher/first-setup";
 import { describePunisherError, type InstantResponse, type Recommendation, type TodayResponse } from "@/src/shared/api/punisher";
 import { formatDate, useLocale, useT } from "@/src/shared/i18n";
@@ -10,7 +10,7 @@ import { InlineError } from "@/src/shared/ui/punisher";
 import { messages } from "./i18n";
 import { recheckWithoutLecture, reviewBundleState, reviewTotal } from "./lib/reviewBundle";
 import { lectureMinutes } from "./lib/recommendations";
-import { BoxPad, BoxSkeleton, RecentInquiries, RecommendationBundle, ResumeBundle, ReviewBundle, StudyTopicsBundle } from "./ui";
+import { BoxPad, BoxSkeleton, ChapterProgressBundle, RecentInquiries, RecommendationBundle, ResumeBundle, ReviewBundle, StudyTopicsBundle } from "./ui";
 
 const DATE: Intl.DateTimeFormatOptions = { month: "long", day: "numeric", weekday: "long" };
 
@@ -35,8 +35,8 @@ function BoxError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
 }
 
 /**
- * 오늘(T-home) — 종류 상자 3개: 처리할 것(복습) · 공부할 것(이어보기 → 오늘의 추천) · 묻기·새 주제(입력 → 공부할 주제 → 최근 질문).
- * 폰 1열(처리할 것 → 공부할 것 → 묻기·새 주제), 본문 1024 이상 2열 3fr/2fr(왼쪽 처리할 것·공부할 것, 오른쪽 묻기·새 주제).
+ * 오늘(T-home) — 종류 상자 3개: 처리할 것(복습) · 공부할 것(이어보기 → 내 챕터 → 오늘의 추천) · 강의·챕터 만들기(입력 → 공부할 주제 → 최근 질문).
+ * 폰 1열(처리할 것 → 공부할 것 → 강의·챕터 만들기), 본문 1024 이상 2열 3fr/2fr(왼쪽 처리할 것·공부할 것, 오른쪽 강의·챕터 만들기).
  * 제목·설정·배너·섹션 탭은 틀이 그린다. 셸 안·단독판 구성이 같다.
  */
 export function TodayWidget() {
@@ -45,6 +45,7 @@ export function TodayWidget() {
   // 오늘 날짜는 화면 머리(Page subtitle — 제목 "오늘" 아래)에. 본문 첫 줄에는 두지 않는다.
   useScreenSubtitle(formatDate(new Date(), locale, DATE));
   const today = useToday();
+  const chapters = useChapterProgress();
   const summary = useReviewSummary();
   const activity = useActivity();
   const settings = useLearningSettings();
@@ -92,10 +93,12 @@ export function TodayWidget() {
   } else if (today.error) {
     studyContent = <BoxError error={today.error} onRetry={() => void today.refetch()} />;
   } else {
-    studyCount = resume.length + recommendations.length;
+    // 상자 합계는 안의 묶음 개수를 다 더한다(내 챕터 포함).
+    studyCount = resume.length + (chapters.data?.length ?? 0) + recommendations.length;
     studyContent = (
       <>
         <ResumeBundle items={resume} />
+        <ChapterProgressBundle starting={isPending} onContinue={(id) => void start(id)} />
         <RecommendationBundle
           items={recommendations}
           exhausted={Boolean(data?.exhausted)}
@@ -111,7 +114,7 @@ export function TodayWidget() {
     <TodaySection title={t.ask}>
       <div className="divide-y divide-line-subtle">
       <BoxPad className="pt-3">
-        <AskBox />
+        <StudyInput />
         <div aria-live="polite" className="mt-2 flex flex-col gap-2 empty:hidden">
           <InlineError error={error} />
           {pickResult && <ResolutionChoices response={pickResult} disabled={isPending} onPick={(id) => void start(id)} />}

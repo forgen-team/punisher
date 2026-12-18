@@ -30,7 +30,7 @@ import type {
 } from "./types";
 import type { LearningSettingsPatch, LearningSettingsResponse, LectureLinks } from "./learningTypes";
 import type { PromptHistoryEntry, PromptPreview, PromptSaveResponse, PromptsResponse } from "./promptTypes";
-import type { ChapterDraftResponse, ChapterSuggestionsResponse } from "./chapterTypes";
+import type { ChapterDraftResponse, ChapterProgress, ChapterSuggestionsResponse } from "./chapterTypes";
 import type { CompletedArea, CompletedItem, Inquiry, InquiryFollowup } from "./inquiryTypes";
 import type { CheckDetail, ConceptMastery, Confidence, DiagnosticChoice, DiagnosticRequest } from "./checkTypes";
 import type { CheckHistoryKind, CheckHistoryPage, ConceptMasterySummary, MasteryMetrics, ReviewSummary } from "./reviewTypes";
@@ -206,6 +206,7 @@ export const punisherApi = {
 
   // Next chapter
   chapterSuggestions: () => punisherFetch<ChapterSuggestionsResponse>("/chapters/suggestions"),
+  chapterProgress: () => punisherFetch<{ chapters: ChapterProgress[] | null }>("/chapters/progress").then((r) => r.chapters ?? []),
   createChapterDraft: (body: { suggestionIds: string[]; freeText: string }) =>
     punisherFetch<ChapterDraftResponse>("/chapters/drafts", { method: "POST", json: body }),
   applyChapterDraft: (draftId: string) =>

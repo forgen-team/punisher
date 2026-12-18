@@ -8,6 +8,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/forgen-team/punisher/internal/chapter"
 	"github.com/forgen-team/punisher/internal/curriculum"
 	"github.com/forgen-team/punisher/internal/learning"
 	"github.com/forgen-team/punisher/internal/llm"
@@ -37,13 +38,43 @@ type Resolution struct {
 	StartingConceptID string            `json:"startingConceptId"`
 	Path              []models.PathStep `json:"path"`
 	Error             string            `json:"error,omitempty"`
+	// Scope: what the query asks for — one lecture or a new chapter (StudyScope);
+	// ChapterSize: the estimated concept count when it becomes a chapter.
+	Scope       string `json:"scope"`
+	ChapterSize int    `json:"chapterSize"`
+}
+
+// Study scopes of a free query (Today's '공부하고 싶은 것').
+const (
+	ScopeLecture = "lecture"
+	ScopeChapter = "chapter"
+	// defaultChapterSize: the chapter estimate when the resolver gave none.
+	defaultChapterSize = 8
+)
+
+// StudyScope decides lecture or chapter for a resolved query: a broad topic
+// ("topic"), a topic not on the map (a new proposed concept) or nothing found
+// becomes a chapter; otherwise one lecture. The chapter size is kept within
+// the chapter limits. Pure; tested.
+func StudyScope(out ResolveOutput, ids int, proposed bool) (string, int) {
+	size := out.ChapterSize
+	if size == 0 {
+		size = defaultChapterSize
+	}
+	size = min(max(size, chapter.MinConcepts), chapter.MaxConcepts)
+	if out.Scope == "topic" || proposed || ids == 0 {
+		return ScopeChapter, size
+	}
+	return ScopeLecture, size
 }
 
 // ResolveOutput is the haiku resolver JSON.
 type ResolveOutput struct {
-	ConceptIDs []string                `json:"concept_ids"`
-	Confidence float64                 `json:"confidence"`
-	Proposed   *models.ProposedConcept `json:"proposed"`
+	ConceptIDs  []string                `json:"concept_ids"`
+	Confidence  float64                 `json:"confidence"`
+	Proposed    *models.ProposedConcept `json:"proposed"`
+	Scope       string                  `json:"scope"`
+	ChapterSize int                     `json:"chapter_size"`
 }
 
 var proposedIDRe = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*\.[a-z0-9]+(-[a-z0-9]+)*$`)
@@ -112,6 +143,7 @@ func (s *Service) Resolve(ctx context.Context, userID, query string, keyFn func(
 	}
 	if id, ok := learning.ResolveExact(index, query); ok {
 		res.Method, res.ConceptIDs = ResolvedByAlias, []string{id}
+		res.Scope, res.ChapterSize = StudyScope(ResolveOutput{}, 1, false)
 	} else {
 		if !s.AllowUser(userID) {
 			return res, ErrNotOwner
@@ -158,6 +190,7 @@ func (s *Service) resolveWithLLM(ctx context.Context, userID, apiKey string, res
 		if err == nil {
 			ids, proposed := SanitizeResolveOutput(out, existing)
 			res.ConceptIDs, res.Method = ids, ResolvedByLLM
+			res.Scope, res.ChapterSize = StudyScope(out, len(ids), proposed != nil)
 			if proposed != nil {
 				id, perr := s.Store.ProposeConcept(ctx, userID, *proposed)
 				if perr != nil {

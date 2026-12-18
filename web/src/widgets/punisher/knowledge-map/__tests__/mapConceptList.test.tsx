@@ -65,4 +65,10 @@ describe("지도 목록 보기", () => {
     // ui ListRow 는 선택 표시(aria-current)를 행(li)에 둔다.
     expect(screen.getByRole("button", { name: /스레드/ }).closest("li")).toHaveAttribute("aria-current", "true");
   });
+
+  it("행 meta 에 숙달 단계를 붙인다", () => {
+    renderList({ stages: new Map([["db.index", "mastered"], ["os.thread", "seen"]]) });
+    expect(screen.getByText("배움 · 숙달")).toBeInTheDocument();
+    expect(screen.getByText("추천 · 본 적 있음")).toBeInTheDocument();
+  });
 });
