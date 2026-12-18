@@ -54,9 +54,15 @@ func TestChapterProgress(t *testing.T) {
 	stages := map[string]string{"a": StageMastered, "b": StageFamiliar, "c": StageSeen}
 	states := map[string]string{"a": Completed, "b": Completed, "c": InProgress}
 	p := ChapterProgress(order, stages, states)
-	if p.Total != 4 || p.Mastered != 1 || p.Next != "c" {
+	if p.Total != 4 || p.Mastered != 1 || p.Familiar != 1 || p.Seen != 1 || p.Next != "c" {
 		t.Fatalf("progress = %+v", p)
 	}
+	// A lecture opened before any check counts as seen even without a stored stage.
+	states["d"] = InProgress
+	if p := ChapterProgress(order, stages, states); p.Seen != 2 {
+		t.Fatalf("opened without a stage = %+v", p)
+	}
+	states["d"] = NotStarted
 	// Every lecture read: no next lecture (what is left is review).
 	states["c"], states["d"] = Completed, Known
 	if p := ChapterProgress(order, stages, states); p.Next != "" || p.Mastered != 1 {

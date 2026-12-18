@@ -5,7 +5,7 @@ import { describeCheckError, useApplyChapterDraft, useChapterSuggestions, useCre
 import { checkHref } from "@/src/features/punisher/check-start";
 import { PunisherApiError, describePunisherError, type ChapterDraftResponse } from "@/src/shared/api/punisher";
 import { useDraftState } from "@/src/shared/lib/drafts";
-import { DraftPreview } from "./ui/DraftPreview";
+import { DraftPreview, newConceptCount } from "./ui/DraftPreview";
 import { SuggestionCards, SuggestionCardsSkeleton } from "./ui/SuggestionCards";
 import { FREE_TEXT_MAX, MAX_PICKS } from "./ui/constants";
 import { useLocale, translate } from "@/src/shared/i18n";
@@ -207,7 +207,8 @@ export function ChapterPickerWidget({ initialTopic = "" }: { initialTopic?: stri
             {t.back}
           </Button>
           <span className="flex-1" />
-          <Button variant="primary" onClick={openChapter} loading={apply.isPending}>
+          {/* 새로 열리는 개념이 없으면 반영할 것이 없다 — 미리보기 머리가 그 사실을 말한다. */}
+          <Button variant="primary" onClick={openChapter} loading={apply.isPending} disabled={newConceptCount(preview.draft) === 0}>
             {t.apply}
           </Button>
         </Footer>

@@ -251,21 +251,28 @@ describe("오늘 — 공부하고 싶은 것 → 범위 미리보기", () => {
 });
 
 describe("오늘 — 내 챕터 진도", () => {
-  const chapter = (id: string, title: string, mastered: number, next: string | null): ChapterProgress => ({
-    id, title, total: 6, mastered, next: next ? { conceptId: `c.${id}`, name: next } : null, createdAt: "",
+  const chapter = (id: string, title: string, mastered: number, next: string | null, familiar = 0, seen = 0): ChapterProgress => ({
+    id, title, total: 6, mastered, familiar, seen, next: next ? { conceptId: `c.${id}`, name: next } : null, createdAt: "",
   });
 
-  it("최근 챕터 3줄: 이름 · 숙달 N/M · 다음 개념 + 오른쪽 아이콘 [<챕터> 이어서](다음 개념 강의로), 4개 이상이면 모두 보기 → 지도", async () => {
-    chapters = [chapter("a", "웹 성능", 2, "CDN"), chapter("b", "쿠버네티스", 0, "파드"), chapter("c", "TLS", 5, "인증서"), chapter("d", "DNS", 1, "레코드")];
+  it("최근 챕터 3줄: 이름 · 다음 개념 · 0이 아닌 단계 / M + 오른쪽 아이콘 [<챕터> 이어서], 4개 이상이면 그 자리에서 「n개 더」", async () => {
+    chapters = [chapter("a", "웹 성능", 2, "CDN", 1, 3), chapter("b", "쿠버네티스", 0, "파드"), chapter("c", "TLS", 5, "인증서"), chapter("d", "DNS", 1, "레코드", 0, 2)];
     renderToday();
     const list = await group("내 챕터");
-    const rows = within(list).getAllByRole("listitem");
+    let rows = within(list).getAllByRole("listitem");
     expect(rows).toHaveLength(3);
     expect(rows[0]).toHaveTextContent("웹 성능");
-    expect(rows[0]).toHaveTextContent("숙달 2/6 · 다음: CDN");
+    expect(rows[0]).toHaveTextContent("다음: CDN · 숙달 2 · 익숙 1 · 본 적 있음 3 / 6");
+    expect(rows[1]).toHaveTextContent("다음: 파드 · 숙달 0 / 6");
+    expect(rows[2]).toHaveTextContent("다음: 인증서 · 숙달 5 / 6");
     expect(within(rows[0]).getByRole("button", { name: "웹 성능 이어서" })).not.toHaveTextContent("이어서");
     expect(within(list).queryByText("DNS")).toBeNull();
-    expect(within(list).getByRole("link", { name: /모두 보기/ })).toHaveAttribute("href", "/map");
+    // 화면을 옮기지 않는다 — 같은 상자 다른 묶음처럼 「n개 더」로 그 자리에서 펼친다.
+    expect(within(list).queryByRole("link", { name: /모두 보기/ })).toBeNull();
+    fireEvent.click(within(list).getByRole("button", { name: "1개 더" }));
+    rows = within(list).getAllByRole("listitem");
+    expect(rows).toHaveLength(4);
+    expect(rows[3]).toHaveTextContent("다음: 레코드 · 숙달 1 · 본 적 있음 2 / 6");
     // 상자 합계 = 이어보기 1 + 내 챕터 4 + 추천 2.
     await waitFor(() => expect(within(screen.getByRole("region", { name: "공부할 것" })).getByRole("heading", { name: /^공부할 것/ })).toHaveTextContent("공부할 것7"));
     instant = { status: "existing", lectureId: "l5", conceptId: "c.a" };
@@ -274,17 +281,27 @@ describe("오늘 — 내 챕터 진도", () => {
     expect(api.startInstant).toHaveBeenLastCalledWith({ conceptId: "c.a" });
   });
 
-  it("행을 눌러도 다음 개념 강의로, 다 읽은 챕터는 지도의 그 챕터로(이어서 없음), 3개 이하면 모두 보기 없음", async () => {
+  it("행을 눌러도 다음 개념 강의로, 강의를 다 읽은 챕터는 오늘에 없고 합계에도 세지 않는다", async () => {
     chapters = [chapter("a", "웹 성능", 2, "CDN"), chapter("z", "OS", 6, null)];
     renderToday();
     const list = await group("내 챕터");
-    expect(within(list).queryByRole("link", { name: /모두 보기/ })).toBeNull();
-    expect(within(list).getByRole("link", { name: /OS/ })).toHaveAttribute("href", "/map?chapter=z");
-    expect(within(list).queryByRole("button", { name: "OS 이어서" })).toBeNull();
+    expect(within(list).getAllByRole("listitem")).toHaveLength(1);
+    expect(within(list).queryByText("OS")).toBeNull();
+    expect(within(list).queryByRole("button", { name: /개 더/ })).toBeNull();
+    // 상자 합계 = 이어보기 1 + 내 챕터 1 + 추천 2.
+    await waitFor(() => expect(within(screen.getByRole("region", { name: "공부할 것" })).getByRole("heading", { name: /^공부할 것/ })).toHaveTextContent("공부할 것4"));
     instant = { status: "existing", lectureId: "l5", conceptId: "c.a" };
-    fireEvent.click(within(list).getByRole("button", { name: /^웹 성능 숙달 2\/6/ }));
+    fireEvent.click(within(list).getByRole("button", { name: /^웹 성능 다음: CDN · 숙달 2 \/ 6/ }));
     await waitFor(() => expect(location).toBe("/lectures/l5"));
     expect(api.startInstant).toHaveBeenLastCalledWith({ conceptId: "c.a" });
+  });
+
+  it("마친 챕터만 있으면 묶음이 없다", async () => {
+    chapters = [chapter("z", "OS", 6, null)];
+    renderToday();
+    await group("오늘의 추천");
+    await waitFor(() => expect(api.chapterProgress).toHaveBeenCalled());
+    expect(screen.queryByRole("group", { name: /^내 챕터/ })).toBeNull();
   });
 
   it("챕터가 없으면 묶음이 없다", async () => {

@@ -10,7 +10,7 @@ import { InlineError } from "@/src/shared/ui/punisher";
 import { messages } from "./i18n";
 import { recheckWithoutLecture, reviewBundleState, reviewTotal } from "./lib/reviewBundle";
 import { lectureMinutes } from "./lib/recommendations";
-import { BoxPad, BoxSkeleton, ChapterProgressBundle, RecommendationBundle, ResumeBundle, ReviewBundle, StudyTopicsBundle } from "./ui";
+import { BoxPad, BoxSkeleton, ChapterProgressBundle, activeChapters, RecommendationBundle, ResumeBundle, ReviewBundle, StudyTopicsBundle } from "./ui";
 
 const DATE: Intl.DateTimeFormatOptions = { month: "long", day: "numeric", weekday: "long" };
 
@@ -93,8 +93,8 @@ export function TodayWidget() {
   } else if (today.error) {
     studyContent = <BoxError error={today.error} onRetry={() => void today.refetch()} />;
   } else {
-    // 상자 합계는 안의 묶음 개수를 다 더한다(내 챕터 포함).
-    studyCount = resume.length + (chapters.data?.length ?? 0) + recommendations.length;
+    // 상자 합계는 안의 묶음 개수를 다 더한다(내 챕터는 공부 중인 것만 — 다 읽은 챕터는 지도에서 본다).
+    studyCount = resume.length + activeChapters(chapters.data).length + recommendations.length;
     studyContent = (
       <>
         <ResumeBundle items={resume} />

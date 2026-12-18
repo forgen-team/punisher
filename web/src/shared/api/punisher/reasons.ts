@@ -1,5 +1,5 @@
 import { getLocale, translate, type Locale } from "@/src/shared/i18n";
-import { errorCodeMessages, reasonMessages } from "./i18n";
+import { errorCodeMessages, legacyReasonKo, reasonMessages } from "./i18n";
 
 type ReasonCode = keyof typeof reasonMessages.ko;
 type ErrorCodeWithMessage = keyof typeof errorCodeMessages.ko;
@@ -33,7 +33,7 @@ export function localizeServerText(text: string | undefined, fallback: string, l
   const trimmed = text?.trim();
   if (!trimmed) { return fallback; }
   const ko = reasonMessages.ko as Record<string, string>;
-  const code = Object.keys(ko).find((key) => ko[key] === trimmed);
+  const code = Object.keys(ko).find((key) => ko[key] === trimmed) ?? legacyReasonKo[trimmed];
   if (code) { return translateReasonCodes([code], locale)[0] ?? fallback; }
   return locale === "ko" ? trimmed : fallback;
 }

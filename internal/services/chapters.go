@@ -237,12 +237,14 @@ type ChapterNext struct {
 	Name      string `json:"name"`
 }
 
-// ChapterProgressItem is one chapter's row on Today: '숙달 N/M' and the next concept.
+// ChapterProgressItem is one chapter's row on Today: the count per stage and the next concept.
 type ChapterProgressItem struct {
 	ID        string       `json:"id"`
 	Title     string       `json:"title"`
 	Total     int          `json:"total"`
 	Mastered  int          `json:"mastered"`
+	Familiar  int          `json:"familiar"`
+	Seen      int          `json:"seen"`
 	Next      *ChapterNext `json:"next"`
 	CreatedAt time.Time    `json:"createdAt"`
 }
@@ -292,7 +294,7 @@ func (s *Service) ChapterProgress(ctx context.Context, userID string) ([]Chapter
 			continue
 		}
 		p := learning.ChapterProgress(visible, stages, states)
-		item := ChapterProgressItem{ID: ch.ID, Title: ch.Title, Total: p.Total, Mastered: p.Mastered, CreatedAt: ch.CreatedAt}
+		item := ChapterProgressItem{ID: ch.ID, Title: ch.Title, Total: p.Total, Mastered: p.Mastered, Familiar: p.Familiar, Seen: p.Seen, CreatedAt: ch.CreatedAt}
 		if p.Next != "" {
 			item.Next = &ChapterNext{ConceptID: p.Next, Name: names[p.Next]}
 		}

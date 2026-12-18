@@ -9,7 +9,11 @@ export const messages = defineMessages({
     review: "복습",
     resume: "이어보기",
     chapters: "내 챕터",
-    chapterMastered: (n: number, m: number) => `숙달 ${n}/${m}`,
+    // 챕터 진도 — 0이 아닌 단계만 「숙달 2 · 익숙 1 · 본 적 있음 3 / 8」, 모두 0이면 「숙달 0 / 8」
+    stageMastered: (n: number) => `숙달 ${n}`,
+    stageFamiliar: (n: number) => `익숙 ${n}`,
+    stageSeen: (n: number) => `본 적 있음 ${n}`,
+    chapterOf: (stages: string, total: number) => `${stages} / ${total}`,
     chapterNext: (name: string) => `다음: ${name}`,
     continueChapter: (title: string) => `${title} 이어서`,
     recommendations: "오늘의 추천",
@@ -62,8 +66,6 @@ export const messages = defineMessages({
     requestFromBasics: "기초부터 시작",
     startLecture: "강의 시작",
     retry: "다시 시도",
-    // 묶음 머리 끝
-    viewAll: "모두 보기",
   },
   en: {
     process: "To do",
@@ -72,7 +74,10 @@ export const messages = defineMessages({
     review: "Review",
     resume: "Continue",
     chapters: "My chapters",
-    chapterMastered: (n: number, m: number) => `${n}/${m} mastered`,
+    stageMastered: (n: number) => `${n} mastered`,
+    stageFamiliar: (n: number) => `${n} familiar`,
+    stageSeen: (n: number) => `${n} seen`,
+    chapterOf: (stages: string, total: number) => `${stages} / ${total}`,
     chapterNext: (name: string) => `next: ${name}`,
     continueChapter: (title: string) => `Continue ${title}`,
     recommendations: "Today's picks",
@@ -122,6 +127,5 @@ export const messages = defineMessages({
     requestFromBasics: "Start from the basics",
     startLecture: "Start lecture",
     retry: "Retry",
-    viewAll: "View all",
   },
 });

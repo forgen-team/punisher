@@ -45,7 +45,7 @@ func TestChapterProgressAndStages(t *testing.T) {
 		t.Fatalf("progress = %+v (%v)", list, err)
 	}
 	p := list[0]
-	if p.ID != chapterID || p.Title != "운영체제 더 깊게" || p.Total != 6 || p.Mastered != 0 || p.Next == nil || p.Next.ConceptID != seed {
+	if p.ID != chapterID || p.Title != "운영체제 더 깊게" || p.Total != 6 || p.Mastered != 0 || p.Familiar != 0 || p.Seen != 0 || p.Next == nil || p.Next.ConceptID != seed {
 		t.Fatalf("fresh chapter = %+v next=%+v", p, p.Next)
 	}
 
@@ -66,7 +66,7 @@ func TestChapterProgressAndStages(t *testing.T) {
 	if err != nil || len(list) != 1 {
 		t.Fatalf("progress = %+v (%v)", list, err)
 	}
-	if p := list[0]; p.Mastered != 1 || p.Next == nil || p.Next.ConceptID != a || p.Next.Name != "a 개념" {
+	if p := list[0]; p.Mastered != 1 || p.Familiar != 0 || p.Seen != 1 || p.Next == nil || p.Next.ConceptID != a || p.Next.Name != "a 개념" {
 		t.Fatalf("after mastering the seed = %+v next=%+v", p, p.Next)
 	}
 

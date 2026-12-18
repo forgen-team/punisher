@@ -63,10 +63,10 @@ var reasonKo = map[string]string{
 	ReasonClaudeLoggedOut:              "Claude Code에 로그인되어 있지 않아요. 터미널에서 `claude`를 실행해 로그인(/login)한 뒤 다시 시도해 주세요.",
 	ReasonClaudeRateLimited:            "Claude 사용 한도에 도달했어요. 한도가 풀린 뒤(보통 몇 시간 이내) 다시 시도해 주세요.",
 	ReasonClaudeQueueFull:              "다른 생성 작업이 많이 밀려 있어요. 잠시 후 다시 시도해 주세요.",
-	ReasonClaudeDailyCap:               "오늘 설정한 Claude 호출 한도를 모두 사용했어요. 내일 다시 시도해 주세요.",
-	ReasonClaudeTimeout:                "Claude 응답이 너무 오래 걸려 중단했어요. 다시 시도해 주세요.",
+	ReasonClaudeDailyCap:               "오늘 설정한 AI 호출 한도를 모두 사용했어요. 내일 다시 시도해 주세요.",
+	ReasonClaudeTimeout:                "AI 응답이 너무 오래 걸려 중단했어요. 다시 시도해 주세요.",
 	ReasonClaudeBadOutput:              "AI가 만든 강의 형식이 올바르지 않아 저장하지 못했어요. 다시 시도해 주세요.",
-	ReasonClaudeFailed:                 "Claude 호출에 실패했어요. 잠시 후 다시 시도해 주세요.",
+	ReasonClaudeFailed:                 "AI 호출에 실패했어요. 잠시 후 다시 시도해 주세요.",
 	ReasonCodexMissing:                 "Codex(codex 명령)를 찾을 수 없어요. Codex CLI를 설치한 뒤 터미널에서 `codex login`으로 로그인하고 다시 시도해 주세요.",
 	ReasonCodexLoggedOut:               "Codex에 로그인되어 있지 않아요. 터미널에서 `codex login`을 실행해 로그인한 뒤 다시 시도해 주세요.",
 	ReasonCodexRateLimited:             "Codex 사용 한도에 도달했어요. 한도가 풀린 뒤 다시 시도해 주세요.",
@@ -90,8 +90,37 @@ var reasonKo = map[string]string{
 	reviewPrefix + "typo":              "실행되지 않는 코드나 오타가 있었어요",
 }
 
+// legacyKo: texts stored before the reasons were reworded (합쇼체 → 해요체, and
+// the default provider's failures now say AI instead of Claude) — still mapped
+// back to their codes so old records translate.
+var legacyKo = map[string]string{
+	"Claude Code(claude 명령)를 찾을 수 없습니다. Claude Code를 설치한 뒤 터미널에서 `claude`를 한 번 실행해 로그인하고 다시 시도해 주세요.": ReasonClaudeMissing,
+	"Claude Code에 로그인되어 있지 않습니다. 터미널에서 `claude`를 실행해 로그인(/login)한 뒤 다시 시도해 주세요.":                      ReasonClaudeLoggedOut,
+	"Claude 사용 한도에 도달했습니다. 한도가 풀린 뒤(보통 몇 시간 이내) 다시 시도해 주세요.":                                          ReasonClaudeRateLimited,
+	"다른 생성 작업이 많이 밀려 있습니다. 잠시 후 다시 시도해 주세요.":                                                          ReasonClaudeQueueFull,
+	"오늘 설정한 Claude 호출 한도를 모두 사용했습니다. 내일 다시 시도해 주세요.":                                                  ReasonClaudeDailyCap,
+	"Claude 응답이 너무 오래 걸려 중단했습니다. 다시 시도해 주세요.":                                                         ReasonClaudeTimeout,
+	"AI가 만든 강의 형식이 올바르지 않아 저장하지 못했습니다. 다시 시도해 주세요.":                                                   ReasonClaudeBadOutput,
+	"Claude 호출에 실패했습니다. 잠시 후 다시 시도해 주세요.":                                                             ReasonClaudeFailed,
+	"Codex(codex 명령)를 찾을 수 없습니다. Codex CLI를 설치한 뒤 터미널에서 `codex login`으로 로그인하고 다시 시도해 주세요.":            ReasonCodexMissing,
+	"Codex에 로그인되어 있지 않습니다. 터미널에서 `codex login`을 실행해 로그인한 뒤 다시 시도해 주세요.":                               ReasonCodexLoggedOut,
+	"Codex 사용 한도에 도달했습니다. 한도가 풀린 뒤 다시 시도해 주세요.":                                                       ReasonCodexRateLimited,
+	"오늘 설정한 Codex 호출 한도를 모두 사용했습니다. 내일 다시 시도해 주세요.":                                                   ReasonCodexDailyCap,
+	"Codex 응답이 너무 오래 걸려 중단했습니다. 다시 시도해 주세요.":                                                          ReasonCodexTimeout,
+	"Codex 호출에 실패했습니다. 잠시 후 다시 시도해 주세요.":                                                              ReasonCodexFailed,
+	"Antigravity(agy 명령)를 찾을 수 없습니다. Antigravity CLI를 설치한 뒤 터미널에서 `agy`를 한 번 실행해 로그인하고 다시 시도해 주세요.":   ReasonAgyMissing,
+	"Antigravity에 로그인되어 있지 않습니다. 터미널에서 `agy`를 실행해 로그인한 뒤 다시 시도해 주세요.":                                 ReasonAgyLoggedOut,
+	"Antigravity(Gemini) 사용 한도에 도달했습니다. 한도가 풀린 뒤 다시 시도해 주세요.":                                         ReasonAgyRateLimited,
+	"오늘 설정한 Antigravity 호출 한도를 모두 사용했습니다. 내일 다시 시도해 주세요.":                                             ReasonAgyDailyCap,
+	"Antigravity 응답이 너무 오래 걸려 중단했습니다. 다시 시도해 주세요.":                                                    ReasonAgyTimeout,
+	"Antigravity 호출에 실패했습니다. 잠시 후 다시 시도해 주세요.":                                                        ReasonAgyFailed,
+}
+
 var codeOfKo = func() map[string]string {
-	m := make(map[string]string, len(reasonKo))
+	m := make(map[string]string, len(reasonKo)+len(legacyKo))
+	for text, code := range legacyKo {
+		m[text] = code
+	}
 	for code, text := range reasonKo {
 		m[text] = code
 	}

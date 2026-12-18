@@ -44,10 +44,13 @@ func ConceptStage(objectiveStages []string, conceptState string) string {
 	return stage
 }
 
-// ChapterProgressCount is one chapter's '숙달 N/M' and the concept to continue with.
+// ChapterProgressCount is one chapter's count per stage ('숙달 · 익숙 · 본 적 있음 / M')
+// and the concept to continue with.
 type ChapterProgressCount struct {
 	Total    int
 	Mastered int
+	Familiar int
+	Seen     int
 	// Next: the first concept (chapter order) whose lecture is not done yet —
 	// "" when every lecture is done (what is left is review, not a lecture).
 	Next string
@@ -57,8 +60,13 @@ type ChapterProgressCount struct {
 func ChapterProgress(order []string, stages, states map[string]string) ChapterProgressCount {
 	p := ChapterProgressCount{Total: len(order)}
 	for _, id := range order {
-		if stages[id] == StageMastered {
+		switch ConceptStage([]string{stages[id]}, states[id]) {
+		case StageMastered:
 			p.Mastered++
+		case StageFamiliar:
+			p.Familiar++
+		case StageSeen:
+			p.Seen++
 		}
 		if p.Next == "" && !IsDone(states[id]) {
 			p.Next = id
