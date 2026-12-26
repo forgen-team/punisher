@@ -12,9 +12,11 @@
     "build:witems": "vite build --config vite.witems.config.ts"
   },
   "dependencies": {
-    "@forgen-team/tailwind-preset": "0.1.0-beta.0",
-    "@forgen-team/tokens": "0.1.0-beta.5",
-    "@forgen-team/ui": "0.1.0-beta.50",
+    "@fontsource/ibm-plex-mono": "^6.0.0",
+    "@fontsource/ibm-plex-sans-kr": "^6.0.0",
+    "@forgen-team/tailwind-preset": "0.1.0-beta.1",
+    "@forgen-team/tokens": "0.1.0-beta.6",
+    "@forgen-team/ui": "0.1.0-beta.53",
     "@tanstack/react-query": "^5.90.20",
     "@xyflow/react": "^12.12.1",
     "clsx": "^2.1.1",
@@ -32,7 +34,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
-    "@forgen-team/eslint-plugin": "0.1.0-beta.0",
+    "@forgen-team/eslint-plugin": "0.1.0-beta.2",
     "@forgen-team/postcss-shadow-scope": "0.1.0-beta.1",
     "@module-federation/vite": "1.24.1",
     "@testing-library/dom": "^10.4.1",
