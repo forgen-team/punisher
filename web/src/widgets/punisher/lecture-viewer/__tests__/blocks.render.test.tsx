@@ -57,6 +57,25 @@ describe("구조 블록 렌더", () => {
     expect(screen.getByText("이 자료를 표시할 수 없어요")).toBeInTheDocument();
   });
 
+  it("draws the in-body task cards as kit BodyCards (named region, top rule + title), keypoints stay note boxes", () => {
+    renderBlocks([...SAMPLE, { anchor: "r", type: "recall", text: "무엇을 읽었나요?" }]);
+    for (const name of ["예상해 보세요", "직접 해 보기", "방금 읽은 걸 떠올려 보기", "한 장 요약"]) {
+      expect(screen.getByRole("region", { name })).toHaveClass("fg-bodycard");
+    }
+    expect(screen.getByText("정의").closest("[role=note]")).not.toHaveClass("fg-bodycard");
+    // 카드 글은 본문 읽기 글자(설정 > 읽기 배율)를 따른다
+    expect(screen.getByRole("region", { name: "예상해 보세요" })).toHaveClass("fg-bodycard--inherit");
+  });
+
+  it("titles the section with the kit ProseHeading as h2; the section is named by it and keeps its anchor id", () => {
+    renderBlocks([SAMPLE[0]]);
+    const heading = screen.getByRole("heading", { level: 2, name: "원리" });
+    expect(heading).toHaveClass("fg-prose__h");
+    expect(heading).toHaveAttribute("id", "h-s1");
+    const section = screen.getByRole("region", { name: "원리" });
+    expect(section).toHaveAttribute("data-lecture-anchor", "s1");
+  });
+
   it("gives the chart a hidden data table", () => {
     renderBlocks([SAMPLE[2]]);
     const table = screen.getByRole("table");

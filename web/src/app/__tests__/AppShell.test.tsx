@@ -76,9 +76,10 @@ function renderAt(path: string) {
 
 const where = () => screen.getByTestId("where").textContent;
 
-function setDesktop(desktop: boolean) {
+/** desktop = 1024 이상(보조 열), side = 1200 이상(키트 AppFrame 옆 메뉴 — 미만은 위쪽 바 + 서랍) */
+function setDesktop(desktop: boolean, side = false) {
   window.matchMedia = ((query: string) => ({
-    matches: desktop && query.includes("min-width: 1024px"),
+    matches: (desktop && query.includes("min-width: 1024px")) || (side && query.includes("min-width: 1200px")),
     media: query,
     onchange: null,
     addEventListener: () => undefined,
@@ -101,6 +102,7 @@ describe("AppShell (standalone frame)", () => {
   });
 
   it("draws the AppFrame: brand, ⌘K, section tabs with the badge and current, the screen title and the page", () => {
+    setDesktop(true, true);
     renderAt("/");
     expect(screen.getByRole("link", { name: "punisher 처음 화면" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("button", { name: /^명령/ })).toBeInTheDocument();
@@ -130,7 +132,16 @@ describe("AppShell (standalone frame)", () => {
     expect(screen.queryByText("11월 27일 금요일")).toBeNull();
   });
 
+  it("below 1200 the sections sit in the drawer behind the menu button, not in the bar", () => {
+    renderAt("/");
+    expect(screen.queryByRole("navigation", { name: "punisher 섹션" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "메뉴 열기" }));
+    const tabs = screen.getByRole("navigation", { name: "punisher 섹션" });
+    expect(within(tabs).getAllByRole("link").map((a) => a.textContent?.replace(/\d+/g, ""))).toEqual(["오늘", "지도", "기록"]);
+  });
+
   it("marks the section of a sub-screen; the frame is the same on every screen and the form is a read page", () => {
+    setDesktop(true, true);
     renderAt("/chapters/new");
     const tabs = screen.getByRole("navigation", { name: "punisher 섹션" });
     expect(within(tabs).getByRole("link", { name: "지도" })).toHaveAttribute("aria-current", "page");
