@@ -103,7 +103,7 @@ function LectureReading({ lecture, content, getAnchor, saveNow }: LectureReading
   const [fixesOpen, setFixesOpen] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
   const ui = useUiPrefs();
-  const readingStyle = { ...READING_VARS[ui.fontSize], ...READING_VARS[ui.lineWidth] } as CSSProperties;
+  const readingStyle = READING_VARS[ui.lineWidth] as CSSProperties;
 
   // 보조 열은 ReadingLayout 이 두 열이 되는 폭(1024)부터 — 본문 위 고정 바(ReadingBar)는 그 아래 폭만, 스레드도 이 폭부터 패널에서 펼친다.
   const desktop = useMediaQuery(THREAD_PANEL_QUERY);

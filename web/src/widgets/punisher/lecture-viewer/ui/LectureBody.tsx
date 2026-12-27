@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { ProseHeading } from "@forgen-team/ui";
+import { Prose, ProseHeading } from "@forgen-team/ui";
+import { READING_SCALE, useUiPrefs } from "@/src/shared/lib/ui-prefs";
 import type { LectureContent, LectureSection } from "@/src/shared/api/punisher";
 import { SECTION_KIND_LABELS } from "@/src/entities/punisher";
 import { anchorElementId } from "@/src/features/punisher/lecture-progress";
@@ -32,41 +33,45 @@ interface LectureBodyProps {
   sectionNote?: (section: LectureSection) => ReactNode;
 }
 
-/** 강의 본문 — 16px(--text-md) / 행간 1.75 (모바일·데스크톱 동일, 문단·목록·강조 상자가 물려받는다), 읽기 폭은 부모 열이 제한한다. */
+/**
+ * 강의 본문 = 키트 Prose(ui beta.58) — 16px(--text-reading) / 행간 1.75rem, 문단·목록·강조 상자·카드가 물려받는다.
+ * 글자 배율은 설정 > 읽기(이 기기)의 글자 크기(scale), 폭은 measure 를 넘기지 않아 부모 열의 --reading-measure 를 따른다.
+ * 섹션 사이 간격은 앱이 쥔다(flow={false}, gap-10). 이미 article(LectureLayout) 안이라 div.
+ */
 export function LectureBody({ content, onBeforeDeeper, sectionNote }: LectureBodyProps) {
   const t = useT(messages);
+  const { fontSize } = useUiPrefs();
   return (
-    // 글자 크기는 설정 > 읽기(이 기기)의 배율(--reading-scale, LectureLayout 이 건다).
-    // 키트 Prose 는 쓰지 않음(ui beta.56 재검토): .fg-prose__text pre 가 코드 블록 pre 에 여백 12/16px·행간 1.7 을 덧씌워 머리줄과 들여쓰기가 어긋나고,
-    // 행간이 길이값이라 Mermaid 라벨 행간이 배율 따라 바뀐다. 글자·행간·폭·링크는 지금과 같다.
-    <div className="flex flex-col gap-10 text-[length:calc(1rem*var(--reading-scale,1))] leading-[1.75] text-fg">
-      {content.sections.map((section, index) => (
-        <section
-          key={section.anchor || index}
-          {...anchorProps(section.anchor)}
-          aria-labelledby={`h-${section.anchor || index}`}
-          className="scroll-mt-28"
-        >
-          {/* 섹션 제목 = 키트 ProseHeading(작은 머리말 + h2, ui beta.55). 화면 제목이 h1 이라 h2, id 는 section 의 aria-labelledby 가 가리킨다.
-              목차 이동·현재 섹션·진도 저장은 section 의 id·data-lecture-anchor 를 보므로 제목 요소와 무관하다. */}
-          <header className="mb-3 border-b border-line">
-            <ProseHeading
-              level={2}
-              id={`h-${section.anchor || index}`}
-              kicker={<>
-                {index + 1}. {SECTION_KIND_LABELS[section.kind] ?? section.kind}
-                {sectionMinutes(section) > 0 && ` · ${t.aboutMinutes(sectionMinutes(section))}`}
-              </>}
-            >
-              {section.title || SECTION_KIND_LABELS[section.kind] || section.kind}
-            </ProseHeading>
-          </header>
-          <PassageMarkers anchor={section.anchor} />
-          {sectionNote?.(section)}
-          <SectionBlocks section={section} onBeforeDeeper={onBeforeDeeper} />
-        </section>
-      ))}
-    </div>
+    <Prose as="div" flow={false} scale={READING_SCALE[fontSize]}>
+      <div className="flex flex-col gap-10">
+        {content.sections.map((section, index) => (
+          <section
+            key={section.anchor || index}
+            {...anchorProps(section.anchor)}
+            aria-labelledby={`h-${section.anchor || index}`}
+            className="scroll-mt-28"
+          >
+            {/* 섹션 제목 = 키트 ProseHeading(작은 머리말 + h2, ui beta.55). 화면 제목이 h1 이라 h2, id 는 section 의 aria-labelledby 가 가리킨다.
+                목차 이동·현재 섹션·진도 저장은 section 의 id·data-lecture-anchor 를 보므로 제목 요소와 무관하다. */}
+            <header className="mb-3 border-b border-line">
+              <ProseHeading
+                level={2}
+                id={`h-${section.anchor || index}`}
+                kicker={<>
+                  {index + 1}. {SECTION_KIND_LABELS[section.kind] ?? section.kind}
+                  {sectionMinutes(section) > 0 && ` · ${t.aboutMinutes(sectionMinutes(section))}`}
+                </>}
+              >
+                {section.title || SECTION_KIND_LABELS[section.kind] || section.kind}
+              </ProseHeading>
+            </header>
+            <PassageMarkers anchor={section.anchor} />
+            {sectionNote?.(section)}
+            <SectionBlocks section={section} onBeforeDeeper={onBeforeDeeper} />
+          </section>
+        ))}
+      </div>
+    </Prose>
   );
 }
 

@@ -28,7 +28,7 @@ function CardTitle({ icon: Icon, className, children }: { icon: LucideIcon; clas
 
 /**
  * 본문 속 할 일 카드(예상해 보세요 · 떠올려 보기 · 직접 해 보기 · 내 터미널에서 · 한 장 요약) — 키트 BodyCard(위 먹선 + 제목, ADR 0027).
- * 카드 글은 본문 읽기 글자(설정 > 읽기의 배율 --reading-scale, LectureBody 가 건다)를 따른다 — size="inherit"(ui beta.55).
+ * 카드 글은 본문 읽기 글자(설정 > 읽기의 배율, LectureBody 의 Prose scale)를 따른다 — size="inherit"(ui beta.55).
  */
 function StudyCard({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (
