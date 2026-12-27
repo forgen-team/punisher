@@ -37,6 +37,8 @@ export function LectureBody({ content, onBeforeDeeper, sectionNote }: LectureBod
   const t = useT(messages);
   return (
     // 글자 크기는 설정 > 읽기(이 기기)의 배율(--reading-scale, LectureLayout 이 건다).
+    // 키트 Prose 는 쓰지 않음(ui beta.56 재검토): .fg-prose__text pre 가 코드 블록 pre 에 여백 12/16px·행간 1.7 을 덧씌워 머리줄과 들여쓰기가 어긋나고,
+    // 행간이 길이값이라 Mermaid 라벨 행간이 배율 따라 바뀐다. 글자·행간·폭·링크는 지금과 같다.
     <div className="flex flex-col gap-10 text-[length:calc(1rem*var(--reading-scale,1))] leading-[1.75] text-fg">
       {content.sections.map((section, index) => (
         <section
