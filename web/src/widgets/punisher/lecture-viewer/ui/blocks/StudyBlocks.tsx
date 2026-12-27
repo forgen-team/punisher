@@ -28,12 +28,12 @@ function CardTitle({ icon: Icon, className, children }: { icon: LucideIcon; clas
 
 /**
  * 본문 속 할 일 카드(예상해 보세요 · 떠올려 보기 · 직접 해 보기 · 내 터미널에서 · 한 장 요약) — 키트 BodyCard(위 먹선 + 제목, ADR 0027).
- * 카드 글은 키트대로 작은 글자(--text-sm)지만 설정 > 읽기의 글자 배율(--reading-scale)은 따라간다 — BodyCard 가 글자 크기를 고정해서 안쪽에서 건다.
+ * 카드 글은 본문 읽기 글자(설정 > 읽기의 배율 --reading-scale, LectureBody 가 건다)를 따른다 — size="inherit"(ui beta.55).
  */
 function StudyCard({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <BodyCard title={title} aside={aside}>
-      <div className="text-[length:calc(var(--text-sm)*var(--reading-scale,1))]">{children}</div>
+    <BodyCard title={title} aside={aside} size="inherit">
+      {children}
     </BodyCard>
   );
 }

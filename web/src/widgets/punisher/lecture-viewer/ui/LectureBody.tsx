@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ProseHeading } from "@forgen-team/ui";
 import type { LectureContent, LectureSection } from "@/src/shared/api/punisher";
 import { SECTION_KIND_LABELS } from "@/src/entities/punisher";
 import { anchorElementId } from "@/src/features/punisher/lecture-progress";
@@ -44,14 +45,19 @@ export function LectureBody({ content, onBeforeDeeper, sectionNote }: LectureBod
           aria-labelledby={`h-${section.anchor || index}`}
           className="scroll-mt-28"
         >
-          <header className="mb-3 border-b border-line pb-2">
-            <p className="text-xs font-medium text-fg-muted">
-              {index + 1}. {SECTION_KIND_LABELS[section.kind] ?? section.kind}
-              {sectionMinutes(section) > 0 && ` · ${t.aboutMinutes(sectionMinutes(section))}`}
-            </p>
-            <h2 id={`h-${section.anchor || index}`} className="text-xl font-semibold text-fg">
+          {/* 섹션 제목 = 키트 ProseHeading(작은 머리말 + h2, ui beta.55). 화면 제목이 h1 이라 h2, id 는 section 의 aria-labelledby 가 가리킨다.
+              목차 이동·현재 섹션·진도 저장은 section 의 id·data-lecture-anchor 를 보므로 제목 요소와 무관하다. */}
+          <header className="mb-3 border-b border-line">
+            <ProseHeading
+              level={2}
+              id={`h-${section.anchor || index}`}
+              kicker={<>
+                {index + 1}. {SECTION_KIND_LABELS[section.kind] ?? section.kind}
+                {sectionMinutes(section) > 0 && ` · ${t.aboutMinutes(sectionMinutes(section))}`}
+              </>}
+            >
               {section.title || SECTION_KIND_LABELS[section.kind] || section.kind}
-            </h2>
+            </ProseHeading>
           </header>
           <PassageMarkers anchor={section.anchor} />
           {sectionNote?.(section)}

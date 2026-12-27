@@ -63,6 +63,17 @@ describe("구조 블록 렌더", () => {
       expect(screen.getByRole("region", { name })).toHaveClass("fg-bodycard");
     }
     expect(screen.getByText("정의").closest("[role=note]")).not.toHaveClass("fg-bodycard");
+    // 카드 글은 본문 읽기 글자(설정 > 읽기 배율)를 따른다
+    expect(screen.getByRole("region", { name: "예상해 보세요" })).toHaveClass("fg-bodycard--inherit");
+  });
+
+  it("titles the section with the kit ProseHeading as h2; the section is named by it and keeps its anchor id", () => {
+    renderBlocks([SAMPLE[0]]);
+    const heading = screen.getByRole("heading", { level: 2, name: "원리" });
+    expect(heading).toHaveClass("fg-prose__h");
+    expect(heading).toHaveAttribute("id", "h-s1");
+    const section = screen.getByRole("region", { name: "원리" });
+    expect(section).toHaveAttribute("data-lecture-anchor", "s1");
   });
 
   it("gives the chart a hidden data table", () => {

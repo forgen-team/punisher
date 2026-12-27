@@ -130,10 +130,3 @@
     transform: translateY(calc(-100% + var(--safe-top)));
   }
 }
-
-/* 키트 SegmentedControl(SEED)은 고른 것이 없으면(--segment-index: -1) 표시 막대를 첫 칸 왼쪽 바깥에 그린다.
- * 강의 '예상해 보세요'의 확신도는 고르지 않아도 되는 선택이라 그 막대가 '확신도' 글자를 가린다(BodyCard 는 바탕이 없어 드러남).
- * 키트에서 고칠 때까지 고른 것이 없을 때만 막대를 숨긴다. */
-.seed-segmented-control__root[style*="--segment-index: -1"] > .seed-segmented-control__indicator {
-  visibility: hidden;
-}
