@@ -59,11 +59,11 @@ export function useUiPrefs(): UiPrefs {
   return useSyncExternalStore(subscribe, read, () => DEFAULT_UI_PREFS);
 }
 
-/** 강의 본문에 거는 CSS 변수(LectureLayout): 글자 크기 배율·본문 최대 폭. */
-export const READING_VARS: Record<FontSize | LineWidth, Record<string, string>> = {
-  sm: { "--reading-scale": "0.9375" },
-  md: { "--reading-scale": "1" },
-  lg: { "--reading-scale": "1.125" },
+/** 강의 본문 글자 배율 — 키트 Prose 의 scale(LectureBody, 행간도 같이 커진다). */
+export const READING_SCALE: Record<FontSize, number> = { sm: 0.9375, md: 1, lg: 1.125 };
+
+/** 강의 본문 최대 폭 — 본문 열(LectureLayout)에 거는 CSS 변수. Prose 는 measure 없이 이 값을 따른다. */
+export const READING_VARS: Record<LineWidth, Record<string, string>> = {
   narrow: { "--reading-measure": "34rem" },
   normal: { "--reading-measure": "42rem" },
   wide: { "--reading-measure": "52rem" },
