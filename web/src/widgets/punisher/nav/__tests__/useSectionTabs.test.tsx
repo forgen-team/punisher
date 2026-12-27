@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { AppFrame, UIProvider } from "@forgen-team/ui";
 import { Link } from "@/src/shared/lib/router";
@@ -45,9 +45,24 @@ const tab = (name: RegExp | string) => within(nav()).getByRole("link", { name })
 const where = () => screen.getByTestId("where").textContent;
 
 describe("useSectionTabs (standalone AppFrame sections)", () => {
+  const original = window.matchMedia;
   beforeEach(() => {
     state.restToday = false;
     resetTabMemory();
+    // 섹션은 1200 이상 옆 메뉴에 늘 보인다(미만은 서랍 — AppShell 테스트가 본다)
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("min-width: 1200px"),
+      media: query,
+      onchange: null,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      dispatchEvent: () => false,
+    })) as unknown as typeof window.matchMedia;
+  });
+  afterEach(() => {
+    window.matchMedia = original;
   });
 
   it("gives 오늘·지도·기록 with 복습 + 확인 대기 + 카드 next to 오늘", () => {
