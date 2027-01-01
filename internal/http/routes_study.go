@@ -32,4 +32,7 @@ func registerStudyRoutes(r chi.Router, deps RouterDependencies) {
 	r.Delete("/cards/{id}", h.DeleteCard)
 	r.Post("/cards/{id}/restore", h.RestoreCard)
 	r.Get("/search", h.Search)
+	if ex, ok := deps.Store.(store.StudyExporter); ok {
+		r.Get("/export/study-records", (&handlers.StudyExportHandler{Store: ex}).Records)
+	}
 }
