@@ -219,6 +219,11 @@ func run(cfg config.Config) error {
 		log.Printf("recover interrupted checks: %v", err)
 	} else if r != (store.RecoveredChecks{}) {
 		log.Printf("recovered interrupted checks: %d jobs, %d sessions, %d turns, %d exercise attempts", r.Jobs, r.Sessions, r.Turns, r.Attempts)
+	} // 데이터 폴더 잠금이 있어 프로세스는 하나뿐이다: 지금 '생성 중'인 강의는 지난 실행의 것이라, 다시 만들 수 있게 끝낸다.
+	if n, err := st.FailStaleJobs(ctx, 0); err != nil {
+		log.Printf("end interrupted jobs: %v", err)
+	} else if n > 0 {
+		log.Printf("ended %d interrupted generation jobs", n)
 	}
 
 	gen, status, ai := newGenerator(cfg, st)

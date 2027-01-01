@@ -17,9 +17,10 @@ const (
 	// another one to finish, which takes minutes, so it waits its turn instead
 	// of failing fast.
 	LongCall = 75 * time.Second
-	// LongQueueWait is how long a long generation waits for a slot by default.
+	// LongQueueWait is how long a long generation waits for a slot by default:
+	// with eight lectures asked for at once, five minutes was not enough (measured 2027-01-01).
 	// Callers that bound such a call themselves must leave room for it.
-	LongQueueWait = 5 * time.Minute
+	LongQueueWait = 15 * time.Minute
 )
 
 // GateConfig sizes a Gate. Zero values get sane defaults.
