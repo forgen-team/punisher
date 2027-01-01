@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/forgen-team/punisher/internal/llm"
 )
 
 var testCodes = CodesFor("fake", "log in")
@@ -181,5 +183,28 @@ func TestStatusCache(t *testing.T) {
 	c.Reset()
 	if _, ok := c.Get("b", time.Minute); ok {
 		t.Fatal("reset must miss")
+	}
+}
+
+// A lecture started while others are being written waits its turn, with its
+// whole writing time left; a brief call still fails fast.
+func TestGateLongCallWaitsItsTurn(t *testing.T) {
+	g := NewGate(GateConfig{Concurrency: 1, InteractiveQueueWait: 20 * time.Millisecond, LongQueueWait: 5 * time.Second})
+	codes := testCodes
+	_, done, err := g.Admit(context.Background(), llm.MessagesRequest{Timeout: LongCall}, codes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := g.Admit(context.Background(), llm.MessagesRequest{Timeout: time.Second}, codes); err == nil {
+		t.Fatal("a brief call should give up quickly")
+	}
+	time.AfterFunc(200*time.Millisecond, done)
+	run, release, err := g.Admit(context.Background(), llm.MessagesRequest{Timeout: LongCall}, codes)
+	if err != nil {
+		t.Fatalf("a long call should wait: %v", err)
+	}
+	defer release()
+	if deadline, _ := run.Deadline(); time.Until(deadline) < LongCall-time.Second {
+		t.Fatalf("queue wait ate the writing time: %v left", time.Until(deadline))
 	}
 }

@@ -11,6 +11,17 @@ import (
 	"github.com/forgen-team/punisher/internal/llm"
 )
 
+const (
+	// LongCall: an interactive call with this timeout or more is a long
+	// generation (lecture, its independent check, course design, explanation). It may have to wait for
+	// another one to finish, which takes minutes, so it waits its turn instead
+	// of failing fast.
+	LongCall = 75 * time.Second
+	// LongQueueWait is how long a long generation waits for a slot by default.
+	// Callers that bound such a call themselves must leave room for it.
+	LongQueueWait = 5 * time.Minute
+)
+
 // GateConfig sizes a Gate. Zero values get sane defaults.
 type GateConfig struct {
 	// Concurrency is the total number of parallel CLI processes (1..4,
@@ -20,11 +31,12 @@ type GateConfig struct {
 	// BackgroundConcurrency caps parallel background calls (default 1). With
 	// Concurrency >= 2 background never takes the last free slot.
 	BackgroundConcurrency int
-	InteractiveQueue      int           // interactive waiters before failing (default 4)
+	InteractiveQueue      int           // interactive waiters before failing (default 8)
 	ShortQueue            int           // short-lane waiters before failing (default 4)
 	BackgroundQueue       int           // background waiters before failing (default 8)
 	InteractiveQueueWait  time.Duration // default 45s
 	BackgroundQueueWait   time.Duration // default 5m
+	LongQueueWait         time.Duration // interactive calls of LongCall or more (default LongQueueWait)
 	DefaultTimeout        time.Duration // default 180s
 	MaxTimeout            time.Duration // default 600s
 	// DailyLimit caps CLI calls per local day; 0 = unlimited (default).
@@ -45,7 +57,7 @@ func (c GateConfig) normalized() GateConfig {
 		c.BackgroundConcurrency = c.Concurrency
 	}
 	if c.InteractiveQueue <= 0 {
-		c.InteractiveQueue = 4
+		c.InteractiveQueue = 8
 	}
 	if c.ShortQueue <= 0 {
 		c.ShortQueue = 4
@@ -58,6 +70,9 @@ func (c GateConfig) normalized() GateConfig {
 	}
 	if c.BackgroundQueueWait <= 0 {
 		c.BackgroundQueueWait = 5 * time.Minute
+	}
+	if c.LongQueueWait <= 0 {
+		c.LongQueueWait = LongQueueWait
 	}
 	if c.DefaultTimeout <= 0 {
 		c.DefaultTimeout = 180 * time.Second
@@ -118,9 +133,10 @@ func LaneOf(ctx context.Context, req llm.MessagesRequest) Lane {
 
 // Admit waits for a lane slot for req and applies the daily cap. It returns
 // the run context (the call timeout) and a done func releasing the slot.
-//   - short / interactive: queue wait counts against the call timeout and is capped by
+//   - short / brief interactive: queue wait counts against the call timeout and is capped by
 //     InteractiveQueueWait, so a user call fails fast behind other work;
-//   - background: queue wait (BackgroundQueueWait) is separate and the call
+//   - background and long interactive calls (LongCall): queue wait
+//     (BackgroundQueueWait, LongQueueWait) is separate and the call
 //     timeout starts once a slot is granted.
 func (g *Gate) Admit(parent context.Context, req llm.MessagesRequest, codes Codes) (context.Context, func(), *APIError) {
 	lane := LaneOf(parent, req)
@@ -129,9 +145,12 @@ func (g *Gate) Admit(parent context.Context, req llm.MessagesRequest, codes Code
 	var runCtx context.Context
 	var runCancel context.CancelFunc
 	queueParent := parent
-	if lane == LaneBackground {
+	switch {
+	case lane == LaneBackground:
 		wait = g.cfg.BackgroundQueueWait
-	} else {
+	case lane == LaneInteractive && timeout >= LongCall:
+		wait = g.cfg.LongQueueWait
+	default:
 		runCtx, runCancel = context.WithTimeout(parent, timeout)
 		queueParent = runCtx
 	}

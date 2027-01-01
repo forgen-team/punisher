@@ -8,7 +8,7 @@ import (
 )
 
 // Version is recorded in lectures.prompt_version.
-const Version = "punisher-prompts-2026-11-25.2"
+const Version = "punisher-prompts-2027-01-01.1"
 
 // ConceptRef is a concept the prompt may link to.
 type ConceptRef struct {
@@ -151,6 +151,7 @@ const RevisionRules = `
 - 확인할 수 없다거나 사실과 다르다고 지적된 주장은 다음 순서로 고칩니다: ① 그 주장을 뺍니다 ② 뺄 수 없으면 조건(제품·버전·"환경에 따라 다름")을 붙이거나 판단 기준의 "확인할 것"으로 바꿉니다. 새 세부 사실을 더해 메우지 않습니다.
 - 출력이 실제와 다르다는 지적은, 그 출력이 언어 표준만으로 결정되지 않으면 출력 예시를 빼거나 무엇을 확인할지로 바꿉니다.
 - "개선 권장" 항목은 고쳐도 새 사실 오류가 생기지 않는 범위에서만 반영합니다. 반영하려고 새 주장을 늘리지 않습니다.
+- 지적이 새 코드나 설명을 요구해도 강의를 키우지 않습니다. '분량' 항목의 글자 수 안에서 고치고, 모자라면 덜 중요한 것을 덜어냅니다(이때만 지적과 관계없는 블록을 줄일 수 있습니다).
 - 출력은 고친 강의 전체입니다(아래 출력 형식 그대로, 마지막 줄 @@end).
 `
 

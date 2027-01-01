@@ -30,13 +30,13 @@ const (
 const verifyTimeout = 75 * time.Second
 
 // triggerRules are the rubric rules that alone are worth a rewrite (reading
-// time over 25 minutes, an SQL example or a calculation that does not hold):
+// time over 25 minutes, an SQL or code example or a calculation that does not hold):
 // they are advisory issues of the attempt. noteRules only go into the notes
 // of a rewrite that happens anyway (a library lecture is not drafted again
 // for spacing or recall prompts alone); the rest (wording, link repeats,
 // paragraph length, misconception form, block length) are stored only.
 var (
-	triggerRules = map[string]bool{"G07": true, "G21": true, "G22": true}
+	triggerRules = map[string]bool{"G07": true, "G21": true, "G22": true, "G24": true}
 	noteRules    = map[string]bool{"G08": true, "G09": true, "G10": true, "G14": true, "G16": true, "G17": true, "G18": true, "G23": true}
 )
 
@@ -133,12 +133,17 @@ func (s *Service) reviewEvidence(ctx context.Context, apiKey string, t Target, p
 			ev.SQL = append(ev.SQL, fmt.Sprintf("[%s] %s %s — 실행 결과: %s", r.Anchor, sqlStatusKo[r.Status], r.Reason, r.Output))
 		}
 	}
+	for _, r := range rep.Code {
+		if (r.Status == quality.SQLMismatch || r.Status == quality.SQLRan) && len(ev.Code) < maxEvidenceLines {
+			ev.Code = append(ev.Code, fmt.Sprintf("[%s] %s %s — 실행 결과: %s", r.Anchor, sqlStatusKo[r.Status], r.Reason, r.Output))
+		}
+	}
 	for _, a := range rep.Arithmetic {
 		if len(ev.Arithmetic) < maxEvidenceLines {
 			ev.Arithmetic = append(ev.Arithmetic, fmt.Sprintf("[%s] %s = %s 라고 썼지만 계산하면 %s", a.Anchor, a.Expr, a.Stated, a.Computed))
 		}
 	}
-	vctx, cancel := context.WithTimeout(ctx, verifyTimeout)
+	vctx, cancel := context.WithTimeout(ctx, queueAllowance+verifyTimeout)
 	defer cancel()
 	linksDone := make(chan []quality.LinkResult, 1)
 	go func() { linksDone <- s.Links.Check(vctx, c, t.Quality.AllowedHosts) }()

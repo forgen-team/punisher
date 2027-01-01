@@ -1,8 +1,8 @@
 // Package quality scores a lecture against the deterministic rubric of the
 // lecture quality research (§4.1): reading time, interaction spacing,
 // definition runs, wording, scene numbers, misconceptions, exercise kinds,
-// sources, block lengths, recall prompts, and in-process checks of SQL
-// examples and arithmetic. Every finding is advisory — it feeds a rewrite and
+// sources, block lengths, recall prompts, and in-process checks of SQL and
+// TypeScript/JavaScript examples and arithmetic. Every finding is advisory — it feeds a rewrite and
 // the stored quality record, never blocks publishing (factual findings go to
 // the reviewer as evidence instead). Nothing here runs an external command.
 package quality
@@ -18,7 +18,7 @@ import (
 )
 
 // ReportVersion is bumped when rules or thresholds change (stored with the report).
-const ReportVersion = 1
+const ReportVersion = 2
 
 // Rule statuses.
 const (
@@ -61,6 +61,7 @@ type Report struct {
 	Version    int           `json:"version"`
 	Rules      []RuleResult  `json:"rules"`
 	SQL        []SQLResult   `json:"sql,omitempty"`
+	Code       []CodeResult  `json:"code,omitempty"`
 	Arithmetic []ArithResult `json:"arithmetic,omitempty"`
 }
 
@@ -78,6 +79,7 @@ var ruleTitles = map[string]string{
 	"G11": "전제·과장 표현", "G12": "용어 링크 중복", "G13": "문단 문장 수", "G14": "장면 숫자 회수",
 	"G15": "오개념 형식", "G16": "연습 종류 구성", "G17": "walkthrough 예측·수정", "G18": "출처 도메인",
 	"G20": "코드·로그 길이", "G21": "SQL 실행 대조", "G22": "산술 재계산", "G23": "회상 프롬프트",
+	"G24": "코드 실행 대조",
 }
 
 // RuleTitle is the Korean name of a rule id ("" when unknown).
@@ -108,6 +110,8 @@ func Check(c lecture.Content, ctx Context) Report {
 		r.SQL = CheckSQL(c)
 	}
 	add(ruleSQL(r.SQL))
+	r.Code = CheckCode(c)
+	add(ruleCode(r.Code))
 	var checked int
 	r.Arithmetic, checked = CheckArithmetic(c)
 	add(ruleArithmetic(r.Arithmetic, checked))
