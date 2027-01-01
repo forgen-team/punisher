@@ -302,9 +302,6 @@ func matchesAny(s string, list []string) bool {
 
 // DefaultNewAreas are topics outside the seed curriculum (source d).
 var DefaultNewAreas = []NewArea{
-	{Key: "llm-engineering", Title: "LLM 엔지니어링", Pitch: "프롬프트·RAG·평가처럼 LLM을 제품에 넣는 기술은 지금 지도 밖에 있어요.",
-		TitleEn: "LLM engineering", PitchEn: "Building LLMs into products — prompting, RAG, evaluation — is outside your map today.",
-		Keywords: []string{"llm", "rag", "ai", "프롬프트", "에이전트", "임베딩", "claude", "gpt"}},
 	{Key: "web-performance", Title: "웹 성능", Pitch: "렌더링·번들·Core Web Vitals처럼 화면이 빨라지는 원리는 지도에 없는 영역이에요.",
 		TitleEn: "Web performance", PitchEn: "What makes pages fast — rendering, bundles, Core Web Vitals — is an area not on your map.",
 		Keywords: []string{"성능", "performance", "web vitals", "렌더링", "번들", "react"}},

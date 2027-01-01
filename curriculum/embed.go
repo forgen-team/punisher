@@ -11,3 +11,8 @@ var Files embed.FS
 //
 //go:embed glossary
 var Glossary embed.FS
+
+// Tasks are the practical tasks of the built-in courses (tasks/<locale>.yaml).
+//
+//go:embed tasks
+var Tasks embed.FS

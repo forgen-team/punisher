@@ -29,6 +29,7 @@ export const AREA_LABELS_BY_LOCALE: Record<Locale, Record<PunisherArea, string>>
     distributed: "분산 시스템",
     "infra-ops": "인프라/운영",
     "security-design": "보안/설계",
+    "ai-llm": "인공지능/LLM",
   },
   en: {
     foundations: "Foundations",
@@ -40,6 +41,7 @@ export const AREA_LABELS_BY_LOCALE: Record<Locale, Record<PunisherArea, string>>
     distributed: "Distributed systems",
     "infra-ops": "Infra/Ops",
     "security-design": "Security/Design",
+    "ai-llm": "AI/LLM",
   },
 };
 export const AREA_LABELS = liveLabels(AREA_LABELS_BY_LOCALE);
@@ -88,6 +90,7 @@ export const RECOMMENDATION_KIND_LABELS_BY_LOCALE: Record<Locale, Record<Recomme
     "study_request": "학습 요청",
     "essential_gap": "기본기 보강",
     "new_goal": "새 심화 목표",
+    course: "지금 듣는 코스",
   },
   en: {
     resume: "Continue",
@@ -95,6 +98,7 @@ export const RECOMMENDATION_KIND_LABELS_BY_LOCALE: Record<Locale, Record<Recomme
     "study_request": "Study request",
     "essential_gap": "Fill a basics gap",
     "new_goal": "New deep-dive goal",
+    course: "Current course",
   },
 };
 export const RECOMMENDATION_KIND_LABELS = liveLabels(RECOMMENDATION_KIND_LABELS_BY_LOCALE);

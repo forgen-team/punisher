@@ -1,4 +1,5 @@
 /** 학습 UX 확장 타입 — 학습 설정 · 선택 구절 설명 · 지도 위 학습 요청 (punisher-server 003). */
+import type { Trail } from "./trailTypes";
 import type { ReviewGrader } from "./reviewTypes";
 import type { PunisherArea } from "./types";
 import type { Locale } from "@/src/shared/i18n";
@@ -117,4 +118,6 @@ export interface LinkedLecture {
 export interface LectureLinks {
   parents: LinkedLecture[];
   children: LinkedLecture[];
+  /** 이 강의까지 파고든 길 — 파고들어 온 것이 아니거나 이미 돌아갔으면 null */
+  trail?: Trail | null;
 }

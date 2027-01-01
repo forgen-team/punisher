@@ -42,13 +42,14 @@ interface TermPopoverProps {
 /**
  * 강의 본문의 개념 용어 — 누르면 짧은 설명 오버레이(모바일 하단 시트, 데스크톱 용어 옆 팝오버).
  * 본문에 펼치지 않고 스크롤 위치도 바꾸지 않는다(스크롤 잠금 없음).
- * Esc·바깥·닫기로 본문 복귀. 버튼은 [더 깊게][더 쉽게][이어서 묻기][나중에 공부] (재설계 §4-2).
+ * Esc·바깥·닫기로 본문 복귀. 먼저 짧은 설명으로 이해하게 하고([이해했어요][더 쉽게][질문하기]), 부족하면 [강의로 파고들기] — 몇 번이든 이어서 파고들 수 있다.
  */
 export function TermPopover({ term, conceptId, fallbackText, proposed, onBeforeDeeper, inline = false }: TermPopoverProps) {
   const t = useT(messages);
   const [anchor, setAnchor] = useState<OverlayAnchor | null>(null);
   // 용어가 놓인 본문 블록의 진도 앵커 — 용어로 스레드를 시작할 때 구절 위치로 쓴다.
   const [blockAnchor, setBlockAnchor] = useState("");
+  const [nothingToOpen, setNothingToOpen] = useState(false);
   const open = anchor !== null;
   const threads = useReadingThreads();
   const readingSignals = useReadingSignals();
@@ -64,8 +65,11 @@ export function TermPopover({ term, conceptId, fallbackText, proposed, onBeforeD
 
   async function goDeeper() {
     const origin = onBeforeDeeper();
+    setNothingToOpen(false);
     try {
-      await launch(origin ? { conceptId: deeperId, parentLectureId: origin.lectureId, parentAnchor: origin.anchor } : { conceptId: deeperId });
+      // 돌아올 자리는 화면 맨 위가 아니라 이 용어가 있던 문단이다.
+      const res = await launch(origin ? { conceptId: deeperId, parentLectureId: origin.lectureId, parentAnchor: blockAnchor || origin.anchor } : { conceptId: deeperId });
+      setNothingToOpen(res?.status === "already_learned");
     } catch {
       // 시트를 유지하고 오류를 아래에 표시한다.
       return;
@@ -127,21 +131,27 @@ export function TermPopover({ term, conceptId, fallbackText, proposed, onBeforeD
         anchor={anchor}
         title={label}
         footer={
-          <div className="flex flex-wrap gap-2">
-            {deeperId && (
-              <Button size="sm" variant="secondary" loading={isPending} onClick={goDeeper}>
-                {t.goDeeper}
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="primary" onClick={() => setAnchor(null)}>{t.understood}</Button>
+              {canThread && text && (
+                <>
+                  <Button size="sm" variant="secondary" onClick={() => startThread("easier")}>{t.easier}</Button>
+                  <Button size="sm" variant="secondary" onClick={() => startThread("question")}>{t.askMore}</Button>
+                </>
+              )}
+            </div>
+            <p className="text-xs text-fg-secondary">{t.notEnough}</p>
+            <div className="flex flex-wrap gap-2">
+              {deeperId && (
+                <Button size="sm" variant="secondary" loading={isPending} onClick={goDeeper}>
+                  {t.goDeeper}
+                </Button>
+              )}
+              <Button size="sm" variant="ghost" loading={studyLater.isPending} disabled={studyLater.isSuccess} onClick={addToStudy}>
+                {t.studyLater}
               </Button>
-            )}
-            {canThread && text && (
-              <>
-                <Button size="sm" variant="secondary" onClick={() => startThread("easier")}>{t.easier}</Button>
-                <Button size="sm" variant="secondary" onClick={() => startThread("question")}>{t.askMore}</Button>
-              </>
-            )}
-            <Button size="sm" variant="ghost" loading={studyLater.isPending} disabled={studyLater.isSuccess} onClick={addToStudy}>
-              {t.studyLater}
-            </Button>
+            </div>
           </div>
         }
       >
@@ -154,6 +164,7 @@ export function TermPopover({ term, conceptId, fallbackText, proposed, onBeforeD
         )}
         <div aria-live="polite" className="mt-2">
           <InlineError error={error ?? studyLater.error} />
+          {nothingToOpen && <p className="text-sm text-fg-secondary">{t.nothingToOpen}</p>}
         </div>
       </ReadingOverlay>
     </>

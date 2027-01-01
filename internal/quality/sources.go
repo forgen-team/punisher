@@ -103,9 +103,26 @@ func (l *LinkChecker) Check(ctx context.Context, c lecture.Content, extra map[st
 	}
 	var urls []string
 	for _, s := range c.AllSources() {
-		u, err := url.Parse(s.URL)
-		if err == nil && u.Scheme == "https" && HostAllowed(u.Hostname(), extra) && len(urls) < maxLinksChecked {
-			urls = append(urls, s.URL)
+		urls = append(urls, s.URL)
+	}
+	return l.CheckURLs(ctx, urls, extra)
+}
+
+// AllowedURL reports whether raw is an https link on an allowed host.
+func AllowedURL(raw string, extra map[string]bool) bool {
+	u, err := url.Parse(raw)
+	return err == nil && u.Scheme == "https" && HostAllowed(u.Hostname(), extra)
+}
+
+// CheckURLs is Check for plain links. A nil checker checks nothing.
+func (l *LinkChecker) CheckURLs(ctx context.Context, list []string, extra map[string]bool) []LinkResult {
+	if l == nil {
+		return nil
+	}
+	var urls []string
+	for _, raw := range list {
+		if AllowedURL(raw, extra) && len(urls) < maxLinksChecked {
+			urls = append(urls, raw)
 		}
 	}
 	out := make([]LinkResult, len(urls))

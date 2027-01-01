@@ -13,13 +13,15 @@ export function useHistoryNav() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const view = resolveHistoryView(params.get("tab"), params.get("kind"));
   const q = (params.get("q") ?? "").trim();
+  const view = resolveHistoryView(params.get("tab"), params.get("kind"), q);
   const area = params.get("area") ?? "";
 
   function hrefFor(patch: HistoryPatch): string {
+    // 코스별에서 찾기 시작하면 찾은 결과가 나오는 날짜별로 간다.
+    const tab = patch.tab ?? (view.tab === "course" && patch.q ? "learn" : view.tab);
     return historyHref(pathname, {
-      tab: patch.tab ?? view.tab,
+      tab,
       q: patch.q ?? q,
       area: patch.area ?? area,
       kind: patch.kind ?? view.kind,

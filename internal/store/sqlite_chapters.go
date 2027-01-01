@@ -143,7 +143,11 @@ var ErrDraftApplied = errors.New("chapter draft already applied")
 // edges. Shared (seed) concepts are only referenced, never modified.
 func (s *SQLiteStore) ApplyChapter(ctx context.Context, userID, draftID string, d chapter.Draft, input json.RawMessage) (string, error) {
 	chapterID := NewID()
-	err := s.tx(ctx, func(tx conn) error {
+	task, err := json.Marshal(d.Task)
+	if err != nil {
+		return "", fmt.Errorf("encode task: %w", err)
+	}
+	err = s.tx(ctx, func(tx conn) error {
 		res, err := tx.exec(ctx, `UPDATE chapter_drafts SET applied_at = NOW()
 			WHERE id = $1 AND user_id = $2 AND applied_at IS NULL`, draftID, userID)
 		if err != nil {
@@ -152,8 +156,8 @@ func (s *SQLiteStore) ApplyChapter(ctx context.Context, userID, draftID string, 
 		if affected(res) == 0 {
 			return ErrDraftApplied
 		}
-		if _, err := tx.exec(ctx, `INSERT INTO chapters (id, user_id, title, summary, input) VALUES ($1, $2, $3, $4, $5)`,
-			chapterID, userID, d.Title, d.Summary, nonNullJSON(input, "{}")); err != nil {
+		if _, err := tx.exec(ctx, `INSERT INTO chapters (id, user_id, title, summary, input, task) VALUES ($1, $2, $3, $4, $5, $6)`,
+			chapterID, userID, d.Title, d.Summary, nonNullJSON(input, "{}"), string(task)); err != nil {
 			return fmt.Errorf("insert chapter: %w", err)
 		}
 		for _, c := range d.Concepts {
@@ -207,12 +211,36 @@ func applyChapterConcept(ctx context.Context, tx conn, userID, chapterID string,
 			}
 		}
 	}
+	if err := saveConceptGrounding(ctx, tx, c); err != nil {
+		return err
+	}
 	for _, p := range c.Prerequisites {
 		if _, err := tx.exec(ctx, `
 			INSERT INTO concept_edges (from_id, to_id, kind, origin) VALUES ($1, $2, 'prerequisite', 'dynamic')
 			ON CONFLICT (from_id, to_id, kind) DO NOTHING`, p, c.ID); err != nil {
 			return fmt.Errorf("edge %s → %s: %w", p, c.ID, err)
 		}
+	}
+	return nil
+}
+
+// saveConceptGrounding stores the concept's practical cases and official docs,
+// which the lecture prompt and the source check read.
+func saveConceptGrounding(ctx context.Context, tx conn, c chapter.Concept) error {
+	cases, err := json.Marshal(nonNil(c.PracticalCases))
+	if err != nil {
+		return fmt.Errorf("encode practical cases: %w", err)
+	}
+	links := c.DocLinks
+	if links == nil {
+		links = []chapter.DocLink{}
+	}
+	docs, err := json.Marshal(links)
+	if err != nil {
+		return fmt.Errorf("encode doc links: %w", err)
+	}
+	if _, err := tx.exec(ctx, `UPDATE concepts SET practical_cases = $2, doc_links = $3 WHERE id = $1`, c.ID, string(cases), string(docs)); err != nil {
+		return fmt.Errorf("ground %s: %w", c.ID, err)
 	}
 	return nil
 }

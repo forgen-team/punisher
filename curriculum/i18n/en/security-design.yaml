@@ -153,6 +153,16 @@ concepts:
       - Explain how to detect and break circular dependencies
     practical_cases:
       - Code where domain logic depended directly on a specific LLM SDK's types, making it hard to switch providers
+  sec.testing-strategy:
+    name: "Testing Strategy"
+    summary: "A testing strategy decides which risks each kind of test covers. Balance fast unit tests, integration tests with a real database and a few end-to-end tests by risk and cost."
+    objectives:
+      - "Compare the bugs caught and the cost of unit, integration and end-to-end tests and choose a balance"
+      - "Tell where to use mocks and where to use real dependencies, and explain the bugs mocks hide"
+      - "Find and fix flaky tests by separating causes into time, ordering and shared state"
+      - "Explain the limits of coverage and check how strong the tests are by adding bugs on purpose"
+    practical_cases:
+      - "A release that passed every unit test and failed in production on a database unique constraint"
   sec.api-contracts:
     name: API Contracts and Versioning
     summary: An API is a contract between services, so changes must stay backward compatible or be split into versions. Adding fields is generally safe; removing fields or changing their meaning is risky.

@@ -22,7 +22,7 @@ vi.mock("@/src/shared/lib/router", async (importOriginal) => ({
 }));
 vi.mock("@/src/entities/punisher", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/src/entities/punisher")>()),
-  useChapterSuggestions: () => ({ data: { question: "어떤 챕터를 열까요?", suggestions: [{ id: "s1", kind: "deepen", title: "웹 성능", reason: "HTTP 캐시 다음", score: 1 }] }, isLoading: false, error: null, refetch: vi.fn() }),
+  useChapterSuggestions: () => ({ data: { question: "어떤 코스를 열까요?", suggestions: [{ id: "s1", kind: "deepen", title: "웹 성능", reason: "HTTP 캐시 다음", score: 1 }] }, isLoading: false, error: null, refetch: vi.fn() }),
   useGraph: () => ({ data: { nodes: [] } }),
   useCreateChapterDraft: () => create,
   useApplyChapterDraft: () => apply,
@@ -31,14 +31,14 @@ vi.mock("@/src/entities/punisher", async (importOriginal) => ({
 
 const { ChapterPickerWidget } = await import("../ChapterPickerWidget");
 
-describe("새 챕터 T-steps", () => {
+describe("새 코스 T-steps", () => {
   beforeEach(() => {
     window.localStorage.clear();
     replace.mockClear();
     create.data = undefined;
   });
 
-  it("제안 고르기 → 설계 → 반영 → 건너뛰기 → 끝 화면 [지도에서 보기](replace)", () => {
+  it("제안 고르기 → 설계 → 반영 → 건너뛰기 → 끝 화면 [강의 목차 보기](replace)", () => {
     render(<ChapterPickerWidget />);
     expect(screen.getByText("1/4 · 제안 고르기")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /학습/ })).toBeNull();
@@ -54,9 +54,9 @@ describe("새 챕터 T-steps", () => {
     expect(screen.getByText("개념 2개가 지도에 생겼어요")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "건너뛰기" }));
 
-    expect(screen.getByText("‘웹 성능’ 챕터를 열었어요")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "지도에서 보기" }));
-    expect(replace).toHaveBeenCalledWith("/map?chapter=ch1");
+    expect(screen.getByText("‘웹 성능’ 코스를 열었어요")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "강의 목차 보기" }));
+    expect(replace).toHaveBeenCalledWith("/courses/chapter-ch1");
   });
 
   it("반영 뒤 [배치 확인]은 배치 확인 세션을 시작해 replace", () => {

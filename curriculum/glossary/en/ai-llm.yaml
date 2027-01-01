@@ -1,0 +1,29 @@
+# English overlay for ../ai-llm.yaml — same ids.
+area: ai-llm
+concepts:
+  ai.ml-basics: Machine learning infers rules from example data instead of having people write them. How well it works on data it was not trained on (generalization) decides its real performance.
+  ai.neural-network: A neural network stacks layers that multiply inputs by weights and apply a nonlinear function. It learns by adjusting the weights a little at a time to reduce prediction error.
+  ai.tokenization: A token is the unit in which a language model processes text; it may be a whole word or part of one. Usage fees and input limits are counted in tokens.
+  ai.embedding: An embedding represents features of text or images as a list of numbers (a vector). Similar meanings give nearby vectors, so it is used for semantic search, recommendations and finding duplicates.
+  ai.language-model: A language model predicts the probability of the next token from the preceding text. It writes by repeating this prediction, and plausible text is not always true.
+  ai.sampling: Sampling is how the next token is picked from the probabilities a language model computed. A lower temperature picks likely tokens more often, making output steadier, but not necessarily correct.
+  ai.context-window: The context window is the maximum number of tokens a language model can see at once when answering. Instructions, conversation history and attached material share this limit.
+  ai.prompting: A prompt is the instructions and material given to a language model. State the task, constraints and desired output clearly, and compare results on the same examples after each change to avoid regressions.
+  ai.llm-api: An LLM API is the interface for sending input to a language model on a remote server and receiving output. It is often billed by input and output tokens, and longer responses take longer.
+  ai.transformer: A transformer is a model architecture that stacks layers of attention, which computes how related the tokens in a text are. Most of today's large language models build on it.
+  ai.training-alignment: Pretraining learns patterns of language from large amounts of text; alignment shapes the model to follow instructions and answer the way people want. Together they form how it responds.
+  ai.structured-output: Structured output makes a model's answer fit defined fields and types. Programs can read it easily, but the values may still be wrong, so ranges, totals and references need separate checks.
+  ai.tool-use: Tool use lets a language model propose functions such as search or calculation, which the application runs for it. Arguments and permissions must be checked in code instead of trusting the proposal.
+  ai.vector-search: Vector search finds items whose embedding vectors are close to each other. With a lot of data it uses an approximate index instead of comparing everything, which is faster but can miss some results.
+  ai.rag: RAG first retrieves documents relevant to a question and gives them to the language model to answer from. It allows private or recent information, but retrieving the wrong document leads to a wrong answer.
+  ai.retrieval-quality: Chunking splits long documents into searchable pieces; reranking reorders the first candidates with a more precise method. Both strongly affect how often RAG finds the right material.
+  ai.evaluation: LLM evaluation measures the quality of a model or prompt with representative inputs and grading criteria. It finds regressions by comparing the same examples before and after a change instead of relying on impressions.
+  ai.hallucination: Hallucination is when a language model produces plausible content that is false or unsupported. Supplying source material reduces it but does not remove it, so important claims need checking against evidence.
+  ai.prompt-injection: Prompt injection hides instructions in text a model reads to make it act in ways the developer did not intend. Limiting the information it can access and the actions it can take is essential.
+  ai.prompt-caching: Prompt caching reuses work for the identical beginning shared by several requests instead of recomputing it. It can cut cost and time to first response when long instructions or documents are sent repeatedly.
+  ai.agents: An agent is a program in which a language model repeatedly uses tools, looks at the results and decides what to do next. It is flexible, but cost and errors accumulate, so it needs stopping conditions and limited permissions.
+  ai.llm-operations: Operating LLM features means watching answer quality, token cost, and model and prompt versions as well as latency and errors. A successful response can still be wrong, so ordinary server metrics are not enough.
+  ai.fine-tuning: Fine-tuning trains an already trained model a little further on your data. It helps with tone, format and task behavior, but facts that change often are usually better supplied through retrieval.
+  ai.inference-serving: The KV cache stores attention values a language model already computed so they can be reused for the next token. It speeds up generation but uses more GPU memory with long conversations and many concurrent requests.
+  ai.quantization: Quantization stores a model's numbers with fewer bits to shrink its size and memory use. It lets larger models run on smaller hardware, but accuracy may drop depending on the task.
+  ai.context-engineering: Context engineering selects just the instructions, history and material a model needs for the current step. In long tasks it reduces the risk of important details being buried or lost.

@@ -8,7 +8,7 @@ import { useDueCount } from "./lib/useDueCount";
 import { messages } from "./i18n";
 
 export interface SectionTabs {
-  /** AppFrame sections — 오늘·지도·기록, href 는 탭 기억(마지막 주소), '오늘' count = 할 일 수 */
+  /** AppFrame sections — 오늘·코스·기록, href 는 탭 기억(마지막 주소), '오늘' count = 할 일 수 */
   sections: AppSection[];
   /** 지금 섹션(섹션 밖 화면이면 undefined — 현재 표시 없음) */
   current: LearnSegment | undefined;
@@ -23,7 +23,7 @@ function isPlainClick(event: MouseEvent): boolean {
 }
 
 /**
- * 단독판 섹션 탭 [오늘·지도·기록] 정보(policy/20 §2 — 탭 줄은 AppFrame 이 그린다).
+ * 단독판 섹션 탭 [오늘·코스·기록] 정보(policy/20 §2 — 탭 줄은 AppFrame 이 그린다).
  * 다른 섹션에 갔다 돌아오면 그 섹션의 마지막 주소·스크롤로, 지금 섹션을 다시 누르면 첫 화면으로(policy/20 §4).
  * 탭은 진짜 링크라 ⌘/Ctrl·가운데 클릭 새 탭은 그대로 두고, 보통 클릭만 받아 스크롤까지 되살린다.
  * Witems 셸 안에서는 섹션 메뉴를 셸이 manifest nav.items 로 그리고, 같은 숫자를 witems/sectionBadges.ts 가 보낸다.

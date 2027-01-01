@@ -139,11 +139,11 @@ beforeEach(() => {
 });
 
 describe("지도 페이지 동작", () => {
-  it("hands the shell 새 챕터 (default, link) then 목표 관리 · 이미 아는 개념 표시 without a kind", async () => {
+  it("hands the shell 새 코스 (default, link) then 목표 관리 · 이미 아는 개념 표시 without a kind", async () => {
     renderMap("/map");
     const actions = await screen.findByRole("list", { name: "페이지 동작" });
     const items = within(actions).getAllByRole("button");
-    expect(items.map((b) => b.textContent)).toEqual(["새 챕터", "목표 관리", "이미 아는 개념 표시"]);
+    expect(items.map((b) => b.textContent)).toEqual(["새 코스", "목표 관리", "이미 아는 개념 표시"]);
     expect(items[0]).toHaveAttribute("data-kind", "default");
     expect(items[0]).toHaveAttribute("data-href", "/chapters/new");
     expect(items[1]).toHaveAttribute("data-kind", "");
@@ -171,7 +171,7 @@ describe("지도 페이지 동작", () => {
 });
 
 describe("지도 툴바와 본문", () => {
-  it("lists areas with their progress percent and has no 새 챕터·⋯ in the toolbar", async () => {
+  it("lists areas with their progress percent and has no 새 코스·⋯ in the toolbar", async () => {
     renderMap("/map");
     await screen.findByRole("button", { name: "범례" });
     expect(screen.getByRole("radio", { name: "목록" })).toBeInTheDocument();
@@ -215,11 +215,11 @@ describe("지도 툴바와 본문", () => {
     expect(screen.queryByRole("button", { name: "그래프 노드 스레드" })).toBeNull();
   });
 
-  it("shows 아직 지도가 비었어요 with a 새 챕터 link when there are no concepts", async () => {
+  it("shows 아직 지도가 비었어요 with a 새 코스 link when there are no concepts", async () => {
     state.nodes = [];
     renderMap("/map");
     expect(await screen.findByText("아직 지도가 비었어요")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "새 챕터" })).toHaveAttribute("href", "/chapters/new");
+    expect(screen.getByRole("link", { name: "새 코스" })).toHaveAttribute("href", "/chapters/new");
   });
 });
 
@@ -313,7 +313,7 @@ describe("개념 상세 ?node=", () => {
     await screen.findByRole("link", { name: "강의 시작" });
     expect(screen.getByTestId("title")).toHaveTextContent("스레드");
     expect(screen.queryByRole("button", { name: "범례" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "새 챕터" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "새 코스" })).toBeNull();
     expect(screen.queryByRole("button", { name: "개념 상세 닫기" })).toBeNull();
   });
 });

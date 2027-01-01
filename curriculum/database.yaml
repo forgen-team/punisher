@@ -43,6 +43,23 @@ concepts:
       - title: PostgreSQL - Joins Between Tables
         url: https://www.postgresql.org/docs/current/tutorial-join.html
 
+  - id: db.window-functions
+    name: "SQL 윈도 함수 활용"
+    aliases: ["SQL Window Functions", "PARTITION BY"]
+    depth: 2
+    summary: "윈도 함수는 행을 합치지 않고 각 행 옆에 순위, 누적합, 앞뒤 행의 값을 계산한다. 그룹별 최신 행이나 전월 대비 같은 질문을 한 쿼리로 풀지만, 정렬 비용과 프레임 기본값을 알아야 한다."
+    objectives:
+      - "GROUP BY와 윈도 함수의 결과 행 차이를 설명하고 문제에 맞게 고른다"
+      - "ROW_NUMBER, RANK, LAG로 그룹별 최신 행, 동점 순위, 이전 행과의 차이를 구한다"
+      - "ORDER BY가 있을 때의 기본 프레임 때문에 누적합이 틀리는 예를 찾아 ROWS로 고친다"
+      - "실행 계획에서 윈도 함수의 정렬 비용을 찾고 인덱스로 줄인다"
+    prerequisites: [db.joins]
+    practical_cases:
+      - "회원별 최신 주문 1건을 상관 서브쿼리 대신 ROW_NUMBER로 구하고 실행 계획 비교하기"
+    doc_links:
+      - title: "PostgreSQL - Window Functions"
+        url: https://www.postgresql.org/docs/current/tutorial-window.html
+
   - id: db.normalization
     name: 정규화와 반정규화
     aliases: [Normalization, 정규화, Denormalization, 반정규화, 정규형]

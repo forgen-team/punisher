@@ -1,0 +1,239 @@
+# English overlay for ../../ai-llm.yaml — same concept ids and objective order.
+area: ai-llm
+title: AI and LLMs
+concepts:
+  ai.ml-basics:
+    name: Machine Learning and Generalization
+    summary: A model infers rules from example data, and the goal is to be right on data it has not seen. A high training score with poor results on new data is overfitting.
+    objectives:
+      - Explain how learning from data differs from writing rules by hand
+      - Explain why data is split into training, validation and test sets
+      - Compute precision and recall and choose the metric that fits the problem
+    practical_cases:
+      - Why a spam classifier with 99% accuracy catches almost no spam
+  ai.neural-network:
+    name: Neural Networks and Gradient Descent
+    summary: A neural network is a function built by stacking matrix multiplications and nonlinear functions. Training nudges its weights in the direction that reduces the loss, a measure of how wrong the predictions are.
+    objectives:
+      - Explain the roles of weights, activation functions and loss
+      - Work out one gradient descent weight update by hand
+      - Explain how the loss curve changes when the learning rate is too high or too low
+    practical_cases:
+      - Reading the logs of a training job whose loss suddenly became NaN
+  ai.tokenization:
+    name: Tokens and Tokenizers
+    summary: Language models read and write tokens, not characters. The same meaning can take a different number of tokens depending on language and spelling, which affects cost and length limits.
+    objectives:
+      - Explain how text becomes token ids
+      - Trace on a short example how BPE merges frequent pairs
+      - Estimate cost and limits from token counts rather than character counts
+    practical_cases:
+      - A long document cut by character count still exceeds the model's input limit
+  ai.embedding:
+    name: Embeddings and Vector Similarity
+    summary: Embeddings turn text or images into numeric vectors so that similar meanings sit close together. A similarity score is a hint of relevance, not a guarantee of correctness.
+    objectives:
+      - Explain how embeddings express closeness of meaning as vector distance
+      - Compute the cosine similarity of two short vectors
+      - Explain what keyword search and embedding search each miss
+    practical_cases:
+      - Internal search that ranks a similar but different error page first when searching by error code
+  ai.language-model:
+    name: Language Models and Next-Token Prediction
+    summary: A language model computes probabilities for the next token from the tokens so far, picks one, appends it and repeats. Plausible is not the same as true.
+    objectives:
+      - Explain how repeated next-token prediction produces text
+      - Explain the difference between knowledge learned in training and information given in the input
+      - Explain from the training objective why a fluent answer can be wrong
+    practical_cases:
+      - A coding assistant that confidently recommends a library function that does not exist
+  ai.sampling:
+    name: Sampling and Output Randomness
+    summary: Sampling is the rule for picking the next token from the probability distribution. Temperature and top-p change how varied the output is; they do not guarantee factual accuracy.
+    objectives:
+      - Explain how temperature changes the token probability distribution
+      - Compare how top-k and top-p cut the candidates
+      - Explain why output can still vary at temperature 0
+    practical_cases:
+      - A test that fails because the same input occasionally gets a different classification
+  ai.context-window:
+    name: Context Window
+    summary: The context window is the limit on tokens a model can see at once. Fitting inside the limit does not mean every part is used equally well.
+    objectives:
+      - Calculate how instructions, history, documents and output share the token budget
+      - Explain how models can miss information in the middle of long inputs
+      - Choose between truncating, summarizing and retrieving old conversation
+    practical_cases:
+      - A chatbot that starts breaking its initial rules as the conversation grows
+  ai.prompting:
+    name: Prompt Design
+    summary: A good prompt states the task, needed material, constraints and example output clearly. Every wording change should be checked against the same evaluation examples.
+    objectives:
+      - Write a prompt that separates instructions, material, constraints and output format
+      - Explain when adding examples helps and what side effects it has
+      - Compare a prompt change on a fixed set of examples and decide whether to adopt it
+    practical_cases:
+      - A prompt change that fixed one customer case but broke ten others
+  ai.llm-api:
+    name: Calling LLM APIs and Cost
+    summary: An LLM API is a remote call that is slow, costly and sometimes fails. Conversation history is usually resent each time, so input cost grows with the conversation.
+    objectives:
+      - Calculate the cost of one request and of a month from input and output tokens
+      - Explain time to first token versus total time and what streaming improves
+      - Choose the right handling for timeouts, rate limits and truncated output
+    practical_cases:
+      - Finding why API cost tripled for a chat feature whose user count did not change
+  ai.transformer:
+    name: Attention and Transformers
+    summary: Attention computes how much each token takes from every other token. A transformer stacks this in layers; in the basic form, doubling the length roughly quadruples the attention computation.
+    objectives:
+      - Compute attention weights from queries, keys and values on a small example
+      - Explain why positional information and a causal mask are needed
+      - Explain how input length affects computation and memory
+    practical_cases:
+      - A service whose time to first response more than doubled after its input doubled
+  ai.training-alignment:
+    name: Pretraining and Alignment
+    summary: Pretraining teaches next-token prediction on large amounts of text; later stages shape the model to follow instructions and give preferred answers. Each stage adds different abilities and biases.
+    objectives:
+      - Compare the goals and data of pretraining, instruction tuning and preference learning
+      - Explain why a base model and a chat model answer differently
+      - Explain from preference learning why models may agree with users too readily
+    practical_cases:
+      - A chatbot on an open base model continues the question instead of answering it
+  ai.structured-output:
+    name: Structured Output and Validation
+    summary: Output consumed by programs is constrained by a schema and validated again in code. Correct format does not guarantee correct values.
+    objectives:
+      - Explain the difference between asking for JSON and constraining decoding with a schema
+      - Design format validation and semantic validation separately
+      - Choose between retry, fallback and human review when validation fails
+    practical_cases:
+      - Receipt extraction that returns valid JSON but a total that does not equal the sum of its items
+  ai.tool-use:
+    name: Tool Use
+    summary: In tool use, the model proposes a function and arguments, and the application performs the call. Permission checks and preventing duplicate execution are the code's responsibility.
+    objectives:
+      - Explain the tool call flow of proposal, validation, execution and returning results
+      - Give read and write tools different permissions and confirmation steps
+      - Prevent duplicate execution on tool failure and retry
+    practical_cases:
+      - A support assistant that issued a refund twice after a timeout and retry
+  ai.vector-search:
+    name: Vector Search and Approximate Nearest Neighbors
+    summary: Vector search finds vectors close to the query. Approximate indexes trade some missed neighbors for speed, so recall must be measured too.
+    objectives:
+      - Explain the speed and recall differences between exact and approximate search
+      - Explain how HNSW search breadth affects latency and recall
+      - Explain the difference between applying permission and date filters before and after search
+    practical_cases:
+      - Document search whose results dropped from ten to one or two after adding a permission filter
+  ai.rag:
+    name: Retrieval-Augmented Generation (RAG)
+    summary: RAG finds material relevant to the question, puts it in the input and has the model answer from it. When an answer is wrong, diagnose retrieval failures separately from generation failures.
+    objectives:
+      - Explain the indexing, retrieval and generation stages with the inputs and outputs of each
+      - Diagnose a wrong answer as missing material, failed retrieval or ignored material
+      - Choose between RAG, long input and fine-tuning for a given problem
+    practical_cases:
+      - A support bot that quotes the old refund period after the policy changed
+  ai.retrieval-quality:
+    name: Chunking, Hybrid Search and Reranking
+    summary: Retrieval quality depends on how documents are split, how keyword and vector results are combined, and the reranking step. Compare each change by how often the right document reaches the top results.
+    objectives:
+      - Explain how chunk size and overlap affect retrieval and cost
+      - Combine keyword and vector rankings on a small example
+      - Compare retrieval changes with Recall@k and judge whether reranking is worth its latency
+    practical_cases:
+      - Retrieval that fails pricing questions because table headers and values were split into different chunks
+  ai.evaluation:
+    name: LLM Evaluation
+    summary: LLM features are compared before and after a change using representative examples and grading criteria. If a model does the grading, that grading must itself be checked against human judgment.
+    objectives:
+      - Build an evaluation set that includes real failures
+      - Compare code checks, human review and model grading by cost and reliability
+      - Find and reduce order and length bias in model graders
+      - Interpret score differences carefully when there are few examples
+    practical_cases:
+      - Deciding to switch models because two more of 20 examples were correct
+  ai.hallucination:
+    name: Hallucination and Grounding
+    summary: Hallucination is producing plausible content that is unsupported or false. Having a source link is different from the source supporting the claim.
+    objectives:
+      - Distinguish factual errors from answers that go beyond the given material
+      - Check whether a source sentence supports each claim in an answer
+      - Define when to answer 'I don't know' and when to hand over to a person
+    practical_cases:
+      - A legal assistant that cites a real document but adds an exception the document does not contain
+  ai.prompt-injection:
+    name: Prompt Injection
+    summary: Prompt injection changes a model's behavior through instructions hidden in text it reads. Prompt wording alone cannot stop it, so permissions and data flows must be restricted.
+    objectives:
+      - Distinguish direct attacks from indirect attacks through web pages or email
+      - Explain why, unlike SQL injection, instructions and data are hard to separate fully
+      - Find and break paths that combine sensitive data, untrusted input and external sending
+    practical_cases:
+      - An email assistant that tries to send other messages outside because of hidden text in a received email
+  ai.prompt-caching:
+    name: Prompt Caching and Cost Optimization
+    summary: Prompt caching reuses computation for an identical prefix. The prefix usually has to match, so stable content goes first and frequently changing content last.
+    objectives:
+      - Explain when a prefix cache hits and which changes break it
+      - Calculate input cost savings from the cache hit rate
+      - Compare caching, smaller models and shorter output by cost and quality
+    practical_cases:
+      - A service whose cache never hits because the current time is at the very start of the system instructions
+  ai.agents:
+    name: Agents and Task Loops
+    summary: An agent repeats a loop in which the model looks at tool results and chooses the next action. When the steps are known in advance, ordinary code is cheaper and more predictable.
+    objectives:
+      - Choose between a fixed workflow and an agent for a given problem
+      - Design limits on iterations, cost and time plus a stopping condition
+      - Calculate how per-step success rates affect overall success
+    practical_cases:
+      - A research agent that repeats the same search dozens of times and only burns money
+  ai.llm-operations:
+    name: Operating and Observing LLM Features
+    summary: To find causes, LLM features must record quality, tokens, and model and prompt versions along with error rate and latency. Inputs may contain personal data.
+    objectives:
+      - Decide what to record in request traces and which personal data to mask
+      - Verify model and prompt changes on partial traffic and roll them back
+      - Use metrics to narrow down whether latency, cost or quality got worse
+    practical_cases:
+      - Tracing why quality complaints rose on a day with no deployment
+  ai.fine-tuning:
+    name: Fine-Tuning and LoRA
+    summary: Fine-tuning adjusts weights with additional data to change format and behavior. LoRA freezes the original weights and trains only small matrices, reducing the resources needed.
+    objectives:
+      - Decide whether to try prompting, RAG or fine-tuning first
+      - Calculate how LoRA rank relates to the number of trainable parameters
+      - Detect data leakage and loss of existing abilities through evaluation
+    practical_cases:
+      - An inefficient setup that fine-tunes every week to make the model memorize current product data
+  ai.inference-serving:
+    name: KV Cache and Inference Serving
+    summary: Inference has a stage that processes the input at once and a stage that generates tokens one by one. The KV cache avoids recomputation but takes memory in proportion to request length and count.
+    objectives:
+      - Compare the bottlenecks of input processing and token generation
+      - Calculate KV cache memory from layers, head size and length
+      - Explain how continuous batching affects throughput and individual latency
+    practical_cases:
+      - An inference server that runs out of memory when long requests pile up even though GPU utilization is low
+  ai.quantization:
+    name: Quantization and Model Compression
+    summary: Quantization stores weights with fewer bits to save memory. Even with similar average scores, quality may drop for particular languages or hard tasks.
+    objectives:
+      - Calculate weight memory from parameter count and bit width
+      - Explain with numbers how quantization error arises
+      - Decide on adoption by measuring memory, speed and per-task quality
+    practical_cases:
+      - A 4-bit model that passes English tests but makes mistakes in Korean support chats
+  ai.context-engineering:
+    name: Context Engineering and Long-Running Tasks
+    summary: The quality of long tasks depends on what is shown and what is left out at each step. Summaries save space but can lose important constraints.
+    objectives:
+      - Divide the token budget among instructions, memory, retrieved material and tool results
+      - Decide which decisions, constraints and open items must survive compaction
+      - Resume interrupted work from state stored outside the model
+    practical_cases:
+      - A coding agent that forgets the constraint 'do not touch the production DB' after its conversation was summarized

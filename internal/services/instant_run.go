@@ -23,7 +23,7 @@ const (
 	// instantTimeout bounds the whole pipeline: the short plan and every
 	// attempt with its full draft + review limit. It stays under the
 	// scheduler's stale-job age so a live job is never swept.
-	instantTimeout = outlineLiteTimeout + (InstantRewrites+1)*attemptBudget
+	instantTimeout = queueAllowance + outlineLiteTimeout + (InstantRewrites+1)*attemptBudget
 )
 
 // LongestJobTimeout is the longest generation job limit; the scheduler's

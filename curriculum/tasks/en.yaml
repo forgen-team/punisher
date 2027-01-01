@@ -1,0 +1,347 @@
+# Practical tasks per course level (English). Same areas, keys and depths as ko.yaml.
+foundations:
+  - key: basics
+    depth: 0
+    title: "Trace a small web program's failure end to end"
+    situation: "A button does nothing. You need to find out whether the page, the request or the server stopped."
+    steps:
+      - "Open the Network tab in your browser's developer tools, press the button and see whether a request goes out"
+      - "If it does, note the status code and response body; if not, note the first line of the console error"
+      - "Find the server log line from the same moment and match it to the request"
+      - "Write the cause in one sentence, fix it and check again in the same order"
+    done:
+      - "You can say, with evidence, whether the page, the request or the server stopped"
+      - "The Network tab looks different before and after the fix"
+data-structures:
+  - key: basics
+    depth: 1
+    title: "Measure and fix a slow deduplication"
+    situation: "Deduplication was fast on 1,000 items and takes seconds on 100,000."
+    steps:
+      - "Write a function that removes duplicates with nested loops and time it on 1,000, 10,000 and 100,000 items"
+      - "Record how many times longer it takes when the input grows tenfold"
+      - "Switch to a hash set and time the same sizes again"
+      - "Measure the extra memory too and note one alternative for when memory is short"
+    done:
+      - "You can show in numbers how each version grows with the input"
+      - "A test confirms both versions return the same result"
+  - key: intermediate
+    depth: 2
+    title: "Build a tool that computes deployment order"
+    situation: "Twelve services depend on each other. People deployed from memory and caused an outage."
+    steps:
+      - "Write the dependencies in one file and read it as a graph"
+      - "Print the order with a topological sort and group services that can deploy at the same time"
+      - "When there is a cycle, print the names of the services in it"
+      - "Use deployment times as weights and compute the earliest possible finish"
+    done:
+      - "A cycle added on purpose is reported with the service names"
+      - "Tests cover no services and a single service"
+  - key: advanced
+    depth: 3
+    title: "Count visitors within a memory limit"
+    situation: "You must count unique visitors in tens of millions of log lines with only 64 MB of memory."
+    steps:
+      - "Generate 10 million visitor ids and measure the exact count and memory with a hash set"
+      - "Estimate the same count with HyperLogLog, your own or a library's"
+      - "Vary the number of registers and tabulate error against memory"
+      - "Name one job that needs the exact number and one where an estimate is enough"
+    done:
+      - "Repeated runs show an error close to the theoretical one"
+      - "You can choose between the two and give your reasons"
+computer-architecture:
+  - key: basics
+    depth: 1
+    title: "Measure why the same calculation is slower"
+    situation: "Two programs sum the same 2D array with the same result, yet one is several times slower."
+    steps:
+      - "Write one version that sums by row and one that sums by column"
+      - "Time array sizes from smaller than the L1 cache to larger than the last-level cache"
+      - "Plot the time per element and compare the bends with your cache sizes"
+    done:
+      - "You can explain the points where time rises using cache sizes"
+      - "You confirmed the compiler did not remove the calculation"
+  - key: intermediate
+    depth: 2
+    title: "Fix a counter that slows down with more threads"
+    situation: "Each thread increments only its own counter, yet more threads make it slower."
+    steps:
+      - "Keep the counters next to each other in an array and measure throughput with 1, 2, 4 and 8 threads"
+      - "Space the counters one cache line apart and measure again"
+      - "On Linux, compare cache events for both versions with perf stat"
+      - "Compare with counting locally and adding up at the end"
+    done:
+      - "Numbers before and after spacing show that false sharing was the cause"
+      - "You checked the cache line size of this machine yourself"
+  - key: advanced
+    depth: 3
+    title: "Use a profile to remove one bottleneck"
+    situation: "Throughput is half the target. Three fixes based on guesses changed nothing."
+    steps:
+      - "Build a repeatable load, run it at least 10 times and record the variation"
+      - "Find the function that uses the most time with a CPU profile"
+      - "Use hardware counters to form a hypothesis: computing, waiting for memory or mispredicting branches"
+      - "Change one thing and measure again under the same conditions"
+    done:
+      - "The improvement is larger than the variation between runs"
+      - "You also recorded what did not help and why"
+os:
+  - key: basics
+    depth: 1
+    title: "Tell a permission problem from a path problem"
+    situation: "The server only says it cannot open its configuration file and exits."
+    steps:
+      - "In a practice environment, create a missing path, a file without permission and a process over its open-file limit"
+      - "Find the failing system call and its error with strace -f -e trace=file,desc"
+      - "Check the process's working directory and user in /proc"
+      - "Change the code so the error message shows the path and the cause"
+    done:
+      - "You can name a different action for ENOENT, EACCES and EMFILE"
+      - "Someone else can find the cause from the new message alone"
+  - key: intermediate
+    depth: 2
+    title: "Find out whether an hourly restart is really out of memory"
+    situation: "Everyone sees exit code 137 and says memory leak, but nobody has evidence."
+    steps:
+      - "Run a program that slowly uses more memory in a practice container with a memory limit"
+      - "Compare the exit code, the OOMKilled flag and the kernel log"
+      - "Use the cgroup's memory.current and memory.stat to separate heap from file cache"
+      - "Compare this with a SIGKILL sent from outside"
+    done:
+      - "You can explain why 137 alone does not prove it ran out of memory"
+      - "The memory graph over time matches the moment it exited"
+  - key: advanced
+    depth: 3
+    title: "Find the bottleneck of a server at 10,000 connections"
+    situation: "As connections grow, responses slow down while CPU is still free."
+    steps:
+      - "Raise connections to a practice server from 100 to 10,000 and measure p50 and p99"
+      - "At each step record open-file limits, queue overflows, thread count and context switches"
+      - "Compare one thread per connection with epoll under the same load"
+      - "Raise the first resource that hits its limit and measure again"
+    done:
+      - "You can say in numbers when it slows down and because of what"
+      - "You also found the next bottleneck after raising the limit"
+network-web:
+  - key: basics
+    depth: 1
+    title: "Split one slow request into its parts"
+    situation: "A user says the page takes 3 seconds. The server log says 80 ms."
+    steps:
+      - "Use curl's timing variables to separate DNS, connect, TLS, first byte and total time"
+      - "Compare the same request with and without reusing the connection"
+      - "Match the phases in the browser's Network tab with curl's numbers"
+      - "Apply one way to shorten the longest phase and measure again"
+    done:
+      - "You can show which phase holds the gap between 3 seconds and 80 ms"
+      - "You measured at least 20 times and noted the median and the slow end"
+  - key: intermediate
+    depth: 2
+    title: "Narrow down an occasional 502"
+    situation: "A 502 appears a few times a day and the application log shows nothing."
+    steps:
+      - "Run a proxy and a server locally, with the server's idle timeout shorter than the proxy's"
+      - "Reproduce the error with a load that reuses connections"
+      - "Use tcpdump to see which side closed the connection first"
+      - "Fix the timeouts and retry only requests that are safe to send again"
+    done:
+      - "You can point to the order of closing in the packet capture"
+      - "You wrote down why retrying POST blindly is unsafe"
+  - key: advanced
+    depth: 3
+    title: "Raise throughput over a distant, lossy link"
+    situation: "Transfers are fast within a city and ten times slower to another continent."
+    steps:
+      - "On a practice Linux machine, add 150 ms delay and 1% loss with tc netem"
+      - "Measure throughput with iperf3 for delay only, loss only and both"
+      - "Compute the bandwidth-delay product and check whether the window is too small"
+      - "Compare another congestion control algorithm, then restore the original settings"
+    done:
+      - "You can tell whether the window or the loss limits the speed"
+      - "You can explain the gap between the computed and measured values"
+database:
+  - key: basics
+    depth: 1
+    title: "Fix a slow list query from its plan"
+    situation: "The page with a member's latest 20 orders slowed down as orders piled up."
+    steps:
+      - "Load 10,000 members and 1 million orders into a practice database"
+      - "Compare rows read with rows returned using EXPLAIN (ANALYZE, BUFFERS)"
+      - "Create an index that fits the filter and the sort and see whether the plan changes"
+      - "Measure the added write time and storage too"
+    done:
+      - "You can point to the line of the plan that uses the time"
+      - "You recorded what got more expensive in return"
+  - key: intermediate
+    depth: 2
+    title: "Reproduce and stop negative stock"
+    situation: "One item was left and two orders went through. It always works when you test alone."
+    steps:
+      - "Run the read-then-decrease code 50 times at once to reproduce the bug"
+      - "Fix it three ways: a conditional UPDATE, a row lock and a version number"
+      - "Compare their throughput and what a failed request looks like"
+      - "Add a database constraint as the last line of defense"
+    done:
+      - "Stock and orders match however often you run it"
+      - "You noted which one you would choose for your service and why"
+  - key: advanced
+    depth: 3
+    title: "Change a large table without downtime"
+    situation: "A 100-million-row table needs a new required column and there is no maintenance window."
+    steps:
+      - "Keep a steady write load on a large table in a practice database"
+      - "Add the column, backfill in batches, validate and make it required as separate steps"
+      - "Record lock waits and replication lag at each step"
+      - "Actually stop halfway and roll back once"
+    done:
+      - "You know the longest time writes were blocked"
+      - "Old and new versions of the code work side by side"
+distributed:
+  - key: basics
+    depth: 1
+    title: "Charge once even when the response is lost"
+    situation: "A payment went through, the connection dropped before the response and the user pressed again."
+    steps:
+      - "Build a practice payment server that processes a request and then drops the response"
+      - "Reproduce a double charge with a client that retries"
+      - "Store an idempotency key in the same transaction as the result"
+      - "Also handle two simultaneous requests with one key, and one key with a different amount"
+    done:
+      - "There is one payment record however many times you send the request"
+      - "You decided when to delete keys and wrote down why"
+  - key: intermediate
+    depth: 2
+    title: "Build an order processor that survives duplicates"
+    situation: "Stock sometimes drops twice when a consumer restarts."
+    steps:
+      - "Kill the consumer after processing and just before acknowledging to reproduce a duplicate"
+      - "Store processed message ids in the same transaction as the business data"
+      - "Use an outbox so that saving and publishing cannot disagree"
+      - "Move messages that keep failing aside and write a procedure to process them again"
+    done:
+      - "Stock and orders match even when you kill it at any moment"
+      - "You chose a metric and an alert threshold for consumer lag"
+  - key: advanced
+    depth: 3
+    title: "See what happens when the network splits"
+    situation: "Writes arrived on both sides while the nodes could not reach each other."
+    steps:
+      - "Run three nodes of a store that uses consensus, such as etcd, in a practice environment"
+      - "Cut the network so that the leader is in the minority and try writing on both sides"
+      - "Measure how long electing a new leader takes and how many requests fail meanwhile"
+      - "Restore the connection and check how the logs are reconciled"
+    done:
+      - "You can explain which side's writes were refused and why"
+      - "You measured what gets worse when you shorten the timeout"
+infra-ops:
+  - key: basics
+    depth: 1
+    title: "Rebuild an image to be small and safe"
+    situation: "The image is 1.2 GB, runs as root and builds from scratch every time."
+    steps:
+      - "Check the current image's size, layers and user"
+      - "Separate the build and run stages and install dependencies before copying the source"
+      - "Run as a regular user and check that no secret remains in a layer"
+      - "Change one line of code and compare rebuild times before and after"
+    done:
+      - "You recorded how much smaller the image and the rebuild time became"
+      - "The server exits cleanly when it receives a termination signal"
+  - key: intermediate
+    depth: 2
+    title: "Deploy without losing requests"
+    situation: "Every deployment causes a few seconds of errors and everyone accepts it."
+    steps:
+      - "Deploy to a practice cluster while sending steady requests and count the failures"
+      - "Set up separate readiness and startup checks"
+      - "On a termination signal, stop taking new requests and finish the current ones"
+      - "Deploy a broken version on purpose, see whether the rollout stops and roll back"
+    done:
+      - "No request fails during a deployment"
+      - "The broken version did not spread to every instance"
+  - key: advanced
+    depth: 3
+    title: "Explain a slow service with spare CPU"
+    situation: "CPU usage is 40% but p99 spikes. The dashboard looks fine."
+    steps:
+      - "Send short bursts of load to a service with a CPU limit"
+      - "Record the number and duration of throttles from the cgroup's cpu.stat"
+      - "Compare p99 and throttling on the same time axis"
+      - "Measure two fixes separately: changing the limit and running less work at once"
+    done:
+      - "You can explain why average usage hid the problem"
+      - "You created one alert that would catch it next time"
+security-design:
+  - key: basics
+    depth: 1
+    title: "Attack your own login and permissions"
+    situation: "Login works, but nobody knows what happens when you put someone else's order number in the URL."
+    steps:
+      - "Work only on your own practice app or one you have permission to test"
+      - "Create two users and try to read, change and delete each other's records"
+      - "See whether an old token still works after expiry or logout"
+      - "Fix the gaps on the server and keep a test for each"
+    done:
+      - "A table shows that every endpoint checks both identity and permission"
+      - "Tests that failed before the fix now pass"
+  - key: intermediate
+    depth: 2
+    title: "Safely split code that is hard to test"
+    situation: "Payments, email and the database are mixed in one function and nobody dares to change it."
+    steps:
+      - "First write tests that record how it behaves today"
+      - "Move out the part that is only rules and add fast unit tests"
+      - "Test the part that uses the database against a real one"
+      - "Add three bugs on purpose and see which test catches each"
+    done:
+      - "Tests catch all three bugs"
+      - "You can say how many files change if the payment provider changes"
+  - key: advanced
+    depth: 3
+    title: "Find and block a new feature's threats early"
+    situation: "You are about to build a feature where the server fetches an image from a URL the user enters."
+    steps:
+      - "Draw the data flow and the boundaries where trust changes on one page"
+      - "List threats with STRIDE and rank them by likelihood and damage"
+      - "On your own practice server, try SSRF with internal addresses, redirects and changing DNS"
+      - "Add an allowlist and outbound network limits together and try again"
+    done:
+      - "Real results show why checking the URL is not enough"
+      - "You recorded the threats you accept and why"
+ai-llm:
+  - key: basics
+    depth: 1
+    title: "Build a ticket classifier and compare it in numbers"
+    situation: "You want to sort customer tickets into five types, but every prompt change is judged by feel."
+    steps:
+      - "Label 50 tickets by hand after removing personal data"
+      - "First measure the accuracy of the simplest method, such as keywords"
+      - "Compare two prompts on the same 50 tickets and collect the mistakes by type"
+      - "Record tokens, cost and time per ticket"
+    done:
+      - "You can say which prompt is better and why, with examples of mistakes"
+      - "You did the final check on tickets you had not used while editing prompts"
+  - key: intermediate
+    depth: 2
+    title: "Build and evaluate RAG grounded in your documents"
+    situation: "The chatbot invented a refund policy that is not in any document."
+    steps:
+      - "Prepare 20 documents and 30 questions and mark the passage with each answer. Include 5 questions with no answer"
+      - "Measure retrieval alone: how often the right passage is in the top 5"
+      - "Combine keyword and vector search and compare on the same questions"
+      - "Attach the source passage to each answer and say \"I don't know\" when there is none"
+      - "Hide an instruction in a document and see whether the chatbot follows it"
+    done:
+      - "You can separate mistakes of retrieval from mistakes of generation"
+      - "You know how many of the 5 unanswerable questions got an invented answer"
+  - key: advanced
+    depth: 3
+    title: "Run an agent with limited cost and permissions"
+    situation: "An agent called the same tool 200 times and spent money all night."
+    steps:
+      - "Build a small agent with two read tools and one write tool on practice data"
+      - "Enforce limits on steps, tokens and time in code and ask a person before writing"
+      - "Inject tool errors, slow responses and malicious tool results"
+      - "Record success rate, cost and steps over 20 tasks and compare with a smaller model"
+    done:
+      - "It never goes over the cost you set"
+      - "You can follow a failed run from the start using only its log"

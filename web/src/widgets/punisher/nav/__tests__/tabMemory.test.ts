@@ -5,8 +5,8 @@ describe("tab memory", () => {
   beforeEach(() => resetTabMemory());
 
   it("returns the tab's first screen when nothing is remembered", () => {
-    expect(tabHref("map")).toBe("/map");
-    expect(tabScroll("map")).toBeUndefined();
+    expect(tabHref("courses")).toBe("/courses");
+    expect(tabScroll("courses")).toBeUndefined();
   });
 
   it("restores the last address and scroll of a tab", () => {
@@ -17,10 +17,10 @@ describe("tab memory", () => {
   });
 
   it("drops the old scroll when the address changes", () => {
-    rememberTab("map", "/map?concept=a", 300);
-    rememberTab("map", "/map?concept=b");
-    expect(tabHref("map")).toBe("/map?concept=b");
-    expect(tabScroll("map")).toBeUndefined();
+    rememberTab("courses", "/map?node=a", 300);
+    rememberTab("courses", "/map?node=b");
+    expect(tabHref("courses")).toBe("/map?node=b");
+    expect(tabScroll("courses")).toBeUndefined();
   });
 
   it("maps paths to sections like manifest nav.items match", () => {
@@ -28,8 +28,9 @@ describe("tab memory", () => {
     for (const path of ["/lectures/1", "/check/9", "/cards", "/inquiries/3", "/instant/j1", "/start"]) {
       expect(segmentOf(path)).toBe("today");
     }
-    expect(segmentOf("/map")).toBe("map");
-    expect(segmentOf("/chapters/new")).toBe("map");
+    expect(segmentOf("/courses/area-os")).toBe("courses");
+    expect(segmentOf("/map")).toBe("courses");
+    expect(segmentOf("/chapters/new")).toBe("courses");
     expect(segmentOf("/history")).toBe("history");
     expect(segmentOf("/settings")).toBeNull();
     expect(segmentOf("/settings/prompts")).toBeNull();
@@ -40,7 +41,8 @@ describe("tab memory", () => {
 
   it("knows the section first screens (no ←)", () => {
     expect(isSectionRoot("/")).toBe(true);
-    expect(isSectionRoot("/map")).toBe(true);
+    expect(isSectionRoot("/courses")).toBe(true);
+    expect(isSectionRoot("/map")).toBe(false);
     expect(isSectionRoot("/history")).toBe(true);
     expect(isSectionRoot("/lectures/1")).toBe(false);
     expect(isSectionRoot("/settings")).toBe(false);

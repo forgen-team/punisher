@@ -30,7 +30,9 @@ import type {
 } from "./types";
 import type { LearningSettingsPatch, LearningSettingsResponse, LectureLinks } from "./learningTypes";
 import type { PromptHistoryEntry, PromptPreview, PromptSaveResponse, PromptsResponse } from "./promptTypes";
-import type { ChapterDraftResponse, ChapterProgress, ChapterSuggestionsResponse } from "./chapterTypes";
+import type { CourseDetail, CourseSummary } from "./courseTypes";
+import type { ConceptRecord, CourseHistory, Trail, TrailReturn } from "./trailTypes";
+import type { ChapterDraftResponse, ChapterSuggestionsResponse } from "./chapterTypes";
 import type { CompletedArea, CompletedItem, Inquiry, InquiryFollowup } from "./inquiryTypes";
 import type { CheckDetail, ConceptMastery, Confidence, DiagnosticChoice, DiagnosticRequest } from "./checkTypes";
 import type { CheckHistoryKind, CheckHistoryPage, ConceptMasterySummary, MasteryMetrics, ReviewSummary } from "./reviewTypes";
@@ -204,9 +206,20 @@ export const punisherApi = {
   setInquiryRead: (id: string, read: boolean) =>
     punisherFetch<void>(`/inquiries/${enc(id)}/read`, { method: read ? "POST" : "DELETE" }),
 
+  // Courses (한 번에 하나)
+  listCourses: () => punisherFetch<{ courses: CourseSummary[] | null }>("/courses").then((r) => r.courses ?? []),
+  getCourse: (id: string) => punisherFetch<CourseDetail>(`/courses/${enc(id)}`),
+  selectCourse: (courseId: string) => punisherFetch<{ courseId: string }>("/me/course", { method: "PUT", json: { courseId } }),
+  saveCourseTask: (courseId: string, key: string, json: { note: string; done: boolean }) =>
+    punisherFetch<{ key: string; done: boolean }>(`/courses/${enc(courseId)}/tasks/${enc(key)}`, { method: "PUT", json }),
+  // 파고들기·코스별 기록
+  getTrail: () => punisherFetch<{ trail: Trail | null }>("/me/trail").then((r) => r.trail),
+  returnTo: (from: string, to: string) => punisherFetch<TrailReturn>(`/lectures/${enc(from)}/return`, { method: "POST", json: { toLectureId: to } }),
+  listCourseHistory: () => punisherFetch<{ courses: CourseHistory[] | null }>("/me/history/courses").then((r) => r.courses ?? []),
+  getConceptRecord: (conceptId: string) => punisherFetch<ConceptRecord>(`/me/history/concepts/${enc(conceptId)}`),
+
   // Next chapter
   chapterSuggestions: () => punisherFetch<ChapterSuggestionsResponse>("/chapters/suggestions"),
-  chapterProgress: () => punisherFetch<{ chapters: ChapterProgress[] | null }>("/chapters/progress").then((r) => r.chapters ?? []),
   createChapterDraft: (body: { suggestionIds: string[]; freeText: string }) =>
     punisherFetch<ChapterDraftResponse>("/chapters/drafts", { method: "POST", json: body }),
   applyChapterDraft: (draftId: string) =>

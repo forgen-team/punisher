@@ -28,10 +28,11 @@ vi.mock("@/src/pages", async () => {
   const { useScreenSubtitle } = await import("@/src/shared/lib/screen-chrome");
   const page = (name: string) => function Screen() { return <p>{name}</p>; };
   return {
+    CoursesPage: page("courses-screen"), CoursePage: page("course-screen"),
     TodayPage: function TodayScreen() {
       useScreenSubtitle("11월 27일 금요일");
       return <p>today-screen</p>;
-    }, HistoryPage: page("history-screen"), MapPage: page("map-screen"), LecturePage: page("lecture-screen"),
+    }, HistoryPage: page("history-screen"), LectureRecordPage: page("record-screen"), MapPage: page("map-screen"), LecturePage: page("lecture-screen"),
     InquiryPage: page("inquiry-screen"), CheckPage: page("check-screen"), InstantPage: page("instant-screen"), CardsPage: page("cards-screen"),
     StartPage: page("start-screen"), NotFoundPage: page("not-found-screen"), SettingsPage: page("settings-screen"),
     PromptSettingsPage: page("prompts-screen"), NewChapterPage: page("new-chapter-screen"),

@@ -16,6 +16,9 @@ export { anchorFromLocation, lectureAnchorHref, lectureHref, startLectureHref } 
 export { isReadThrough, readThroughLabel, READ_THROUGH_LABEL } from "./lib/readThrough";
 export * from "./model/prompts";
 export * from "./model/chapters";
+export * from "./model/courses";
+export * from "./model/trail";
+export { COURSES_PATH, chapterCourseHref, courseHref, courseLectureHref } from "./lib/courseHref";
 export * from "./model/inquiries";
 export { InquiryStatusIcon, inquiryRowTitle } from "./ui/InquiryStatusIcon";
 export * from "./model/checks";

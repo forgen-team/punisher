@@ -2,14 +2,10 @@
 import { Link } from "@/src/shared/lib/router";
 import { forwardRef, useState } from "react";
 import { Button, Section } from "@forgen-team/ui";
-import { useBatchMarkKnown } from "@/src/entities/punisher";
+import { chapterCourseHref, useBatchMarkKnown } from "@/src/entities/punisher";
 import type { PlacementResult as Placement } from "@/src/shared/api/punisher";
 import { useT } from "@/src/shared/i18n";
 import { messages } from "../i18n";
-
-export function chapterMapHref(chapterId: string): string {
-  return `/map?chapter=${encodeURIComponent(chapterId)}`;
-}
 
 /** 배치 진단 결과 — 맞힌 개념을 이미 앎 후보로 보이고, 고른 것만 확정하면 '이미 앎'으로 표시한다. */
 export const PlacementResult = forwardRef<HTMLDivElement, { placement: Placement }>(function PlacementResult({ placement }, ref) {
@@ -63,7 +59,7 @@ export const PlacementResult = forwardRef<HTMLDivElement, { placement: Placement
         )}
         {placement.chapterId && (
           <Button asChild variant="secondary">
-            <Link href={chapterMapHref(placement.chapterId)}>{t.placementMap}</Link>
+            <Link href={chapterCourseHref(placement.chapterId)}>{t.placementCourse}</Link>
           </Button>
         )}
       </div>

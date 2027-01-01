@@ -53,6 +53,9 @@ type Concept struct {
 	Summary       string      `json:"summary"`
 	Objectives    []Objective `json:"objectives"`
 	Prerequisites []string    `json:"prerequisites"`
+	// PracticalCases / DocLinks ground the lectures in real work and official docs.
+	PracticalCases []string  `json:"practical_cases,omitempty"`
+	DocLinks       []DocLink `json:"doc_links,omitempty"`
 	// ID is assigned by Validate: the final concept id (new: u<hash>.<key>).
 	ID string `json:"id,omitempty"`
 	// Action is assigned by Validate: create | reuse | promote.
@@ -64,6 +67,8 @@ type Draft struct {
 	Title    string    `json:"title"`
 	Summary  string    `json:"summary"`
 	Concepts []Concept `json:"concepts"`
+	// Task is the practical task that closes the course.
+	Task Task `json:"task"`
 }
 
 // Actions.
@@ -111,6 +116,7 @@ func Validate(d Draft, c Context) (Draft, []string) {
 		add("title is required (max %d chars)", maxTitleRunes)
 	}
 	d.Summary = clip(plainText(d.Summary), maxSummaryRunes)
+	normalizeGrounding(&d)
 	if n := len(d.Concepts); n < MinConcepts || n > MaxConcepts {
 		add("chapter needs %d-%d concepts, got %d", MinConcepts, MaxConcepts, n)
 	}
@@ -249,9 +255,10 @@ func validateNew(where string, x *Concept, areas map[string]bool, add func(strin
 		if o.Text == "" || utf8.RuneCountInString(o.Text) > maxTextRunes {
 			add("%s.objectives[%d]: text is required (max %d chars)", where, j, maxTextRunes)
 		}
-		if o.Depth < 1 || o.Depth > 3 {
-			o.Depth = x.Depth
-		}
+		// A lecture teaches the objectives of one depth. In a course one concept
+		// is one lecture, so its objectives share the concept's depth; mixed ones
+		// would leave the hands-on objectives out of the lecture.
+		o.Depth = x.Depth
 	}
 }
 

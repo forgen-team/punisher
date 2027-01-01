@@ -261,15 +261,15 @@ func TestAppHandler(t *testing.T) {
 		}
 		hrefs = append(hrefs, href)
 	}
-	if got := strings.Join(hrefs, " "); got != "/ /map /history" || len(items) > 8 {
+	if got := strings.Join(hrefs, " "); got != "/ /courses /history" || len(items) > 8 {
 		t.Fatalf("nav.items hrefs %q", got)
 	}
 
-	// 재설계 안 B(punisher.md §1-1): 제품 이름 punisher, 섹션 오늘·지도·기록, 강의·복습 세션·카드·질문은 오늘에 묶는다.
+	// 재설계 안 B(punisher.md §1-1): 제품 이름 punisher, 섹션 오늘·코스·기록, 강의·복습 세션·카드·질문은 오늘에 묶는다.
 	if m["title"] != "punisher" || nav["label"] != "punisher" {
 		t.Fatalf("title %v / nav.label %v, want punisher", m["title"], nav["label"])
 	}
-	wantNav := map[string]string{"오늘": "/lectures /check /cards /inquiries /instant /start", "지도": "/chapters", "기록": ""}
+	wantNav := map[string]string{"오늘": "/lectures /check /cards /inquiries /instant /start", "코스": "/map /chapters", "기록": ""}
 	for _, raw := range items {
 		item, _ := raw.(map[string]any)
 		label, _ := item["label"].(string)

@@ -20,6 +20,7 @@ export const PUNISHER_AREAS = [
   "distributed",
   "infra-ops",
   "security-design",
+  "ai-llm",
 ] as const;
 export type PunisherArea = (typeof PUNISHER_AREAS)[number];
 
@@ -166,7 +167,7 @@ export interface StudyRequest {
   updatedAt: string;
 }
 
-export type RecommendationKind = "resume" | "goal_path" | "study_request" | "essential_gap" | "new_goal";
+export type RecommendationKind = "resume" | "goal_path" | "study_request" | "essential_gap" | "new_goal" | "course";
 
 export interface Recommendation {
   kind: RecommendationKind;

@@ -58,6 +58,6 @@ describe("서버 사유 code 번역", () => {
   it("오류 code 가 카탈로그에 있으면 서버 문구 대신 화면 언어 안내", () => {
     setCurrentLocale("en");
     const err = new PunisherApiError(422, "CHAPTER_INVALID", "server text");
-    expect(describePunisherError(err)).toMatch(/^The chapter design/);
+    expect(describePunisherError(err)).toMatch(/^The course design/);
   });
 });

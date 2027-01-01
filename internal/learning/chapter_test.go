@@ -28,7 +28,7 @@ func TestRankSuggestions(t *testing.T) {
 		Proposed: []ProposedSignal{{ID: "p1", Name: "RAG 파이프라인", Mentions: 3}, {ID: "p2", Name: "eBPF", Mentions: 1},
 			{ID: "p3", Name: "WAL", Mentions: 0}},
 		Deepen:    []DeepenSignal{{ConceptID: "os.process", Name: "프로세스", Remaining: 4, Mentions: 2}},
-		Interests: []string{"RAG", "프로세스"},
+		Interests: []string{"RAG", "프로세스", "React"},
 		Trending:  []TrendSignal{{Topic: "Kubernetes", Score: 4}, {Topic: "프로세스", Score: 9}},
 		NewAreas:  DefaultNewAreas,
 		Covered:   map[string]bool{"프로세스": true},
@@ -55,15 +55,15 @@ func TestRankSuggestions(t *testing.T) {
 			t.Fatalf("kind %s appears %d times", k, n)
 		}
 	}
-	// LLM area gets the interest boost (RAG ~ rag keyword).
-	var llm Suggestion
+	// An area matching an interest gets the boost (React ~ react keyword).
+	var web Suggestion
 	for _, s := range RankSuggestions(in, 20) {
-		if s.ID == "new_area:llm-engineering" {
-			llm = s
+		if s.ID == "new_area:web-performance" {
+			web = s
 		}
 	}
-	if llm.Score < 2.3 {
-		t.Fatalf("llm area not boosted: %+v", llm)
+	if web.Score < 2.3 {
+		t.Fatalf("web area not boosted: %+v", web)
 	}
 }
 

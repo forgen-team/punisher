@@ -31,7 +31,7 @@ describe("공부할 것 범위", () => {
     expect(directLectureConcept(res({ conceptIds: ["a"], startingConceptId: "" }))).toBe("");
   });
 
-  it("새 챕터 주소는 입력한 글을 넘긴다", () => {
+  it("새 코스 주소는 입력한 글을 넘긴다", () => {
     expect(newChapterHref("쿠버네티스 네트워킹 & 보안")).toBe(`/chapters/new?${CHAPTER_TOPIC_PARAM}=%EC%BF%A0%EB%B2%84%EB%84%A4%ED%8B%B0%EC%8A%A4%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%82%B9%20%26%20%EB%B3%B4%EC%95%88`);
   });
 });

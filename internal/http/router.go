@@ -147,6 +147,15 @@ func NewRouter(deps RouterDependencies) http.Handler {
 		r.Post("/chapters/drafts", learn.CreateChapterDraft)
 		r.Post("/chapters/drafts/{id}/apply", learn.ApplyChapterDraft)
 
+		r.Get("/courses", learn.ListCourses)
+		r.Get("/courses/{id}", learn.GetCourse)
+		r.Put("/me/course", learn.SelectCourse)
+		r.Put("/courses/{id}/tasks/{key}", learn.SaveCourseTask)
+		r.Get("/me/trail", learn.CurrentTrail)
+		r.Post("/lectures/{id}/return", learn.ReturnTo)
+		r.Get("/me/history/courses", learn.HistoryByCourse)
+		r.Get("/me/history/concepts/{id}", learn.ConceptRecord)
+
 		r.Get("/goals", learn.ListGoals)
 		r.Post("/goals", learn.CreateGoal)
 		r.Patch("/goals/{id}", learn.UpdateGoal)

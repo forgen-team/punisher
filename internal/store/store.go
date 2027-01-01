@@ -160,6 +160,19 @@ type Store interface {
 	ListChapters(ctx context.Context, userID string) ([]ChapterInfo, error)
 	ChapterConceptOrder(ctx context.Context, userID string) (map[string][]string, error)
 
+	// courses (한 번에 하나)
+	SelectedCourse(ctx context.Context, userID string) (string, error)
+	SelectCourse(ctx context.Context, userID, courseID string) error
+	LastReadLectures(ctx context.Context, userID string) (map[string]string, error)
+	// Digging, history and practical tasks (sqlite_study_log.go).
+	DigEdges(ctx context.Context, userID string) ([]learning.DigEdge, error)
+	CloseDigs(ctx context.Context, userID string, edges []learning.DigEdge) error
+	StudiedLectures(ctx context.Context, userID string) ([]StudiedLecture, error)
+	StudyEvents(ctx context.Context, userID, conceptID string) ([]StudyEvent, error)
+	CourseTaskStates(ctx context.Context, userID, courseID string) (map[string]CourseTaskState, error)
+	SaveCourseTask(ctx context.Context, userID, courseID, key, note string, done bool) error
+	ChapterTask(ctx context.Context, userID, chapterID string) ([]byte, error)
+
 	// mastery checks ("확인하기")
 	CreateCheckSession(ctx context.Context, n NewCheckSession) (models.CheckSession, bool, error)
 	GetCheckSession(ctx context.Context, userID, id string) (models.CheckSession, error)

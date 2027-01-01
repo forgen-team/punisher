@@ -6,6 +6,8 @@ export type TitleKey = { [K in keyof AppMessages]: AppMessages[K] extends string
 
 const TITLES: Array<[RegExp, TitleKey]> = [
   [/^\/?$/, "titleToday"],
+  [/^\/courses$/, "titleCourses"],
+  [/^\/courses\/[^/]+$/, "titleCourse"],
   [/^\/map(\/|$)/, "titleMap"],
   [/^\/history(\/|$)/, "titleHistory"],
   [/^\/chapters\/new$/, "titleNewChapter"],

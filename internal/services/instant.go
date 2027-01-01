@@ -75,6 +75,17 @@ func (s *Service) StartInstant(ctx context.Context, userID string, req InstantRe
 
 	t, err := s.instantTarget(ctx, userID, conceptID, req.Depth, req.Query)
 	if errors.Is(err, learning.ErrNothingToLearn) {
+		if req.ParentLectureID != "" { // digging into a finished concept reopens its lecture
+			lectureID, lerr := s.learnedLecture(ctx, userID, conceptID)
+			if lerr != nil {
+				return InstantResponse{}, lerr
+			}
+			if lectureID != "" {
+				resp := InstantResponse{Status: InstantExisting, ConceptID: conceptID, LectureID: lectureID, Resolution: resolution}
+				s.linkDeeper(ctx, userID, req, resp)
+				return resp, nil
+			}
+		}
 		return InstantResponse{Status: InstantAlreadyLearned, ConceptID: conceptID, Resolution: resolution}, nil
 	}
 	if err != nil {
@@ -148,7 +159,14 @@ func (s *Service) linkDeeper(ctx context.Context, userID string, req InstantRequ
 	if req.ParentLectureID == "" || (resp.LectureID == "" && resp.JobID == "") {
 		return
 	}
-	err := s.Store.LinkDeeper(ctx, store.DeeperLink{
+	back, err := s.digBack(ctx, userID, req.ParentLectureID, resp.LectureID)
+	if err != nil {
+		logf("dig back %s -> %s: %v", req.ParentLectureID, resp.LectureID, err)
+	}
+	if back {
+		return
+	}
+	err = s.Store.LinkDeeper(ctx, store.DeeperLink{
 		UserID: userID, ParentLecture: req.ParentLectureID, ChildLectureID: resp.LectureID,
 		ChildJobID: resp.JobID, ChildConceptID: resp.ConceptID, Anchor: req.ParentAnchor,
 	})

@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { CheckHistoryItem, Lecture, Recommendation, SectionFix } from "@/src/shared/api/punisher";
+import type { CheckHistoryItem, Lecture, Recommendation, SectionFix, Trail } from "@/src/shared/api/punisher";
 import { useScreenChrome } from "@/src/shared/lib/screen-chrome";
 
 // ── 바꿔 가며 쓰는 상태 ──
@@ -15,6 +15,7 @@ let todayItems: Recommendation[] = [];
 let historySessions: CheckHistoryItem[] = [];
 let fixes: SectionFix[] = [];
 let promptOverridden = false;
+let trail: Trail | null = null;
 const router = { push: vi.fn(), replace: vi.fn(), back: vi.fn() };
 const markKnown = vi.fn(async () => ({ conceptId: "c1", state: "known" }));
 
@@ -70,7 +71,7 @@ vi.mock("@/src/entities/punisher", async (importOriginal) => ({
     { objectiveId: "c1#1", nextReviewAt: "2026-12-02T12:00:00Z" },
     { objectiveId: "c1#2", nextReviewAt: "2026-12-09T12:00:00Z" },
   ] } }),
-  useLectureLinks: () => ({ data: { parents: [], children: [] } }),
+  useLectureLinks: () => ({ data: { parents: [], children: [], trail } }),
   usePrompts: () => ({ data: { blocks: promptOverridden ? [{ overridden: true, stage: "lecture" }] : [] } }),
   useToday: () => ({ data: { items: todayItems, exhausted: false } }),
   useCheckHistory: () => ({ data: { pages: [{ sessions: historySessions, nextCursor: "" }] } }),
@@ -145,6 +146,20 @@ describe("강의 화면(재설계 안 B)", () => {
     historySessions = [];
     fixes = [];
     promptOverridden = false;
+    trail = null;
+  });
+
+  it("파고들어 온 강의: 길을 보이고, 끝에서는 다음 강의 대신 한 단계·처음으로 돌아간다", () => {
+    const step = (id: string, name: string) => ({ lectureId: id, conceptId: id, name, completed: false });
+    trail = { steps: [{ ...step("a", "가상 메모리"), course: "운영체제", number: 8 }, step("b", "메모리 계층")], here: step("l1", "HTTP 캐시") };
+    completedAt = "2026-12-01T00:00:00Z";
+    renderViewer();
+    const nav = screen.getByRole("navigation", { name: "파고든 길" });
+    expect(within(nav).getByRole("button", { name: "가상 메모리, 읽던 곳으로 돌아가기" })).toBeInTheDocument();
+    expect(within(nav).getByText("지금 여기")).toBeInTheDocument();
+    expect(within(wrapup()).getByRole("button", { name: "메모리 계층, 한 단계 돌아가기" })).toBeInTheDocument();
+    expect(within(wrapup()).getByRole("button", { name: "처음 강의 가상 메모리, 읽던 곳으로" })).toBeInTheDocument();
+    expect(within(wrapup()).queryByText(/다음 강의/)).toBeNull();
   });
 
   it("화면 제목만 넘기고 자체 h1·← ·'학습 상태' 메뉴는 그리지 않는다", () => {

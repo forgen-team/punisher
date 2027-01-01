@@ -102,7 +102,12 @@ func (h *LearnHandler) Links(w http.ResponseWriter, r *http.Request) {
 		writeServiceError(w, r, "lecture links", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"parents": parents, "children": children})
+	trail, err := h.Svc.LectureTrail(r.Context(), userID, chi.URLParam(r, "id"))
+	if err != nil {
+		writeServiceError(w, r, "lecture trail", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"parents": parents, "children": children, "trail": trail})
 }
 
 // DismissStudyRequest handles POST /v1/study-requests/{id}/dismiss — 학습 요청을 '목록에서 빼기'.
