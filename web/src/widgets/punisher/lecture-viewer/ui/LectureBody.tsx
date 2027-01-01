@@ -43,7 +43,7 @@ export function LectureBody({ content, onBeforeDeeper, sectionNote }: LectureBod
   const { fontSize } = useUiPrefs();
   return (
     <Prose as="div" flow={false} scale={READING_SCALE[fontSize]}>
-      <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-12">
         {content.sections.map((section, index) => (
           <section
             key={section.anchor || index}

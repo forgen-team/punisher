@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Button, EmptyState, ErrorState, ProgressCircle, Skeleton, useConfirm, useToast } from "@forgen-team/ui";
+import { Button, EmptyState, ErrorState, ProgressCircle, ProgressSegments, Skeleton, useConfirm, useToast } from "@forgen-team/ui";
 import { usePageActions, useScreenTitle, type PageAction } from "@/src/shared/lib/screen-chrome";
 import {
   describeCheckError,
@@ -29,7 +29,7 @@ import {
   judgedTurn,
   orderedItems,
   progressAt,
-  progressRatio,
+  doneItems,
   resultRows,
   resultTally,
   retryableTurnId,
@@ -67,24 +67,13 @@ function StatusLine({ children }: { children: ReactNode }) {
   );
 }
 
-/** 진행 줄 "3/12 · 복습" + 진행 막대. */
-function StepMeta({ text, ratio }: { text: string; ratio: number }) {
+/** 진행 막대 + 진행 줄 "3/12 · 복습". */
+function StepMeta({ text, index, total, itemDone }: { text: string; index: number; total: number; itemDone: boolean }) {
   const t = useT(messages);
-  const percent = Math.round(ratio * 100);
   return (
-    <div className="pt-4">
-      <p className="text-sm text-fg-secondary tabular-nums">{text}</p>
-      <div
-        role="progressbar"
-        aria-label={t.progress}
-        aria-valuenow={percent}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        className="mt-2 h-1 w-full overflow-hidden rounded-full bg-canvas-hover"
-      >
-        <div className="h-full bg-accent-solid" style={{ width: `${percent}%` }} />
-      </div>
-    </div>
+    <ProgressSegments className="pt-4" total={total} done={doneItems(index, total, itemDone)} current={index - 1} label={t.progress} valueText={text}>
+      {text}
+    </ProgressSegments>
   );
 }
 
@@ -293,7 +282,7 @@ export function CheckView({ checkId }: { checkId: string }) {
     return (
       <>
         <div ref={topRef} className="scroll-mt-28">
-          <StepMeta text={stepMeta(progress, title)} ratio={progressRatio(progress.index, progress.total, true)} />
+          <StepMeta text={stepMeta(progress, title)} index={progress.index} total={progress.total} itemDone={true} />
         </div>
         <div className="flex flex-col gap-6 pt-4" aria-busy={detail.pending}>
           {itemCard(detail, item, progress.index, progress.total, false)}
@@ -317,7 +306,7 @@ export function CheckView({ checkId }: { checkId: string }) {
     return (
       <>
         <div ref={topRef} className="scroll-mt-28">
-          <StepMeta text={stepMeta(progress, title)} ratio={progressRatio(progress.index, progress.total, false)} />
+          <StepMeta text={stepMeta(progress, title)} index={progress.index} total={progress.total} itemDone={false} />
         </div>
         <div className="flex flex-col gap-6 pt-4" aria-busy={detail.pending}>
           {item && itemCard(detail, item, progress.index, progress.total, false)}

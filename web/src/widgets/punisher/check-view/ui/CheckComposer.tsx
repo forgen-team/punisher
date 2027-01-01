@@ -55,7 +55,7 @@ export function SelfGradeFooter({ id }: { id: string }) {
             onClick={() => grade.mutate(verdict)}
             aria-keyshortcuts={keys ? String(index + 1) : undefined}
           >
-            {keys && <kbd className="hidden rounded-sm border border-line px-1 text-xs text-fg-muted md:inline">{index + 1}</kbd>}
+            {keys && <kbd className="hidden border border-line px-1 text-xs text-fg-muted md:inline">{index + 1}</kbd>}
             {SELF_VERDICT_LABELS_BY_LOCALE[locale][verdict]}
           </Button>
         ))}

@@ -27,7 +27,7 @@ const ACTIONS: Array<{ key: PassageAction; icon: typeof Sparkles; label: "easier
 ];
 
 const actionButton = cn(
-  "inline-flex min-h-touch min-w-touch items-center justify-center gap-1.5 px-3 text-sm font-medium text-fg",
+  "inline-flex min-h-touch min-w-touch items-center justify-center gap-2 px-3 text-sm font-medium text-fg",
   "hover:bg-canvas-hover disabled:opacity-60",
   focusRing,
 );
@@ -125,7 +125,7 @@ export function SelectionToolbar({ containerRef }: { containerRef: RefObject<HTM
       role="group"
       aria-label={t.actionsLabel}
       aria-keyshortcuts={TOOLBAR_SHORTCUT}
-      className="absolute z-panel flex items-center gap-0.5 border border-line bg-canvas-elevated p-0.5 shadow-overlay"
+      className="absolute z-panel flex items-center gap-1 border border-line bg-canvas-elevated p-1 shadow-overlay"
       style={{
         top: selection.rect.top - BUTTON_GAP - 46 + window.scrollY,
         left: Math.max(8, Math.min(selection.rect.left, window.innerWidth - 360)) + window.scrollX,

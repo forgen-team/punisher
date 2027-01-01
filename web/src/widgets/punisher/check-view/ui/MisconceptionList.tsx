@@ -20,7 +20,7 @@ export function MisconceptionList({ checkId, misconceptions, acknowledged }: Mis
   if (misconceptions.length === 0) { return null; }
   const pendingTurnId = ack.isPending ? (ack.variables ?? null) : null;
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       {misconceptions.map((m) => {
         const state = misconceptionButtonState(m.turnId, acknowledged, pendingTurnId);
         return (

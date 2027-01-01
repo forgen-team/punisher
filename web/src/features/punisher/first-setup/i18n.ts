@@ -1,5 +1,6 @@
 import type { ChosenReaderLevel, Familiarity } from "@/src/shared/api/punisher";
 import { defineMessages } from "@/src/shared/i18n";
+import { unit } from "@/src/shared/i18n/format";
 
 export const messages = defineMessages({
   ko: {
@@ -24,7 +25,7 @@ export const messages = defineMessages({
     start: "시작하기",
     savingSettings: "저장 중…",
     savingKnown: (done: number, total: number) => `이미 앎 저장 중 ${done}/${total}`,
-    knownFailed: (n: number) => `${n}개를 이미 앎으로 저장하지 못했어요. 다시 시도하거나 나중에 지도 ⋯ 메뉴에서 표시해 주세요.`,
+    knownFailed: (n: number) => `${unit(n, "item")}를 이미 앎으로 저장하지 못했어요. 다시 시도하거나 나중에 지도 ⋯ 메뉴에서 표시해 주세요.`,
     retry: "다시 시도",
     close: "닫기",
   },

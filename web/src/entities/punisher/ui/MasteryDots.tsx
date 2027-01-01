@@ -13,8 +13,8 @@ export function MasteryDots({ level, lastGrader, className }: { level: number; l
   const label = masteryLabel(level, locale);
   const grader = lastGrader ? GRADER_LABELS_BY_LOCALE[locale][lastGrader] : "";
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1.5", className)} title={label}>
-      <span role="img" aria-label={t.masteryAria(label, grader)} className="inline-flex items-center gap-0.5">
+    <span className={cn("inline-flex shrink-0 items-center gap-2", className)} title={label}>
+      <span role="img" aria-label={t.masteryAria(label, grader)} className="inline-flex items-center gap-1">
         {DOTS.map((n) => (
           <span
             key={n}

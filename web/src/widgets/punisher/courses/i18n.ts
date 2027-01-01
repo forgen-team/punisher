@@ -1,4 +1,5 @@
 import { defineMessages } from "@/src/shared/i18n";
+import { unit } from "@/src/shared/i18n/format";
 
 export const messages = defineMessages({
   ko: {
@@ -7,8 +8,8 @@ export const messages = defineMessages({
     mine: "내가 만든 코스",
     builtin: "기본 코스",
     count: (done: number, total: number) => `${done} / ${total}강`,
-    hoursLeft: (h: number) => `남은 강의 약 ${h}시간`,
-    minutesLeft: (m: number) => `남은 강의 약 ${m}분`,
+    hoursLeft: (h: number) => `남은 강의 약 ${unit(h, "hour")}`,
+    minutesLeft: (m: number) => `남은 강의 약 ${unit(m, "minute")}`,
     finished: "다 들었어요",
     after: (course: string) => `‘${course}’ 코스를 먼저 들으면 좋아요`,
     switchTo: "지금 이 코스로 바꾸기",

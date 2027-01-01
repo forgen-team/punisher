@@ -46,7 +46,7 @@ export function ResolutionChoices({ response, disabled, onPick, onLater, query }
   if (response.status === "already_learned") {
     const id = response.conceptId ?? resolution?.conceptIds?.[0] ?? "";
     return (
-      <p role="status" className="flex flex-wrap items-center gap-1.5 text-sm text-fg">
+      <p role="status" className="flex flex-wrap items-center gap-2 text-sm text-fg">
         <CheckCircle2 className="size-4 text-success" aria-hidden="true" />
         <SentQuery query={query} />
         <strong className="font-semibold">{nameOf(id)}</strong>{t.alreadyLearned}

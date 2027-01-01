@@ -38,7 +38,7 @@ export function ItemReview({ item, missing, anchorHref, anchorLabel, onDispute, 
   const locale = useLocale();
   const t = useT(messages);
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-line p-3 text-sm">
+    <div className="flex flex-col gap-3 border border-line p-3 text-sm">
       {item.outcome && (
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="weak" tone={BADGE_TONE[OUTCOME_TONE[item.outcome]]}>{OUTCOME_LABELS_BY_LOCALE[locale][item.outcome]}</Badge>
@@ -51,7 +51,7 @@ export function ItemReview({ item, missing, anchorHref, anchorLabel, onDispute, 
       )}
       {missing.length > 0 && (
         <Part title={t.missing}>
-          <ul className="list-disc space-y-0.5 pl-5 text-fg">
+          <ul className="list-disc space-y-1 pl-6 text-fg">
             {missing.map((m, index) => (
               <li key={index}>{m}</li>
             ))}
@@ -65,7 +65,7 @@ export function ItemReview({ item, missing, anchorHref, anchorLabel, onDispute, 
       )}
       {item.must && item.must.length > 0 && (
         <Part title={t.criteria}>
-          <ul className="list-disc space-y-0.5 pl-5 text-fg">
+          <ul className="list-disc space-y-1 pl-6 text-fg">
             {item.must.map((m, index) => (
               <li key={index}>{m}</li>
             ))}

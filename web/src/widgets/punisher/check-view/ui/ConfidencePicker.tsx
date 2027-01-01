@@ -8,7 +8,7 @@ export function ConfidencePicker({ value, onChange }: { value?: Confidence; onCh
   const locale = useLocale();
   const t = useT(messages);
   return (
-    <div role="radiogroup" aria-label={t.confidence} className="flex gap-1.5">
+    <div role="radiogroup" aria-label={t.confidence} className="flex gap-2">
       {CONFIDENCE_ORDER.map((c) => {
         const on = value === c;
         return (

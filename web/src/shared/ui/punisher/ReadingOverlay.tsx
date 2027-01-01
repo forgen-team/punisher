@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown } from "lucide-react";
-import { IconButton, useMediaQuery } from "@forgen-team/ui";
+import { ChevronDown, X } from "lucide-react";
+import { IconButton, Sheet, useMediaQuery } from "@forgen-team/ui";
 import { cn, focusRing } from "@/src/shared/lib/cn";
 import { useFocusTrap } from "@/src/shared/lib/useFocusTrap";
 import { useT } from "@/src/shared/i18n";
@@ -31,7 +31,7 @@ interface ReadingOverlayProps {
   description?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
-  /** 모바일 시트 높이 — fit: 내용만큼(최대 85dvh) · half: 화면 절반쯤(위에 고른 문장이 보이게) */
+  /** 모바일 시트 본문 높이 — fit: 내용만큼(최대 60dvh) · half: 늘 화면 절반쯤(위에 고른 문장이 보이게) */
   sheetSize?: "fit" | "half";
 }
 
@@ -91,7 +91,7 @@ function OverlayBody({ scrollRef, contentRef, labelId, children }: { scrollRef: 
         <div ref={contentRef}>{children}</div>
       </div>
       {more && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 flex h-[min(4rem,25%)] items-end justify-center bg-gradient-to-t from-canvas-elevated from-45% to-transparent pb-1.5">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 flex h-[min(4rem,25%)] items-end justify-center bg-gradient-to-t from-canvas-elevated from-45% to-transparent pb-2">
           <span className="inline-flex items-center gap-1 text-xs font-medium text-fg-secondary">
             <ChevronDown className="size-3.5" />{t.continuesBelow}
           </span>
@@ -101,36 +101,14 @@ function OverlayBody({ scrollRef, contentRef, labelId, children }: { scrollRef: 
   );
 }
 
-/**
- * 강의 읽기 중 보조 설명 — 본문을 밀어내거나 스크롤 위치를 바꾸지 않는 오버레이.
- * 데스크톱(md+): 대상 옆에 붙는 팝오버(문서 좌표, 본문과 함께 스크롤). 모바일: 하단 시트.
- * 설명은 열린 뒤에 도착해 커지므로 내용 크기가 바뀔 때마다 자리를 다시 잡는다(한 번만 재면 화면 아래로 잘렸다, 2026-11-10).
- * BottomSheet 와 달리 body 스크롤 잠금(position:fixed)을 쓰지 않아 열고 닫아도 window.scrollY 가 그대로다.
- * 포커스 이동·복귀는 preventScroll 로만 한다(useFocusTrap).
- */
-export function ReadingOverlay({ open, onClose, anchor, title, description, children, footer, sheetSize = "fit" }: ReadingOverlayProps) {
-  const t = useT(messages);
-  const desktop = useMediaQuery("(min-width: 768px)");
-  const panelRef = useRef<HTMLDivElement>(null);
-  const [mounted, setMounted] = useState(false);
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
+/** 데스크톱: 화면 안에 다 들어가는 쪽에 붙인다. 문서 좌표로 바꿔 두어 스크롤해도 대상과 함께 움직인다. */
+function usePlacement(anchor: OverlayAnchor | null, panelRef: RefObject<HTMLElement>, scrollRef: RefObject<HTMLElement>, contentRef: RefObject<HTMLElement>): OverlayPlacement | null {
   const [placement, setPlacement] = useState<OverlayPlacement | null>(null);
-  const titleId = useId();
-
-  useEffect(() => setMounted(true), []);
-  useFocusTrap(panelRef, open && mounted, onClose);
-
-  // 데스크톱: 화면 안에 다 들어가는 쪽에 붙인다. 문서 좌표로 바꿔 두어 스크롤해도 대상과 함께 움직인다.
   useLayoutEffect(() => {
-    if (!open || !desktop || !anchor || !mounted) {
-      setPlacement(null);
-      return undefined;
-    }
     const panel = panelRef.current;
     const scroller = scrollRef.current;
     const content = contentRef.current;
-    if (!panel || !scroller || !content) { return undefined; }
+    if (!anchor || !panel || !scroller || !content) { return undefined; }
     const openedAtY = window.scrollY;
     const place = () => {
       const shift = window.scrollY - openedAtY;
@@ -151,87 +129,76 @@ export function ReadingOverlay({ open, onClose, anchor, title, description, chil
       observer.disconnect();
       window.removeEventListener("resize", place);
     };
-  }, [open, desktop, anchor, mounted]);
+  }, [anchor, panelRef, scrollRef, contentRef]);
+  return placement;
+}
 
-  // 바깥을 누르면 닫는다(데스크톱 팝오버 — 시트는 배경 레이어가 받는다).
+type PopoverProps = Omit<ReadingOverlayProps, "open" | "sheetSize">;
+
+/** 데스크톱 팝오버 — 열려 있는 동안만 그린다. 바깥을 누르면 닫는다. */
+function ReadingPopover({ onClose, anchor, title, description, children, footer }: PopoverProps) {
+  const t = useT(messages);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const placement = usePlacement(anchor, panelRef, scrollRef, contentRef);
+  useFocusTrap(panelRef, true, onClose);
+
   useEffect(() => {
-    if (!open || !desktop) { return; }
     function onPointerDown(event: PointerEvent) {
       if (!eventWithin(event, panelRef.current)) { onClose(); }
     }
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [open, desktop, onClose]);
-
-  if (!open || !mounted) { return null; }
-
-  const header = (
-    <div className="flex shrink-0 items-start gap-2 px-4 pb-1 pt-3">
-      <div className="min-w-0 flex-1">
-        <h2 id={titleId} className="text-base font-semibold text-fg">{title}</h2>
-        {description ? <p className="mt-0.5 text-xs text-fg-muted">{description}</p> : null}
-      </div>
-      <IconButton
-        aria-label={t.close}
-        onClick={onClose}
-        className="-mr-2 -mt-1"
-        icon={
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <path d="M18 6 6 18M6 6l12 12" />
-          </svg>
-        }
-      />
-    </div>
-  );
-  const body = <OverlayBody scrollRef={scrollRef} contentRef={contentRef} labelId={titleId}>{children}</OverlayBody>;
-  const foot = footer ? <div className="flex shrink-0 justify-end gap-2 border-t border-line px-4 py-2">{footer}</div> : null;
-
-  if (desktop) {
-    return createPortal(
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="false"
-        aria-labelledby={titleId}
-        tabIndex={-1}
-        style={{ top: placement?.top ?? -9999, left: placement?.left ?? -9999, maxHeight: placement?.maxHeight, width: POPOVER_WIDTH }}
-        className={cn(
-          "absolute z-panel flex flex-col overflow-hidden rounded-lg border border-line",
-          "bg-canvas-elevated text-fg shadow-overlay outline-none animate-fade-in motion-reduce:animate-none",
-        )}
-      >
-        {header}
-        {body}
-        {foot}
-      </div>,
-      portalRoot(),
-    );
-  }
+  }, [onClose]);
 
   return createPortal(
-    <div className="fixed inset-0 z-sheet flex items-end">
-      {/* touch-none: 배경을 끌어도 뒤의 본문이 스크롤되지 않게(스크롤 잠금 없이) */}
-      <div aria-hidden="true" className="absolute inset-0 touch-none bg-overlay animate-fade-in motion-reduce:animate-none" onClick={onClose} />
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        tabIndex={-1}
-        className={cn(
-          "relative flex w-full flex-col overflow-hidden rounded-t-xl border-t border-line",
-          sheetSize === "half" ? "h-[55dvh]" : "max-h-[85dvh]",
-          "bg-canvas-elevated text-fg shadow-overlay outline-none pb-safe-bottom animate-sheet-up motion-reduce:animate-none",
-        )}
-      >
-        <div className="flex shrink-0 justify-center pt-2" aria-hidden="true">
-          <span className="h-1 w-9 rounded-full bg-line-strong" />
+    <div
+      ref={panelRef}
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby={titleId}
+      tabIndex={-1}
+      style={{ top: placement?.top ?? -9999, left: placement?.left ?? -9999, maxHeight: placement?.maxHeight, width: POPOVER_WIDTH }}
+      className="absolute z-panel flex flex-col overflow-hidden border border-line bg-canvas-elevated text-fg shadow-overlay outline-none animate-fade-in motion-reduce:animate-none"
+    >
+      <div className="flex shrink-0 items-start gap-2 px-4 pb-1 pt-3">
+        <div className="min-w-0 flex-1">
+          <h2 id={titleId} className="text-base font-semibold text-fg">{title}</h2>
+          {description ? <p className="mt-1 text-xs text-fg-muted">{description}</p> : null}
         </div>
-        {header}
-        {body}
-        {foot}
+        <IconButton aria-label={t.close} onClick={onClose} className="-mr-2 -mt-1" icon={<X aria-hidden="true" />} />
       </div>
+      <OverlayBody scrollRef={scrollRef} contentRef={contentRef} labelId={titleId}>{children}</OverlayBody>
+      {footer ? <div className="flex shrink-0 justify-end gap-2 border-t border-line px-4 py-2">{footer}</div> : null}
     </div>,
     portalRoot(),
   );
+}
+
+/** 모바일 — 키트 하단 시트. 키트의 스크롤 잠금은 overflow 만 바꿔서 닫아도 읽던 자리(window.scrollY)가 그대로다. */
+function ReadingSheet({ open, onClose, title, description, children, footer, sheetSize }: ReadingOverlayProps) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  return (
+    <Sheet open={open} onOpenChange={(next) => { if (!next) { onClose(); } }} title={<span id={titleId}>{title}</span>} description={description} footer={footer}>
+      {/* 시트 본문의 좌우 여백(16)만큼 넓혀 스크롤 막대·페이드가 시트 끝까지 닿게 한다 */}
+      <div className={cn("-mx-4 flex flex-col", sheetSize === "half" ? "h-[45dvh]" : "max-h-[60dvh]")}>
+        <OverlayBody scrollRef={scrollRef} contentRef={contentRef} labelId={titleId}>{children}</OverlayBody>
+      </div>
+    </Sheet>
+  );
+}
+
+/**
+ * 강의 읽기 중 보조 설명 — 본문을 밀어내거나 스크롤 위치를 바꾸지 않는 오버레이.
+ * 데스크톱(md+): 대상 옆에 붙는 팝오버(문서 좌표, 본문과 함께 스크롤). 모바일: 키트 하단 시트.
+ * 설명은 열린 뒤에 도착해 커지므로 내용 크기가 바뀔 때마다 자리를 다시 잡는다(한 번만 재면 화면 아래로 잘렸다, 2026-11-10).
+ */
+export function ReadingOverlay({ open, sheetSize = "fit", ...rest }: ReadingOverlayProps) {
+  const desktop = useMediaQuery("(min-width: 768px)");
+  if (!desktop) { return <ReadingSheet open={open} sheetSize={sheetSize} {...rest} />; }
+  return open ? <ReadingPopover {...rest} /> : null;
 }

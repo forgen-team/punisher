@@ -1,7 +1,7 @@
 
 import { Link } from "@/src/shared/lib/router";
 import { forwardRef, useState } from "react";
-import { Button, Section } from "@forgen-team/ui";
+import { Button, Checkbox, Section } from "@forgen-team/ui";
 import { chapterCourseHref, useBatchMarkKnown } from "@/src/entities/punisher";
 import type { PlacementResult as Placement } from "@/src/shared/api/punisher";
 import { useT } from "@/src/shared/i18n";
@@ -37,16 +37,13 @@ export const PlacementResult = forwardRef<HTMLDivElement, { placement: Placement
         <ul className="flex flex-col divide-y divide-line">
           {placement.candidates.map((c) => (
             <li key={c.conceptId}>
-              <label className="flex min-h-touch cursor-pointer items-center gap-3 py-2 text-sm font-medium text-fg">
-                <input
-                  type="checkbox"
-                  className="size-5 shrink-0 accent-accent-solid"
-                  checked={picked.has(c.conceptId)}
-                  disabled={running || done}
-                  onChange={() => toggle(c.conceptId)}
-                />
-                {c.conceptName}
-              </label>
+              <Checkbox
+                className="min-h-touch w-full py-2"
+                label={c.conceptName}
+                checked={picked.has(c.conceptId)}
+                disabled={running || done}
+                onCheckedChange={() => toggle(c.conceptId)}
+              />
             </li>
           ))}
         </ul>

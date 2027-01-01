@@ -1,4 +1,5 @@
 import { defineMessages } from "@/src/shared/i18n";
+import { unit } from "@/src/shared/i18n/format";
 
 /**
  * 단독판 로컬 AI CLI(claude·codex·agy) 상태 안내. 서버 /v1/status 의 message·steps 는 한국어라
@@ -100,7 +101,7 @@ export const panelMessages = defineMessages({
     loginUnknown: "로그인 확인 전",
     statusLoadFailed: "상태를 불러오지 못했어요.",
     activeJobs: "진행 중 생성",
-    activeCount: (active: number, queued: number) => `${active}개${queued > 0 ? ` · 대기 ${queued}개` : ""}`,
+    activeCount: (active: number, queued: number) => `${unit(active, "item")}${queued > 0 ? ` · 대기 ${unit(queued, "item")}` : ""}`,
     dataDir: "데이터 위치",
     version: "punisher 버전",
     witemsConnected: "Witems AI 연결을 써요(셸을 따름).",

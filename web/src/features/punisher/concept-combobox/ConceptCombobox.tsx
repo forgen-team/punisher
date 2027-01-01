@@ -85,12 +85,12 @@ export function ConceptCombobox({ label, value, onChange, max = 10 }: ConceptCom
   const activeId = open && options[active] ? `${listId}-${options[active].id}` : undefined;
 
   return (
-    <div className="relative flex flex-col gap-1.5">
+    <div className="relative flex flex-col gap-2">
       <label htmlFor={inputId} className="text-sm font-medium text-fg">
         {label} <span className="text-xs font-normal text-fg-muted">({value.length}/{max})</span>
       </label>
       {value.length > 0 && (
-        <ul className="flex flex-wrap gap-1.5" aria-label={t.selected}>
+        <ul className="flex flex-wrap gap-2" aria-label={t.selected}>
           {value.map((id) => (
             <li key={id} className="inline-flex h-8 items-center gap-1 bg-accent-subtle pl-3 pr-1 text-sm text-accent-text">
               {byId.get(id)?.name ?? id}
@@ -132,7 +132,7 @@ export function ConceptCombobox({ label, value, onChange, max = 10 }: ConceptCom
           id={listId}
           role="listbox"
           aria-label={t.options(label)}
-          className="absolute left-0 right-0 top-full z-panel mt-1 max-h-64 overflow-y-auto rounded-md border border-line bg-canvas-elevated py-1 shadow-overlay"
+          className="absolute left-0 right-0 top-full z-panel mt-1 max-h-64 overflow-y-auto border border-line bg-canvas-elevated py-1 shadow-overlay"
         >
           {options.map((c, index) => (
             <li

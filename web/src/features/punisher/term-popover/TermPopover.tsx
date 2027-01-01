@@ -116,8 +116,8 @@ export function TermPopover({ term, conceptId, fallbackText, proposed, onBeforeD
         className={cn(
           // 문장 속 용어: 보이는 크기·행간은 그대로, 위아래 터치 영역만 44px 이상(줄 높이 약 28px + 위아래 10px).
           inline
-            ? "relative inline rounded-sm text-accent-text underline decoration-dotted underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-['']"
-            : "inline-flex min-h-touch items-center gap-1.5 rounded-sm text-base font-medium text-accent-text underline decoration-dotted underline-offset-4",
+            ? "relative inline text-accent-text underline decoration-dotted underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-['']"
+            : "inline-flex min-h-touch items-center gap-2 text-base font-medium text-accent-text underline decoration-dotted underline-offset-4",
           focusRing,
         )}
       >

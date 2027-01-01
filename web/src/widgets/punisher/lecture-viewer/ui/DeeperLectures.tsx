@@ -56,7 +56,7 @@ export const DeeperLecturesSection = forwardRef<HTMLElement, LinkedLecturesSecti
   if (kind === "regenerated") {
     // 같은 제목이 반복되던 줄: 주 줄은 '판 n · 만든 날 · 프롬프트 버전', 제목은 지금 보는 판과 다를 때만.
     return (
-      <section ref={ref} id={`${kind}-lectures`} tabIndex={-1} className="mt-10 scroll-mt-28 outline-none">
+      <section ref={ref} id={`${kind}-lectures`} tabIndex={-1} className="mt-12 scroll-mt-28 outline-none">
         <Section title={copy.title} description={copy.description}>
           <List>
             {versionRows(lectures, current).map((r) => {
@@ -74,7 +74,7 @@ export const DeeperLecturesSection = forwardRef<HTMLElement, LinkedLecturesSecti
     );
   }
   return (
-    <section ref={ref} id={`${kind}-lectures`} tabIndex={-1} className="mt-10 scroll-mt-28 outline-none">
+    <section ref={ref} id={`${kind}-lectures`} tabIndex={-1} className="mt-12 scroll-mt-28 outline-none">
       <Section title={copy.title} description={copy.description}>
         <List>
           {lectures.map((l) => (

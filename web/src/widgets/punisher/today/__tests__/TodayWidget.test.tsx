@@ -1,3 +1,4 @@
+import { formatDate } from "@/src/shared/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -187,7 +188,7 @@ describe("오늘 — 상자·묶음", () => {
   it("오늘 날짜는 본문이 아니라 화면 부제(Page subtitle)로 넘긴다", async () => {
     renderToday();
     await box("지금 듣는 코스");
-    const date = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", weekday: "long" }).format(new Date());
+    const date = formatDate(new Date(), "ko", { month: "long", day: "numeric", weekday: "long" });
     expect(subtitle).toBe(date);
     expect(screen.queryByText(date)).toBeNull();
   });

@@ -1,4 +1,5 @@
 import { defineMessages } from "@/src/shared/i18n";
+import { unit } from "@/src/shared/i18n/format";
 
 export const messages = defineMessages({
   ko: {
@@ -7,7 +8,7 @@ export const messages = defineMessages({
     here: "지금 여기",
     back: "돌아가기",
     backTo: (name: string) => `${name}, 읽던 곳으로 돌아가기`,
-    hidden: (n: number) => `사이의 강의 ${n}개 보기`,
+    hidden: (n: number) => `사이의 강의 ${unit(n, "item")} 보기`,
     place: (course: string, n: number) => `${course} ${n}강`,
     oneUp: (name: string) => `${name}, 한 단계 돌아가기`,
     toStart: (name: string) => `처음 강의 ${name}, 읽던 곳으로`,

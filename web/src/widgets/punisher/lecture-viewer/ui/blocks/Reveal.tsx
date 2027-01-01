@@ -16,7 +16,7 @@ export function Reveal({ label, children }: { label: string; children: ReactNode
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((prev) => !prev)}
-        className={cn("inline-flex min-h-touch items-center gap-1 rounded-sm text-sm font-medium text-accent-text md:min-h-9", focusRing)}
+        className={cn("inline-flex min-h-touch items-center gap-1 text-sm font-medium text-accent-text md:min-h-9", focusRing)}
       >
         <ChevronRight className={cn("size-4 transition-transform", open && "rotate-90")} aria-hidden="true" />
         {label}

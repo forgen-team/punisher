@@ -34,7 +34,7 @@ export function HistorySheet({ blockId, open, restoring, onClose, onRestore, onL
       ) : (
         <ul role="list" className="flex flex-col gap-3">
           {items.map((entry) => (
-            <li key={entry.id} className="rounded-md border border-line p-3">
+            <li key={entry.id} className="border border-line p-3">
               <p className="text-xs text-fg-muted">
                 {formatDate(new Date(entry.createdAt), locale, DATE_OPTIONS)} · {actionLabels[entry.action]}
               </p>

@@ -10,7 +10,7 @@ function PromptText({ label, text }: { label: string; text: string }) {
   return (
     <div className="flex flex-col gap-1">
       <p className="text-xs font-semibold text-fg-secondary">{label}</p>
-      <pre className="max-h-[50vh] overflow-auto whitespace-pre-wrap break-words rounded-md border border-line bg-canvas-subtle p-3 text-xs leading-5 text-fg">
+      <pre className="max-h-[50vh] overflow-auto whitespace-pre-wrap break-words border border-line bg-canvas-subtle p-3 text-xs leading-5 text-fg">
         {text}
       </pre>
     </div>
@@ -38,7 +38,7 @@ export function PreviewView({ blockId, draft }: { blockId: string; draft: string
         {t.previewNote(p.conceptName)}<code>{p.version}</code>
       </p>
       {p.unknownVars.length > 0 && (
-        <p role="alert" className="rounded-md bg-warning-subtle px-3 py-2 text-xs text-warning">
+        <p role="alert" className="bg-warning-subtle px-3 py-2 text-xs text-warning">
           {t.unknownVarsPreview(p.unknownVars.map((v) => `{{${v}}}`).join(", "))}
         </p>
       )}

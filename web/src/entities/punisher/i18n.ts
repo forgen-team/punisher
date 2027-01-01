@@ -1,5 +1,6 @@
 import { CHECK_MAX_ANSWER_CHARS, CHECK_MAX_DISPUTE_CHARS } from "@/src/shared/api/punisher";
 import { defineMessages } from "@/src/shared/i18n";
+import { unit } from "@/src/shared/i18n/format";
 
 /** entities/punisher 화면 문구(배지·레벨 점·추천 이유·확인/설정 오류). 상태 이름표(Record)는 ui/constants.ts 의 *_BY_LOCALE. */
 export const messages = defineMessages({
@@ -12,7 +13,7 @@ export const messages = defineMessages({
     reviewIncomplete: "검수 미완료",
     instantLecture: "즉석 강의",
     masteryAria: (label: string, grader: string) => `숙달 ${label}${grader ? `, 채점 ${grader}` : ""}`,
-    uncheckedObjectives: (n: number) => `새 목표 ${n}개 미확인`,
+    uncheckedObjectives: (n: number) => `새 목표 ${unit(n, "item")} 미확인`,
   },
   en: {
     areaOther: "Other",

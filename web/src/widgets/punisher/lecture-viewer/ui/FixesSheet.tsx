@@ -37,7 +37,7 @@ export function FixesSheet({ lectureId, fixes, sections, open, onClose }: FixesS
         {fixes.map((f) => (
           <li key={f.section}>
             <p className="text-sm font-semibold">{title(f.section)}</p>
-            <ul className="mt-0.5 list-disc pl-5 text-sm text-fg-secondary">
+            <ul className="mt-1 list-disc pl-6 text-sm text-fg-secondary">
               {f.reasons.map((r) => (
                 <li key={r} className="break-keep">{r}</li>
               ))}

@@ -35,10 +35,10 @@ const components: Components = {
     <blockquote className="my-3 border-l-2 border-line-strong pl-3 text-fg-secondary">{children}</blockquote>
   ),
   code: ({ children, className }) => (
-    <code className={cn("rounded-sm bg-canvas-subtle px-1 py-0.5 font-mono text-sm", className)}>{children}</code>
+    <code className={cn("bg-canvas-subtle px-1 font-mono text-sm", className)}>{children}</code>
   ),
   pre: ({ children }) => (
-    <pre className="my-3 overflow-x-auto rounded-md border border-line bg-canvas-subtle p-3 text-sm [&>code]:bg-transparent [&>code]:p-0">
+    <pre className="my-3 overflow-x-auto border border-line bg-canvas-subtle p-3 text-sm [&>code]:bg-transparent [&>code]:p-0">
       {children}
     </pre>
   ),

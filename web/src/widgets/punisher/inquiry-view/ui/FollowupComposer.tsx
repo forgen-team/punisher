@@ -54,17 +54,17 @@ export const FollowupComposer = forwardRef<HTMLTextAreaElement, FollowupComposer
 
   if (left <= 0) {
     return (
-      <p className="mt-10 break-keep rounded-md bg-canvas-subtle px-3 py-2 text-sm text-fg-secondary">
+      <p className="mt-12 break-keep bg-canvas-subtle px-3 py-2 text-sm text-fg-secondary">
         {t.followupLimit}
       </p>
     );
   }
 
   return (
-    <Section title={t.followupHeading} description={t.composerDescription(left)} className="mt-10">
+    <Section title={t.followupHeading} description={t.composerDescription(left)} className="mt-12">
       <div className="flex flex-col gap-2">
         {quote && (
-          <div className="flex items-start gap-2 rounded-md bg-canvas-subtle py-1 pl-3 pr-1">
+          <div className="flex items-start gap-2 bg-canvas-subtle py-1 pl-3 pr-1">
             <blockquote className="line-clamp-3 min-w-0 flex-1 break-keep py-1 text-sm text-fg-secondary">{quote}</blockquote>
             <IconButton size="sm" aria-label={t.removeQuote} onClick={onClearQuote} icon={<X aria-hidden="true" />} />
           </div>

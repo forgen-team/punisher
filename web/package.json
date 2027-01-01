@@ -14,6 +14,7 @@
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^6.0.0",
     "@fontsource/ibm-plex-sans-kr": "^6.0.0",
+    "@forgen-team/content": "0.1.0-beta.2",
     "@forgen-team/tailwind-preset": "0.1.0-beta.1",
     "@forgen-team/tokens": "0.1.0-beta.8",
     "@forgen-team/ui": "0.1.0-beta.63",

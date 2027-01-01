@@ -1,6 +1,6 @@
 import { useRouter } from "@/src/shared/lib/router";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Button, ErrorState, Section, TextField } from "@forgen-team/ui";
+import { Button, ErrorState, ProgressSegments, Section, TextField } from "@forgen-team/ui";
 import { chapterCourseHref, describeCheckError, useApplyChapterDraft, useChapterSuggestions, useCreateChapterDraft, useGraph, useStartDiagnostic } from "@/src/entities/punisher";
 import { checkHref } from "@/src/features/punisher/check-start";
 import { PunisherApiError, describePunisherError, type ChapterDraftResponse } from "@/src/shared/api/punisher";
@@ -28,23 +28,12 @@ interface PickerDraft {
 
 const EMPTY_DRAFT: PickerDraft = { selected: [], freeText: "", preview: null };
 
-/** 단계 줄 "n/4 · 단계 이름" + 진행 막대. */
+/** 진행 막대 + 단계 줄 "n/4 · 단계 이름". */
 function StepMeta({ step, total, label, progress }: { step: number; total: number; label: string; progress: string }) {
-  const percent = Math.round((step / total) * 100);
   return (
-    <div>
-      <p aria-live="polite" className="text-sm text-fg-secondary tabular-nums">{label}</p>
-      <div
-        role="progressbar"
-        aria-label={progress}
-        aria-valuenow={percent}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        className="mt-2 h-1 w-full overflow-hidden rounded-full bg-canvas-hover"
-      >
-        <div className="h-full bg-accent-solid" style={{ width: `${percent}%` }} />
-      </div>
-    </div>
+    <ProgressSegments total={total} done={step} current={step} label={progress} valueText={label}>
+      <span aria-live="polite">{label}</span>
+    </ProgressSegments>
   );
 }
 

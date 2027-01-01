@@ -82,7 +82,8 @@ describe("진행 중 복습 세션", () => {
     render(<CheckView checkId="s1" />, { wrapper });
     expect(titleSet).toBe("복습");
     expect(screen.getByText("2/3 · 복습")).toBeInTheDocument();
-    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "33");
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuemax", "3");
     expect(screen.getByText("둘째 질문")).toBeInTheDocument();
     expect(screen.queryByText("첫 질문")).toBeNull();
     expect(screen.getByRole("button", { name: "그냥 알려줘" })).toBeInTheDocument();

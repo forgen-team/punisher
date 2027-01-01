@@ -1,5 +1,6 @@
 import type { CheckSessionStatus, Confidence } from "@/src/shared/api/punisher";
 import { defineMessages, type Locale } from "@/src/shared/i18n";
+import { unit } from "@/src/shared/i18n/format";
 
 /** 목적격 조사(을/를) — 마지막 글자 받침으로 가른다. 한글이 아니면 '를'. */
 export function objectParticle(word: string): string {
@@ -17,8 +18,8 @@ export const messages = defineMessages({
     skip: "건너뛰기",
     menuStop: "그만두기",
     stopConfirmTitle: (name: string) => `'${name}'${objectParticle(name)} 여기서 그만둘까요?`,
-    stopConfirmReview: (answered: number, remaining: number) => `답한 ${answered}개는 저장하고, 남은 ${remaining}개는 내일 복습으로 넘겨요.`,
-    stopConfirmOther: (answered: number, remaining: number) => `답한 ${answered}개는 저장하고, 남은 ${remaining}개는 하지 않고 끝내요.`,
+    stopConfirmReview: (answered: number, remaining: number) => `답한 ${unit(answered, "item")}는 저장하고, 남은 ${unit(remaining, "item")}는 내일 복습으로 넘겨요.`,
+    stopConfirmOther: (answered: number, remaining: number) => `답한 ${unit(answered, "item")}는 저장하고, 남은 ${unit(remaining, "item")}는 하지 않고 끝내요.`,
     skippedToast: "건너뛰었어요",
     cancel: "취소",
     cancelledToast: "문제 만들기를 취소했어요",
@@ -34,9 +35,9 @@ export const messages = defineMessages({
     nextItem: "다음 문항",
     seeResult: "결과 보기",
     progress: "진행",
-    finishedReview: (n: number) => `복습 ${n}개를 마쳤어요`,
-    finishedItems: (n: number) => `문항 ${n}개를 마쳤어요`,
-    continueUnchecked: (n: number) => `확인 대기 ${n}개 이어서`,
+    finishedReview: (n: number) => `복습 ${unit(n, "item")}를 마쳤어요`,
+    finishedItems: (n: number) => `문항 ${unit(n, "item")}를 마쳤어요`,
+    continueUnchecked: (n: number) => `확인 대기 ${unit(n, "item")} 이어서`,
     confidence: "확신도",
     dispute: "내 답이 맞아요",
     myAnswer: "내 답: ",
@@ -64,7 +65,7 @@ export const messages = defineMessages({
     placementConfirm: "이미 앎으로 표시",
     placementConfirmed: "이미 앎으로 표시함",
     placementCourse: "강의 목차 보기",
-    placementFailed: (n: number) => `${n}개를 표시하지 못했어요. 다시 눌러 주세요.`,
+    placementFailed: (n: number) => `${unit(n, "item")}를 표시하지 못했어요. 다시 눌러 주세요.`,
     misconceptionRevealed: (text: string) => `드러난 오개념: ${text}`,
     misconceptionAcknowledge: "맞아요, 그렇게 알았어요",
     misconceptionAcknowledged: "인정함",

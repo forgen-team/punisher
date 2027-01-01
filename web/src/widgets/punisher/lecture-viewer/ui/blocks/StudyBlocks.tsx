@@ -19,7 +19,7 @@ const KEYPOINT_ICONS: Record<string, LucideIcon> = { definition: BookMarked, cau
 
 function CardTitle({ icon: Icon, className, children }: { icon: LucideIcon; className?: string; children: ReactNode }) {
   return (
-    <p className={cn("flex items-center gap-1.5 text-sm font-semibold", className)}>
+    <p className={cn("flex items-center gap-2 text-sm font-semibold", className)}>
       <Icon className="size-4 shrink-0" aria-hidden="true" />
       {children}
     </p>
@@ -39,7 +39,7 @@ function StudyCard({ title, aside, children }: { title: string; aside?: ReactNod
 }
 
 /** '주의'·'흔한 오해' 상자(경고색) — 규칙·정의(액센트 막대 + 옅은 회색 면)와 다크에서도 구분되게 면 색을 나눈다. */
-export const WARNING_BOX = "my-4 rounded-md border-l-2 border-warning bg-warning-subtle px-3 py-2";
+export const WARNING_BOX = "my-4 border-l-2 border-warning bg-warning-subtle px-3 py-2";
 
 /** `@@keypoint kind=…` — 강조 상자(제목은 종류 라벨) */
 export function KeypointBlock({ kind, text, renderTerm }: { kind?: string; text?: string; renderTerm?: RenderTerm }) {
@@ -49,7 +49,7 @@ export function KeypointBlock({ kind, text, renderTerm }: { kind?: string; text?
   return (
     <aside
       role="note"
-      className={caution ? WARNING_BOX : "my-4 rounded-md border-l-2 border-accent bg-canvas-subtle px-3 py-2"}
+      className={caution ? WARNING_BOX : "my-4 border-l-2 border-accent bg-canvas-subtle px-3 py-2"}
     >
       <CardTitle icon={icon} className={caution ? "text-warning" : "text-accent-text"}>
         {t.keypoint(kind ?? "")}

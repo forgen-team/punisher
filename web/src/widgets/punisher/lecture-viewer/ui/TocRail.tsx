@@ -62,7 +62,7 @@ export function TocRail({ sections, totalMinutes, activeAnchor }: TocRailProps) 
                 aria-label={label}
                 aria-current={current ? "location" : undefined}
                 onClick={() => scrollToAnchor(s.anchor)}
-                className={cn("flex size-6 items-center justify-center rounded-md hover:bg-canvas-hover", focusRing)}
+                className={cn("flex size-6 items-center justify-center hover:bg-canvas-hover", focusRing)}
               >
                 <span aria-hidden="true" className={cn("block rounded-full transition-all", dot)} />
               </button>
@@ -71,7 +71,7 @@ export function TocRail({ sections, totalMinutes, activeAnchor }: TocRailProps) 
         })}
       </ol>
       {open && (
-        <div id={panelId} className="absolute left-full top-0 z-panel ml-2 w-64 rounded-lg border border-line bg-canvas-elevated p-2 shadow-md">
+        <div id={panelId} className="absolute left-full top-0 z-panel ml-2 w-64 border border-line bg-canvas-elevated p-2 shadow-md">
           <SectionToc sections={sections} totalMinutes={totalMinutes} activeAnchor={activeAnchor} onNavigate={(scroll) => { setOpen(false); requestAnimationFrame(scroll); }} />
         </div>
       )}

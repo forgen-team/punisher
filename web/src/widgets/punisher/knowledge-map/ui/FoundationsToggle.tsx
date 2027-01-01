@@ -17,7 +17,7 @@ interface FoundationsToggleProps {
 export function FoundationsToggle({ count, expanded, onToggle }: FoundationsToggleProps) {
   const t = useT(messages);
   return (
-    <div className="flex min-h-touch items-center justify-between gap-3 rounded-lg border border-dashed border-line px-3 py-1.5">
+    <div className="flex min-h-touch items-center justify-between gap-3 border border-dashed border-line px-3 py-2">
       <p className="min-w-0 text-sm text-fg-secondary">
         <span className="font-medium text-fg">{t.foundationsTitle}</span>{" "}
         {expanded ? t.foundationsShown(count) : t.foundationsHidden(count)}

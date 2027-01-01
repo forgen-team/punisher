@@ -1,4 +1,5 @@
 import { defineMessages } from "@/src/shared/i18n";
+import { unit } from "@/src/shared/i18n/format";
 
 export const messages = defineMessages({
   ko: {
@@ -6,7 +7,7 @@ export const messages = defineMessages({
     placeholder: "예) TCP 핸드셰이크, 쿠버네티스 네트워킹",
     send: "보내기",
     lecturePlan: (name: string) => `AI가 강의 한 편(${name})으로 만들게요`,
-    chapterPlan: (n: number) => `AI가 새 코스(개념 약 ${n}개)로 만들게요`,
+    chapterPlan: (n: number) => `AI가 새 코스(개념 약 ${unit(n, "item")})로 만들게요`,
     switchToChapter: "새 코스로 바꾸기",
     switchToLecture: "강의 한 편으로 바꾸기",
     startLecture: "강의 시작",

@@ -21,7 +21,7 @@ export function LabResultPanel({ anchor, text: labText }: { anchor: string; text
   if (attempt) {
     return (
       <div className="mt-2">
-        <pre className="max-h-48 overflow-auto whitespace-pre rounded-sm bg-canvas-subtle px-2 py-1.5 text-xs text-fg-secondary">
+        <pre className="max-h-48 overflow-auto whitespace-pre bg-canvas-subtle px-2 py-2 text-xs text-fg-secondary">
           <span className="sr-only">{t.labOutput}: </span>
           {attempt.answer}
         </pre>

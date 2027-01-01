@@ -1,4 +1,5 @@
 import { defineMessages } from "@/src/shared/i18n";
+import { unit } from "@/src/shared/i18n/format";
 
 export const messages = defineMessages({
   ko: {
@@ -11,7 +12,7 @@ export const messages = defineMessages({
     altStartFailed: (error: string) => `재설명을 시작하지 못했습니다: ${error}`,
     wrapup: "마무리",
     markComplete: "완료로 표시",
-    completedLine: (n: number) => (n > 0 ? `완료했어요 · 학습 목표 ${n}개` : "완료했어요"),
+    completedLine: (n: number) => (n > 0 ? `완료했어요 · 학습 목표 ${unit(n, "item")}` : "완료했어요"),
     checkedLine: (score: string, nextReview?: string) => (nextReview ? `확인 결과 ${score} · 다음 복습 ${nextReview}` : `확인 결과 ${score}`),
     nextLecture: (title: string) => `다음 강의: ${title}`,
     toToday: "오늘로",

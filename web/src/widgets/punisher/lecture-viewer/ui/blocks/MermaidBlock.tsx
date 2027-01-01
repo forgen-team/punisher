@@ -104,7 +104,7 @@ export function MermaidBlock({ source, title }: { source: string; title?: string
     <figure
       role="img"
       aria-label={title ?? t.diagram}
-      className="my-4 flex justify-center overflow-x-auto rounded-md border border-line bg-canvas-elevated p-3"
+      className="my-4 flex justify-center overflow-x-auto border border-line bg-canvas-elevated p-3"
     >
       {svg ? (
         // SVG is produced by mermaid with securityLevel "strict" (sanitized labels).

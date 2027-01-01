@@ -1,4 +1,5 @@
 import { defineMessages } from "@/src/shared/i18n";
+import { unit } from "@/src/shared/i18n/format";
 
 /** 강의 뷰어 화면 문구 */
 export const messages = defineMessages({
@@ -16,9 +17,9 @@ export const messages = defineMessages({
     menuPrompts: "강의 프롬프트",
     menuMap: "지도에서 보기",
     sourcesTitle: "이 강의의 출처",
-    aboutMinutes: (n: number) => `약 ${n}분`,
-    totalMinutes: (n: number) => `약 ${n}분`,
-    minutes: (n: number) => `${n}분`,
+    aboutMinutes: (n: number) => `약 ${unit(n, "minute")}`,
+    totalMinutes: (n: number) => `약 ${unit(n, "minute")}`,
+    minutes: (n: number) => unit(n, "minute"),
     toc: "목차",
     tocNav: "강의 목차",
     tocCollapse: "목차 접기",

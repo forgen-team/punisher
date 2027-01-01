@@ -1,4 +1,5 @@
 import { defineMessages } from "@/src/shared/i18n";
+import { unit } from "@/src/shared/i18n/format";
 
 export const messages = defineMessages({
   ko: {
@@ -12,7 +13,7 @@ export const messages = defineMessages({
     delete: "삭제",
     confirmDelete: (title: string) => `'${title}' 목표를 삭제할까요?`,
     goalName: "목표 이름",
-    goalMeta: (status: string, due: string, n: number) => `${status} · ${due ? `${due}까지` : "기한 없음"} · 목표 개념 ${n}개`,
+    goalMeta: (status: string, due: string, n: number) => `${status} · ${due ? `${due}까지` : "기한 없음"} · 목표 개념 ${unit(n, "item")}`,
     goalMenu: (title: string) => `${title} 목표 메뉴`,
     myGoals: "내 목표",
     emptyTitle: "아직 목표가 없어요",
@@ -25,9 +26,9 @@ export const messages = defineMessages({
     clearDeadline: "기한 지우기",
     planDone: "경로를 다 마쳤어요.",
     planOverdue: "기한까지 공부할 날이 남지 않았어요. 기한을 다시 정해 보세요.",
-    planOnTrack: (perDay: number, due: string, daily: number) => `하루 약 ${perDay}분이면 ${due}까지 끝나요(지금 하루 ${daily}분).`,
-    planTight: (perDay: number, daily: number, finish: string) => `기한까지 하루 약 ${perDay}분이 필요해요. 지금 하루 ${daily}분이면 ${finish}쯤 끝나요.`,
-    planNoDeadline: (n: number, finish: string) => `남은 개념 ${n}개 — 지금 학습량이면 ${finish}쯤 끝나요.`,
+    planOnTrack: (perDay: number, due: string, daily: number) => `하루 약 ${unit(perDay, "minute")}이면 ${due}까지 끝나요(지금 하루 ${unit(daily, "minute")}).`,
+    planTight: (perDay: number, daily: number, finish: string) => `기한까지 하루 약 ${unit(perDay, "minute")}이 필요해요. 지금 하루 ${unit(daily, "minute")}이면 ${finish}쯤 끝나요.`,
+    planNoDeadline: (n: number, finish: string) => `남은 개념 ${unit(n, "item")} — 지금 학습량이면 ${finish}쯤 끝나요.`,
   },
   en: {
     pathCompleted: "Path complete",

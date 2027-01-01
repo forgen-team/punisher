@@ -156,7 +156,7 @@ export function InquiryView({ inquiryId }: { inquiryId: string }) {
         {/* 후속 답의 진행은 늘 있는 라이브 영역으로 읽어 준다(내용만 바뀜). */}
         <p role="status" aria-live="polite" className="sr-only">{followupAnnouncement}</p>
         {q && !generating && q.error && hasContent && (
-          <p role="alert" className="mt-3 flex flex-wrap items-center gap-2 break-keep rounded-md bg-warning-subtle px-3 py-2 text-sm text-warning">
+          <p role="alert" className="mt-3 flex flex-wrap items-center gap-2 break-keep bg-warning-subtle px-3 py-2 text-sm text-warning">
             {t.regenerateFailed}
             <Button size="sm" variant="ghost" onClick={() => q && regenerate.mutate(q.id)} loading={regenerate.isPending}>
               {t.retry}
@@ -180,7 +180,7 @@ export function InquiryView({ inquiryId }: { inquiryId: string }) {
             </div>
           )}
           {unanswered.map((f) => (
-            <section key={f.id} aria-label={t.followupRegion} className="mt-10">
+            <section key={f.id} aria-label={t.followupRegion} className="mt-12">
               <p className="mb-3 border-b border-line pb-2 text-xs font-medium text-fg-muted">{t.followupHeading}</p>
               <FollowupQuestion followup={f} />
               {f.status === "pending" ? (
@@ -219,14 +219,14 @@ export function InquiryView({ inquiryId }: { inquiryId: string }) {
           )}
 
           {hasContent && q?.concepts && q.concepts.length > 0 && (
-            <div className="mt-10 lg:hidden">
+            <div className="mt-12 lg:hidden">
               <InquiryConcepts concepts={q.concepts} />
             </div>
           )}
         </div>
 
         {hasContent && (
-          <div className="mt-10 flex flex-col gap-2 border-t border-line pt-4">
+          <div className="mt-12 flex flex-col gap-2 border-t border-line pt-4">
             {read && <p role="status" className="text-sm text-fg-secondary">{t.readDone}</p>}
             <div className="flex flex-wrap items-center gap-2">
               {read ? (

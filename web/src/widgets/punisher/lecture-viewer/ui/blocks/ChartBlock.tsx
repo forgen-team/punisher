@@ -41,7 +41,7 @@ function Legend({ data }: { data: ChartData }) {
   return (
     <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-fg-secondary" aria-hidden="true">
       {data.series.map((s, index) => (
-        <li key={index} className="flex items-center gap-1.5">
+        <li key={index} className="flex items-center gap-2">
           <svg width="20" height="8" className="shrink-0">
             {data.kind === "bar" ? (
               <rect x="4" y="0" width="12" height="8" fill={SERIES_COLORS[index]} />
@@ -97,7 +97,7 @@ export function ChartBlock({ data }: { data: ChartData }) {
   const muted = "var(--color-text-muted)";
 
   return (
-    <figure className="my-4 rounded-md border border-line bg-canvas-elevated p-3">
+    <figure className="my-4 border border-line bg-canvas-elevated p-3">
       {data.title && <figcaption className="mb-2 text-sm font-semibold text-fg">{data.title}</figcaption>}
       <div ref={ref} className="w-full">
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="block h-auto max-w-full" aria-hidden="true" fontSize={FONT_PX}>

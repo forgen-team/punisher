@@ -32,7 +32,7 @@ export function ExercisePanel({ anchor, problem, solution, solutionView, fallbac
     return (
       <div className="mt-2">
         {attempt.answer && (
-          <p className="whitespace-pre-wrap break-keep rounded-sm bg-canvas-subtle px-2 py-1.5 text-sm text-fg-secondary">
+          <p className="whitespace-pre-wrap break-keep bg-canvas-subtle px-2 py-2 text-sm text-fg-secondary">
             <span className="sr-only">{t.myAnswer}: </span>
             {attempt.answer}
           </p>

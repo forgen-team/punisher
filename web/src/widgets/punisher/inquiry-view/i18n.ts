@@ -1,5 +1,6 @@
 import type { InquiryFollowup } from "@/src/shared/api/punisher";
 import { defineMessages, type Locale } from "@/src/shared/i18n";
+import { unit } from "@/src/shared/i18n/format";
 
 export const messages = defineMessages({
   ko: {
@@ -7,7 +8,7 @@ export const messages = defineMessages({
     rewriting: "새 해설을 쓰는 중이에요 · 끝나면 바뀌어요",
     writing: "해설을 쓰는 중이에요 · 보통 1~3분, 나가도 계속 써요",
     failed: "해설을 만들지 못했어요",
-    meta: (date: string, minutes: number) => ["질문 해설", date, minutes > 0 ? `약 ${minutes}분` : ""].filter(Boolean).join(" · "),
+    meta: (date: string, minutes: number) => ["질문 해설", date, minutes > 0 ? `약 ${unit(minutes, "minute")}` : ""].filter(Boolean).join(" · "),
     readDone: "읽음으로 표시했어요",
     unread: "목록에 다시 두기",
     markRead: "읽음으로 표시",
@@ -18,7 +19,7 @@ export const messages = defineMessages({
     assistEmpty: "이 해설에는 지도와 이어진 개념이 없어요.",
     title: "질문 해설",
     toc: "목차",
-    tocTotal: (n: number) => `약 ${n}분`,
+    tocTotal: (n: number) => `약 ${unit(n, "minute")}`,
     regenerateFailed: "다시 만들기에 실패해 이전 해설을 보여 드려요.",
     retry: "다시 시도",
     followupRegion: "이어서 물은 질문",
@@ -47,7 +48,7 @@ export const messages = defineMessages({
     causesNote: "일반 원리 · 근거 문서는 섹션 끝에",
     assumptionsNote: "질문만으로는 알 수 없어 내 환경을 추정한 부분이에요. 아래 ‘확인 방법’으로 맞는지 먼저 확인하세요.",
     followupLimit: "이 질문에서 이어서 물을 수 있는 횟수를 다 썼어요. 학습 홈에서 새 질문으로 물어봐 주세요.",
-    composerDescription: (left: number) => `본문에서 문장을 고르면 그 부분을 인용해 물을 수 있어요 · ${left}번 더 물을 수 있어요`,
+    composerDescription: (left: number) => `본문에서 문장을 고르면 그 부분을 인용해 물을 수 있어요 · ${unit(left, "times")} 더 물을 수 있어요`,
     removeQuote: "고른 구절 빼기",
     composerLabel: "이어서 물어볼 내용",
     quotePlaceholder: "고른 구절에서 무엇이 더 궁금한가요?",

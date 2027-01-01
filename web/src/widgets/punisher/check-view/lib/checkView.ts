@@ -38,9 +38,8 @@ export function progressAt(detail: CheckDetail, itemId: string | null): { index:
 }
 
 /** 진행 막대 비율(0~1) — 보는 문항이 끝났으면 그 문항까지 찬 것으로 센다. */
-export function progressRatio(index: number, total: number, itemDone: boolean): number {
-  if (total === 0) { return 0; }
-  return Math.min(1, (itemDone ? index : index - 1) / total);
+export function doneItems(index: number, total: number, itemDone: boolean): number {
+  return Math.max(0, Math.min(total, itemDone ? index : index - 1));
 }
 
 /** 복습 세션인가(같은 check/[id] 화면을 쓴다). */

@@ -12,7 +12,7 @@ import {
   orderedItems,
   progressAt,
   progressOf,
-  progressRatio,
+  doneItems,
   resultRows,
   retryableTurnId,
   selfGradeStep,
@@ -204,9 +204,9 @@ describe("복습(자기 채점)", () => {
     const d = detail({ session: selfSession({ cursor: 2 }) });
     expect(progressAt(d, "i2")).toEqual({ index: 2, total: 3 });
     expect(progressAt(d, "없음")).toEqual({ index: 3, total: 3 });
-    expect(progressRatio(2, 4, false)).toBe(0.25);
-    expect(progressRatio(2, 4, true)).toBe(0.5);
-    expect(progressRatio(1, 0, true)).toBe(0);
+    expect(doneItems(2, 4, false)).toBe(1);
+    expect(doneItems(2, 4, true)).toBe(2);
+    expect(doneItems(1, 0, true)).toBe(0);
   });
 
   it("자기 채점 단계: 답 쓰기 → 채점 고르기, 실행 중·튜터 채점·현재 문항 없음은 null", () => {
