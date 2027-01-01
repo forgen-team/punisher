@@ -50,6 +50,14 @@ import (
 var version = "dev"
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == quality.CodeChildCommand {
+		os.Exit(quality.RunCodeChild(os.Stdin, os.Stdout))
+	}
+	if exe, err := os.Executable(); err != nil {
+		log.Printf("code examples run in this process: %v", err)
+	} else {
+		quality.RunCodeIn(exe)
+	}
 	if len(os.Args) > 1 && os.Args[1] == "phone" {
 		os.Exit(runPhone(os.Args[2:]))
 	}
@@ -359,7 +367,9 @@ type localAI struct {
 func newGenerator(cfg config.Config, st *store.SQLiteStore) (services.LLM, handlers.ClaudeStatusSource, *localAI) {
 	if cfg.Witems.Enabled {
 		gw := &llm.ClaudeGatewayClient{BaseURL: cfg.Witems.GatewayURL, InternalToken: cfg.Witems.InternalToken}
-		return gw, witems.GatewayStatus{Client: gw}, nil
+		// The gateway lets a call wait 45 s at most, so long generations take turns here first.
+		gate := clicore.NewGate(clicore.GateConfig{Concurrency: cfg.Concurrency, DailyLimit: cfg.DailyCallLimit})
+		return &clicore.Queued{Client: gw, Gate: gate, Codes: clicore.CodesFor(llm.ProviderClaudeGateway, "")}, witems.GatewayStatus{Client: gw}, nil
 	}
 	// One gate for every provider: the process limit and daily cap hold whichever AI is selected.
 	gate := clicore.NewGate(clicore.GateConfig{Concurrency: cfg.Concurrency, DailyLimit: cfg.DailyCallLimit})

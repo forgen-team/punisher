@@ -110,7 +110,7 @@ func Check(c lecture.Content, ctx Context) Report {
 		r.SQL = CheckSQL(c)
 	}
 	add(ruleSQL(r.SQL))
-	r.Code = CheckCode(c)
+	r.Code = checkCode(c)
 	add(ruleCode(r.Code))
 	var checked int
 	r.Arithmetic, checked = CheckArithmetic(c)

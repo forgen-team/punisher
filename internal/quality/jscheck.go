@@ -44,8 +44,14 @@ var (
 // what they print with the output block shown after them. Code that needs
 // anything else is skipped, never reported as wrong.
 func CheckCode(c lecture.Content) []CodeResult {
-	deadline := time.Now().Add(jsTimeout)
 	var out []CodeResult
+	eachCode(c, func(r CodeResult) { out = append(out, r) })
+	return out
+}
+
+// eachCode checks the blocks in order and hands over each result as soon as it is known.
+func eachCode(c lecture.Content, emit func(CodeResult)) {
+	deadline := time.Now().Add(jsTimeout)
 	for _, s := range c.Sections {
 		for i, b := range s.Blocks {
 			if b.Type != lecture.BlockCode || !isJSLang(b.Lang) {
@@ -54,10 +60,9 @@ func CheckCode(c lecture.Content) []CodeResult {
 			shown, ok := outputAfter(s.Blocks, i)
 			r := checkJS(b.Text, shown, ok, deadline)
 			r.Anchor = b.Anchor
-			out = append(out, r)
+			emit(r)
 		}
 	}
-	return out
 }
 
 func isJSLang(lang string) bool {
