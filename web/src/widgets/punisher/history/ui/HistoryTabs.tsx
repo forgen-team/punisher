@@ -10,7 +10,7 @@ import { useHistoryNav } from "./useHistoryNav";
 
 type Counts = Partial<Record<HistoryTab, number>>;
 
-const LABEL_KEYS = { learn: "tabLearn", review: "tabReview", notes: "tabNotes" } as const;
+const LABEL_KEYS = { course: "tabCourse", learn: "tabLearn", review: "tabReview", notes: "tabNotes" } as const;
 
 /** 검색어가 있을 때만 쓴다 — 탭마다 맞는 기록 수(불러오는 중이면 아직 없음). */
 function useTabCounts(q: string, locale: Locale): Counts {

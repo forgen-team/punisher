@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Button, ErrorState, ListRow, ListSkeleton, Menu, ProgressCircle, useToast, type MenuItemDef, TodayBundle } from "@forgen-team/ui";
+import { Button, Disclosure, ErrorState, ListRow, ListSkeleton, Menu, ProgressCircle, useToast, type MenuItemDef, TodayBundle } from "@forgen-team/ui";
 import { useConcepts, useDismissStudyRequest, useRetryStudyRequest, useStudyRequests } from "@/src/entities/punisher";
 import { describePunisherError, type StudyRequest } from "@/src/shared/api/punisher";
 import { translate, useT } from "@/src/shared/i18n";
@@ -63,7 +63,7 @@ interface StudyTopicsBundleProps {
 }
 
 /**
- * 묻기·새 주제 › 공부할 주제 — 학습 요청(직접 입력·RSS "30분 학습"·용어/지도 [나중에 공부]) 중 아직 안 배운 것.
+ * 새 코스 만들기 › 나중에 볼 주제(접힘) — 학습 요청(직접 입력·RSS "30분 학습"·용어/지도 [나중에 공부]) 중 아직 안 배운 것.
  * 셸 안·단독판이 같다. 최대 3 + "n개 더". 비면 묶음 자체가 없다(입력 칸이 곧 안내).
  */
 export function StudyTopicsBundle({ starting, onStart }: StudyTopicsBundleProps) {
@@ -145,9 +145,9 @@ export function StudyTopicsBundle({ starting, onStart }: StudyTopicsBundleProps)
   const visible = expanded ? active : active.slice(0, BUNDLE_LIMIT);
   const hidden = active.length - BUNDLE_LIMIT;
   return (
-    <TodayBundle source={t.studyTopics} label="" count={active.length}>
+    <Disclosure title={t.studyTopics} meta={t.countItems(active.length)}>
       <BundleList>{visible.map((req) => renderRow(req))}</BundleList>
       <MoreToggle hidden={hidden} expanded={expanded} onToggle={() => setExpanded((v) => !v)} />
-    </TodayBundle>
+    </Disclosure>
   );
 }

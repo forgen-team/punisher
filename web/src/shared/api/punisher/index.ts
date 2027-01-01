@@ -2,6 +2,8 @@ export * from "./types";
 export * from "./learningTypes";
 export * from "./promptTypes";
 export * from "./chapterTypes";
+export * from "./courseTypes";
+export * from "./trailTypes";
 export * from "./inquiryTypes";
 export * from "./checkTypes";
 export * from "./reviewTypes";

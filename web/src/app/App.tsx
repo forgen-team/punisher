@@ -7,7 +7,7 @@ import { ThemeSync } from "@/src/shared/lib/ThemeSync";
 import { AppShell } from "./AppShell";
 import { UIRoot } from "./UIRoot";
 import {
-  CardsPage, CheckPage, HistoryPage, InquiryPage, InstantPage, LecturePage, MapPage, NewChapterPage, NotFoundPage, PromptSettingsPage, SettingsPage, StartPage, TodayPage,
+  CardsPage, CheckPage, CoursePage, CoursesPage, HistoryPage, LectureRecordPage, InquiryPage, InstantPage, LecturePage, MapPage, NewChapterPage, NotFoundPage, PromptSettingsPage, SettingsPage, StartPage, TodayPage,
 } from "@/src/pages";
 
 function createQueryClient(): QueryClient {
@@ -46,9 +46,12 @@ export function AppRoutes({ shell }: { shell: ReactElement }) {
     <Routes>
       <Route element={shell}>
         <Route index element={<TodayPage />} />
+        <Route path="courses" element={<CoursesPage />} />
+        <Route path="courses/:id" element={<CoursePage />} />
         <Route path="map" element={<MapPage />} />
         <Route path="goals" element={<Navigate to="/map?panel=goals" replace />} />
         <Route path="history" element={<HistoryPage />} />
+        <Route path="history/lectures/:conceptId" element={<LectureRecordPage />} />
         <Route path="search" element={<SearchRedirect />} />
         <Route path="chapters/new" element={<NewChapterPage />} />
         <Route path="lectures/:id" element={<LecturePage />} />

@@ -14,6 +14,7 @@ import (
 	"github.com/forgen-team/punisher/internal/llm"
 	"github.com/forgen-team/punisher/internal/llmjson"
 	"github.com/forgen-team/punisher/internal/prompts"
+	"github.com/forgen-team/punisher/internal/quality"
 	"github.com/forgen-team/punisher/internal/store"
 )
 
@@ -132,6 +133,7 @@ func (s *Service) CreateChapterDraft(ctx context.Context, userID string, req Cha
 	var u usage
 	var draft chapter.Draft
 	var problems []string
+	designed := false // a valid design exists; a repair of its quality may still fail
 	for attempt := 0; attempt < 2; attempt++ {
 		pc.Revisions = problems
 		var text string
@@ -148,9 +150,21 @@ func (s *Service) CreateChapterDraft(ctx context.Context, userID string, req Cha
 			err = nil
 			continue
 		}
-		if draft, problems = chapter.Validate(raw, cctx); len(problems) == 0 {
+		valid, invalid := chapter.Validate(raw, cctx)
+		if problems = invalid; len(invalid) > 0 {
+			continue
+		}
+		draft, designed = valid, true
+		s.keepWorkingDocs(ctx, &draft)
+		if problems = chapter.QualityProblems(draft); len(problems) == 0 {
 			break
 		}
+	}
+	if designed { // what the repair did not fix is not worth losing the course over
+		if err != nil || len(problems) > 0 {
+			logf("chapter design kept with open points: %v %v", err, problems)
+		}
+		err, problems = nil, nil
 	}
 	if err == nil && len(problems) > 0 {
 		err = &ChapterDesignError{Problems: problems}
@@ -164,6 +178,30 @@ func (s *Service) CreateChapterDraft(ctx context.Context, userID string, req Cha
 		return ChapterDraftResult{}, err
 	}
 	return ChapterDraftResult{DraftID: id, Draft: draft}, nil
+}
+
+// keepWorkingDocs drops doc links that are not official or answer 404, so an
+// invented address never reaches a lecture.
+func (s *Service) keepWorkingDocs(ctx context.Context, d *chapter.Draft) {
+	var urls []string
+	for _, c := range d.Concepts {
+		for _, l := range c.DocLinks {
+			urls = append(urls, l.URL)
+		}
+	}
+	broken := map[string]bool{}
+	for _, r := range s.Links.CheckURLs(ctx, urls, s.SourceHosts) {
+		broken[r.URL] = r.Broken
+	}
+	for i := range d.Concepts {
+		kept := []chapter.DocLink{}
+		for _, l := range d.Concepts[i].DocLinks {
+			if quality.AllowedURL(l.URL, s.SourceHosts) && !broken[l.URL] {
+				kept = append(kept, l)
+			}
+		}
+		d.Concepts[i].DocLinks = kept
+	}
 }
 
 func (s *Service) chapterPromptContext(ctx context.Context, userID string, req ChapterRequest, lang string) (prompts.ChapterContext, chapter.Context, error) {

@@ -29,6 +29,8 @@ export interface ChapterDraftConcept {
   summary: string;
   objectives: { text: string; depth: number }[] | null;
   prerequisites: string[] | null;
+  /** 강의가 다룰 실무 상황 */
+  practical_cases?: string[] | null;
 }
 
 export interface ChapterDraft {
@@ -36,6 +38,8 @@ export interface ChapterDraft {
   summary: string;
   /** 배우는 순서(선행 개념이 먼저) */
   concepts: ChapterDraftConcept[];
+  /** 코스 끝의 실무 과제(없으면 title 이 빈 글) */
+  task?: { title: string; situation: string; steps: string[] | null; done: string[] | null };
 }
 
 export interface ChapterDraftResponse {
@@ -53,21 +57,4 @@ export interface NextChapterPrompt {
 export interface GraphChapter {
   id: string;
   title: string;
-}
-
-/** GET /chapters/progress — 오늘의 '내 챕터' 한 줄(최근 챕터 먼저): 단계별 개념 수와 이어서 공부할 개념. */
-export interface ChapterProgress {
-  id: string;
-  title: string;
-  /** 지도에 있는 챕터 개념 수(M) */
-  total: number;
-  /** 숙달한 개념 수(N) */
-  mastered: number;
-  /** 익숙한 개념 수 */
-  familiar: number;
-  /** 본 적 있는 개념 수(강의를 열었고 아직 익숙 전) */
-  seen: number;
-  /** 이어서 공부할 개념 — 모든 강의를 읽었으면 null */
-  next: { conceptId: string; name: string } | null;
-  createdAt: string;
 }

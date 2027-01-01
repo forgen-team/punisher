@@ -1,7 +1,7 @@
 import { useRouter } from "@/src/shared/lib/router";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button, ErrorState, Section, TextField } from "@forgen-team/ui";
-import { describeCheckError, useApplyChapterDraft, useChapterSuggestions, useCreateChapterDraft, useGraph, useStartDiagnostic } from "@/src/entities/punisher";
+import { chapterCourseHref, describeCheckError, useApplyChapterDraft, useChapterSuggestions, useCreateChapterDraft, useGraph, useStartDiagnostic } from "@/src/entities/punisher";
 import { checkHref } from "@/src/features/punisher/check-start";
 import { PunisherApiError, describePunisherError, type ChapterDraftResponse } from "@/src/shared/api/punisher";
 import { useDraftState } from "@/src/shared/lib/drafts";
@@ -130,8 +130,8 @@ export function ChapterPickerWidget({ initialTopic = "" }: { initialTopic?: stri
     });
   }
 
-  function goToMap(chapterId: string) {
-    router.replace(`/map?chapter=${encodeURIComponent(chapterId)}`);
+  function goToCourse(chapterId: string) {
+    router.replace(chapterCourseHref(chapterId));
   }
 
   function startPlacement(chapterId: string) {
@@ -151,8 +151,8 @@ export function ChapterPickerWidget({ initialTopic = "" }: { initialTopic?: stri
     return (
       <div className="flex flex-col items-start gap-2 pt-4">
         <p className="text-xl font-semibold text-fg">{t.openedTitle(opened.title)}</p>
-        <Button variant="primary" className="mt-3" onClick={() => goToMap(opened.chapterId)}>
-          {t.toMap}
+        <Button variant="primary" className="mt-3" onClick={() => goToCourse(opened.chapterId)}>
+          {t.toCourse}
         </Button>
       </div>
     );

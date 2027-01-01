@@ -59,12 +59,14 @@ describe("frame rules", () => {
 
   it("← goes nowhere on section first screens and to the section first screen otherwise", () => {
     expect(backFallbackFor("/")).toBeNull();
-    expect(backFallbackFor("/map")).toBeNull();
+    expect(backFallbackFor("/courses")).toBeNull();
     expect(backFallbackFor("/history")).toBeNull();
     for (const path of ["/lectures/1", "/check/1", "/cards", "/inquiries/1", "/instant/j", "/start"]) {
       expect(backFallbackFor(path)).toBe("/");
     }
-    expect(backFallbackFor("/chapters/new")).toBe("/map");
+    expect(backFallbackFor("/chapters/new")).toBe("/courses");
+    expect(backFallbackFor("/map")).toBe("/courses");
+    expect(backFallbackFor("/courses/area-os")).toBe("/courses");
     expect(backFallbackFor("/settings")).toBe("/");
     expect(backFallbackFor("/settings/prompts")).toBe("/");
   });
@@ -81,6 +83,7 @@ describe("frame rules", () => {
   it("titles each path, 오늘 included", () => {
     expect(t[titleKeyFor("/")]).toBe("오늘");
     expect(t[titleKeyFor("/map")]).toBe("지도");
+    expect(t[titleKeyFor("/courses")]).toBe("코스");
     expect(t[titleKeyFor("/history")]).toBe("기록");
     expect(t[titleKeyFor("/settings")]).toBe("punisher 설정");
     expect(t[titleKeyFor("/settings/prompts")]).toBe("강의 프롬프트");
@@ -90,8 +93,8 @@ describe("frame rules", () => {
 
 describe("page actions", () => {
   it("adds punisher 설정 last, except on the settings screen", () => {
-    const list = withAppSettings([{ id: "new", label: "새 챕터", kind: "default" }], "/map", t.appSettings);
-    expect(list.map((a) => a.label)).toEqual(["새 챕터", "punisher 설정"]);
+    const list = withAppSettings([{ id: "new", label: "새 코스", kind: "default" }], "/map", t.appSettings);
+    expect(list.map((a) => a.label)).toEqual(["새 코스", "punisher 설정"]);
     expect(list[1]).toMatchObject({ kind: "settings", href: "/settings" });
     expect(withAppSettings(null, "/settings", t.appSettings)).toEqual([]);
     expect(withAppSettings(null, "/settings/prompts", t.appSettings).map((a) => a.label)).toEqual(["punisher 설정"]);

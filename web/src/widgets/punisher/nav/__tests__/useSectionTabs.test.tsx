@@ -65,11 +65,11 @@ describe("useSectionTabs (standalone AppFrame sections)", () => {
     window.matchMedia = original;
   });
 
-  it("gives 오늘·지도·기록 with 복습 + 확인 대기 + 카드 next to 오늘", () => {
+  it("gives 오늘·코스·기록 with 복습 + 확인 대기 + 카드 next to 오늘", () => {
     renderAt("/map");
     const links = within(nav()).getAllByRole("link");
-    expect(links.map((a) => a.textContent?.replace(/\d+/g, ""))).toEqual(["오늘", "지도", "기록"]);
-    expect(tab("지도")).toHaveAttribute("aria-current", "page");
+    expect(links.map((a) => a.textContent?.replace(/\d+/g, ""))).toEqual(["오늘", "코스", "기록"]);
+    expect(tab("코스")).toHaveAttribute("aria-current", "page");
     // 2(복습) + 1(카드) + 2(확인 대기)
     expect(within(tab(/오늘/)).getByText("5")).toBeInTheDocument();
   });
@@ -95,16 +95,16 @@ describe("useSectionTabs (standalone AppFrame sections)", () => {
     renderAt("/map?panel=goals");
     fireEvent.click(tab("기록"));
     expect(where()).toBe("/history");
-    expect(tab("지도")).toHaveAttribute("href", "/map?panel=goals");
-    fireEvent.click(tab("지도"));
+    expect(tab("코스")).toHaveAttribute("href", "/map?panel=goals");
+    fireEvent.click(tab("코스"));
     expect(where()).toBe("/map?panel=goals");
-    fireEvent.click(tab("지도"));
-    expect(where()).toBe("/map");
+    fireEvent.click(tab("코스"));
+    expect(where()).toBe("/courses");
   });
 
   it("leaves the brand link alone (it goes to the first screen, not 오늘's memory)", () => {
     renderAt("/lectures/abc");
-    fireEvent.click(tab("지도"));
+    fireEvent.click(tab("코스"));
     expect(tab(/오늘/)).toHaveAttribute("href", "/lectures/abc");
     fireEvent.click(screen.getByRole("link", { name: "punisher 처음 화면" }));
     expect(where()).toBe("/");

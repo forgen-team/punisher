@@ -14,14 +14,14 @@ func parseAttrs(args string) map[string]string {
 	for rest != "" {
 		for _, greedy := range []string{"title=", "term="} {
 			if strings.HasPrefix(rest, greedy) {
-				attrs[strings.TrimSuffix(greedy, "=")] = strings.Trim(strings.TrimSpace(rest[len(greedy):]), `"`)
+				attrs[strings.TrimSuffix(greedy, "=")] = unquote(strings.TrimSpace(rest[len(greedy):]))
 				return attrs
 			}
 		}
 		token, tail, _ := strings.Cut(rest, " ")
 		rest = strings.TrimSpace(tail)
 		if key, value, ok := strings.Cut(token, "="); ok {
-			attrs[key] = strings.Trim(value, `"`)
+			attrs[key] = unquote(value)
 		} else {
 			if _, seen := attrs["_"]; !seen {
 				attrs["_"] = token
@@ -69,4 +69,15 @@ func compactJSONObject(body string) (json.RawMessage, bool) {
 		return nil, false
 	}
 	return json.RawMessage(buf.Bytes()), true
+}
+
+// unquote removes the quotes around a whole value (title="상황"); quotes that
+// belong to the text ("결제 실패"였는데 두 번 나갔습니다) stay.
+func unquote(v string) string {
+	if inner, ok := strings.CutPrefix(v, `"`); ok {
+		if inner, ok = strings.CutSuffix(inner, `"`); ok && !strings.Contains(inner, `"`) {
+			return inner
+		}
+	}
+	return v
 }

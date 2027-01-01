@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/fs"
 	"log"
+	"os"
 	"sort"
 	"strings"
 )
@@ -27,6 +28,9 @@ func (s *SQLiteStore) Migrate(ctx context.Context, files fs.FS) error {
 		return fmt.Errorf("read migrations: %w", err)
 	}
 	sort.Slice(entries, func(i, j int) bool { return entries[i].Name() < entries[j].Name() })
+	if err := s.backupBeforeUpdate(ctx, entries); err != nil {
+		return err
+	}
 	for _, e := range entries {
 		if e.IsDir() || !strings.HasSuffix(e.Name(), ".sql") {
 			continue
@@ -36,6 +40,67 @@ func (s *SQLiteStore) Migrate(ctx context.Context, files fs.FS) error {
 		}
 	}
 	return nil
+}
+
+// backupBeforeUpdate copies a database that holds data before a new version
+// changes its schema: <database>.before-<first new migration>, next to it. An
+// existing copy is kept (an update that failed halfway is tried again, and the
+// copy from before the first try is the one to go back to).
+func (s *SQLiteStore) backupBeforeUpdate(ctx context.Context, entries []fs.DirEntry) error {
+	pending, err := s.firstPending(ctx, entries)
+	if err != nil || pending == "" {
+		return err
+	}
+	var path string
+	if err := s.db.QueryRowContext(ctx, `SELECT file FROM pragma_database_list WHERE name = 'main'`).Scan(&path); err != nil {
+		return fmt.Errorf("database path: %w", err)
+	}
+	if path == "" { // in memory
+		return nil
+	}
+	target := path + ".before-" + strings.TrimSuffix(pending, ".sql")
+	if _, err := os.Stat(target); err == nil {
+		return nil
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return fmt.Errorf("check backup: %w", err)
+	}
+	// Written under another name first: a copy cut short is never taken for a backup.
+	partial := target + ".partial-" + NewID()
+	if _, err := s.db.ExecContext(ctx, `VACUUM INTO ?`, partial); err != nil {
+		return fmt.Errorf("back up before update: %w", err)
+	}
+	if err := errors.Join(os.Chmod(partial, 0o600), os.Rename(partial, target)); err != nil {
+		return fmt.Errorf("back up before update: %w", err)
+	}
+	log.Printf("backed up before update: %s", target)
+	return nil
+}
+
+// firstPending is the first migration not applied yet ("" = up to date, or a
+// new database with nothing to lose).
+func (s *SQLiteStore) firstPending(ctx context.Context, entries []fs.DirEntry) (string, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT version FROM schema_migrations`)
+	if err != nil {
+		return "", fmt.Errorf("applied migrations: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	applied := map[string]bool{}
+	for rows.Next() {
+		var v string
+		if err := rows.Scan(&v); err != nil {
+			return "", fmt.Errorf("applied migrations: %w", err)
+		}
+		applied[v] = true
+	}
+	if err := rows.Err(); err != nil || len(applied) == 0 {
+		return "", err
+	}
+	for _, e := range entries {
+		if !e.IsDir() && strings.HasSuffix(e.Name(), ".sql") && !applied[e.Name()] {
+			return e.Name(), nil
+		}
+	}
+	return "", nil
 }
 
 // fkOffMarker on the first line of a migration runs it with foreign keys

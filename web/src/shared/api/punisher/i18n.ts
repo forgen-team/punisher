@@ -37,8 +37,8 @@ export const messages = defineMessages({
 /** 서버 오류 code → 안내(서버 message 대신 보인다). */
 export const errorCodeMessages = defineMessages({
   ko: {
-    CHAPTER_INVALID: "챕터 설계가 검증을 통과하지 못했어요. 주제를 조금 더 구체적으로 적어 다시 시도해 주세요.",
-    DRAFT_APPLIED: "이미 연 챕터예요.",
+    CHAPTER_INVALID: "코스 설계가 검증을 통과하지 못했어요. 주제를 조금 더 구체적으로 적어 다시 시도해 주세요.",
+    DRAFT_APPLIED: "이미 연 코스예요.",
     CHECK_BUSY: "채점 중이에요. 끝난 뒤 다시 시도해 주세요.",
     CHECK_STATE: "지금은 할 수 없는 동작이에요.",
     LECTURE_NOT_REVIEWED: "검수를 마친 강의만 확인할 수 있어요.",
@@ -51,8 +51,8 @@ export const errorCodeMessages = defineMessages({
     INVALID_QUOTE: "구절은 2자 이상 1000자 이하로 골라 주세요.",
   },
   en: {
-    CHAPTER_INVALID: "The chapter design didn't pass validation. Describe the topic more specifically and try again.",
-    DRAFT_APPLIED: "This chapter is already open.",
+    CHAPTER_INVALID: "The course design didn't pass validation. Describe the topic more specifically and try again.",
+    DRAFT_APPLIED: "This course is already open.",
     CHECK_BUSY: "Still grading. Try again when it's done.",
     CHECK_STATE: "You can't do that right now.",
     LECTURE_NOT_REVIEWED: "Only reviewed lectures can be checked.",

@@ -132,6 +132,10 @@ func (s *Service) libraryCandidates(ctx context.Context, userID string) ([]strin
 	in := todayInput(data, 20)
 	in.ReaderLevel = s.Store.ReaderLevelFor(ctx, userID)
 	hideFoundations := learning.FoundationsHidden(in.ReaderLevel)
+	// 지금 코스의 다음 강의부터 미리 만든다.
+	if in.Course, err = s.currentCourse(ctx, userID, data); err != nil {
+		return nil, err
+	}
 	today := learning.BuildToday(in)
 	seen := map[string]bool{}
 	out := []string{}

@@ -9,6 +9,8 @@ const (
 	RecStudyRequest = "study_request"
 	RecEssentialGap = "essential_gap"
 	RecNewGoal      = "new_goal"
+	// RecCourse: the next lectures of the current course (replaces every other suggestion).
+	RecCourse = "course"
 )
 
 // DefaultLectureMinutes is the nominal lecture length when no lecture exists
@@ -85,6 +87,9 @@ type TodayInput struct {
 	// ReaderLevel: the user's saved level ("" = not chosen); decides whether and in
 	// which order the foundations track is recommended (FoundationsOrder).
 	ReaderLevel string
+	// Course: the course the user is taking. When set, only its next lectures are
+	// recommended — no mixing with goals, requests or other areas.
+	Course *CourseInput
 }
 
 // LapsedConcept is how a "다시 확인" card opens: today's review when one of the
@@ -191,7 +196,8 @@ func (b *todayBuilder) add(c TodayConcept, r Recommendation) {
 	b.items = append(b.items, r)
 }
 
-// BuildToday orders recommendations: every in-progress lecture (not counted in Limit) → selected goal path's
+// BuildToday orders recommendations. With a current course: every in-progress lecture →
+// the course's next lectures. Without one: every in-progress lecture (not counted in Limit) → selected goal path's
 // next unlearned prerequisite → pending study requests → the foundations track
 // (beginner/novice only, FoundationsOrder) → essential gaps (depth-1 frontier,
 // balanced across areas) → one new deeper-goal suggestion.
@@ -215,31 +221,16 @@ func BuildToday(in TodayInput) TodayResult {
 	for _, r := range in.Resume {
 		if c, ok := in.Concepts[r.ConceptID]; ok && !IsDone(NormalizeState(c.State)) && !c.Dismissed {
 			b.add(c, Recommendation{Kind: RecResume, LectureID: r.LectureID, Title: r.Title, Anchor: r.Anchor,
-				Percent: r.Percent, EstimatedMinutes: remainingMinutes(r), ParentLectureID: r.ParentLectureID,
+				Percent: r.Percent, EstimatedMinutes: ResumeMinutes(r), ParentLectureID: r.ParentLectureID,
 				Reason: fmt.Sprintf(inLocale(in.Locale, "지난번 %d%%까지 본 강의예요. 멈춘 위치에서 이어서 끝내면 흐름이 끊기지 않아요.",
 					"You read %d%% of this lecture last time. Finish it from where you stopped to keep the flow."), r.Percent)})
 		}
 	}
-	for _, g := range in.Goals {
-		if b.full() {
-			break
-		}
-		next := StartingPoint(g.Path, in.Edges, states)
-		if c, ok := b.learnable(next); ok {
-			b.add(c, Recommendation{Kind: RecGoalPath, GoalID: g.ID,
-				Reason: fmt.Sprintf(inLocale(in.Locale, "목표 '%s'로 가는 경로에서 아직 배우지 않은 가장 앞선 선행 개념이에요.",
-					"The earliest prerequisite you have not learned on the path to your goal '%s'."), g.Title)})
-		}
+	if in.Course != nil {
+		b.addCourse()
+	} else {
+		b.addSuggestions(states)
 	}
-	for _, r := range in.Requests {
-		if b.full() {
-			break
-		}
-		b.addRequest(r)
-	}
-	b.addFoundations()
-	b.addEssentialGaps()
-	b.addNewGoal()
 
 	if b.items == nil {
 		b.items = []Recommendation{}
@@ -254,7 +245,33 @@ func BuildToday(in TodayInput) TodayResult {
 	return res
 }
 
-func remainingMinutes(r ResumeItem) int {
+// addSuggestions fills the picks when no course is chosen: goals, requests,
+// foundations, essential gaps and one new goal.
+func (b *todayBuilder) addSuggestions(states map[string]string) {
+	for _, g := range b.in.Goals {
+		if b.full() {
+			break
+		}
+		next := StartingPoint(g.Path, b.in.Edges, states)
+		if c, ok := b.learnable(next); ok {
+			b.add(c, Recommendation{Kind: RecGoalPath, GoalID: g.ID,
+				Reason: fmt.Sprintf(inLocale(b.in.Locale, "목표 '%s'로 가는 경로에서 아직 배우지 않은 가장 앞선 선행 개념이에요.",
+					"The earliest prerequisite you have not learned on the path to your goal '%s'."), g.Title)})
+		}
+	}
+	for _, r := range b.in.Requests {
+		if b.full() {
+			break
+		}
+		b.addRequest(r)
+	}
+	b.addFoundations()
+	b.addEssentialGaps()
+	b.addNewGoal()
+}
+
+// ResumeMinutes is the reading time left in a half-read lecture.
+func ResumeMinutes(r ResumeItem) int {
 	total := r.EstimatedMinutes
 	if total <= 0 {
 		total = DefaultLectureMinutes

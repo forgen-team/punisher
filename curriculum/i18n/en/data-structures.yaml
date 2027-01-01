@@ -125,6 +125,15 @@ concepts:
       - Explain what goes wrong in a cyclic graph when visited nodes are not marked.
     practical_cases:
       - Calculating every permission a user holds through inherited permission groups.
+  ds.weighted-shortest-path:
+    name: "Weighted Shortest Paths (Dijkstra)"
+    summary: "When edges have different costs, you must explore by lowest total cost, not by fewest hops. Dijkstra keeps that order with a priority queue when no cost is negative; negative costs need Bellman-Ford."
+    objectives:
+      - "Build a case where BFS gives a wrong answer on a weighted graph and explain why"
+      - "Explain why Dijkstra can finalize the distance of a node taken from the priority queue, and why it costs O((V+E) log V)"
+      - "Explain why Dijkstra fails with negative edges and how Bellman-Ford finds a negative cycle"
+    practical_cases:
+      - "Choosing a replication path by combining latency and transfer fees between regions as the cost"
   ds.topological-sort:
     name: Topological Sort
     summary: A topological sort finds an order for a DAG that respects every dependency between nodes. It is used to decide build order, migration order, and the execution order of job pipelines.
@@ -142,6 +151,24 @@ concepts:
       - Explain the concept of external sorting for data that cannot all fit in memory.
     practical_cases:
       - Sorting by date and then sorting by status breaks the date order.
+  ds.greedy:
+    name: "Greedy Algorithms"
+    summary: "A greedy algorithm takes the best-looking choice at each step and never goes back. It is fast and simple but not always optimal, so you must prove it works or find a counterexample."
+    objectives:
+      - "Use an exchange argument to explain why choosing by earliest end time selects the most non-overlapping bookings"
+      - "Build a counterexample where the greedy choice fails and tell when dynamic programming is needed"
+      - "Decide when a greedy answer is good enough in practice, based on its error bound and cost"
+    practical_cases:
+      - "Comparing the number of servers used by placing the largest jobs first with the optimal placement"
+  ds.dynamic-programming:
+    name: "Dynamic Programming"
+    summary: "Dynamic programming solves a large problem by storing the answers to smaller ones so none is solved twice. The key is choosing the state and the recurrence; the number of states sets the time and memory."
+    objectives:
+      - "Decide whether dynamic programming applies by checking for overlapping subproblems and optimal substructure"
+      - "Define the state, recurrence and base cases, implement edit distance and compute its time and memory"
+      - "Compare memoization with filling a table and save memory by keeping only the rows you need"
+    practical_cases:
+      - "Building a diff that shows changed lines using the longest common subsequence"
   ds.binary-search:
     name: Binary Search
     summary: Binary search finds an item in sorted data in O(log n) by halving the search range at each step. Boundary-condition mistakes are common. It is also used to search over a range of possible answers.

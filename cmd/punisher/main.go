@@ -50,6 +50,14 @@ import (
 var version = "dev"
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == quality.CodeChildCommand {
+		os.Exit(quality.RunCodeChild(os.Stdin, os.Stdout))
+	}
+	if exe, err := os.Executable(); err != nil {
+		log.Printf("code examples run in this process: %v", err)
+	} else {
+		quality.RunCodeIn(exe)
+	}
 	if len(os.Args) > 1 && os.Args[1] == "phone" {
 		os.Exit(runPhone(os.Args[2:]))
 	}
@@ -219,6 +227,11 @@ func run(cfg config.Config) error {
 		log.Printf("recover interrupted checks: %v", err)
 	} else if r != (store.RecoveredChecks{}) {
 		log.Printf("recovered interrupted checks: %d jobs, %d sessions, %d turns, %d exercise attempts", r.Jobs, r.Sessions, r.Turns, r.Attempts)
+	} // 데이터 폴더 잠금이 있어 프로세스는 하나뿐이다: 지금 '생성 중'인 강의는 지난 실행의 것이라, 다시 만들 수 있게 끝낸다.
+	if n, err := st.FailStaleJobs(ctx, 0); err != nil {
+		log.Printf("end interrupted jobs: %v", err)
+	} else if n > 0 {
+		log.Printf("ended %d interrupted generation jobs", n)
 	}
 
 	gen, status, ai := newGenerator(cfg, st)
@@ -354,7 +367,9 @@ type localAI struct {
 func newGenerator(cfg config.Config, st *store.SQLiteStore) (services.LLM, handlers.ClaudeStatusSource, *localAI) {
 	if cfg.Witems.Enabled {
 		gw := &llm.ClaudeGatewayClient{BaseURL: cfg.Witems.GatewayURL, InternalToken: cfg.Witems.InternalToken}
-		return gw, witems.GatewayStatus{Client: gw}, nil
+		// The gateway lets a call wait 45 s at most, so long generations take turns here first.
+		gate := clicore.NewGate(clicore.GateConfig{Concurrency: cfg.Concurrency, DailyLimit: cfg.DailyCallLimit})
+		return &clicore.Queued{Client: gw, Gate: gate, Codes: clicore.CodesFor(llm.ProviderClaudeGateway, "")}, witems.GatewayStatus{Client: gw}, nil
 	}
 	// One gate for every provider: the process limit and daily cap hold whichever AI is selected.
 	gate := clicore.NewGate(clicore.GateConfig{Concurrency: cfg.Concurrency, DailyLimit: cfg.DailyCallLimit})

@@ -30,14 +30,17 @@ vi.mock("@/src/pages", async () => {
   const { Link: AppLink } = await import("@/src/shared/lib/router");
   const page = (name: string) => function Screen() { return <p>{name}</p>; };
   return {
+    CoursesPage: page("courses-screen"),
+    CoursePage: page("course-screen"),
     TodayPage: function TodayScreen() {
       useScreenSubtitle("11월 27일 금요일");
       return <p>today-screen</p>;
     },
     HistoryPage: () => <AppLink href="/chapters/new">to-new-chapter</AppLink>,
+    LectureRecordPage: () => null,
     MapPage: function MapScreen() {
       usePageActions([
-        { id: "new-chapter", label: "새 챕터", icon: "plus", kind: "default", href: "/chapters/new" },
+        { id: "new-chapter", label: "새 코스", icon: "plus", kind: "default", href: "/chapters/new" },
         { id: "goals", label: "목표 관리", href: "/map?panel=goals" },
         { id: "drop", label: "지우기", danger: true, onSelect: state.select },
       ]);
@@ -137,14 +140,14 @@ describe("AppShell (standalone frame)", () => {
     expect(screen.queryByRole("navigation", { name: "punisher 섹션" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "메뉴 열기" }));
     const tabs = screen.getByRole("navigation", { name: "punisher 섹션" });
-    expect(within(tabs).getAllByRole("link").map((a) => a.textContent?.replace(/\d+/g, ""))).toEqual(["오늘", "지도", "기록"]);
+    expect(within(tabs).getAllByRole("link").map((a) => a.textContent?.replace(/\d+/g, ""))).toEqual(["오늘", "코스", "기록"]);
   });
 
   it("marks the section of a sub-screen; the frame is the same on every screen and the form is a read page", () => {
     setDesktop(true, true);
     renderAt("/chapters/new");
     const tabs = screen.getByRole("navigation", { name: "punisher 섹션" });
-    expect(within(tabs).getByRole("link", { name: "지도" })).toHaveAttribute("aria-current", "page");
+    expect(within(tabs).getByRole("link", { name: "코스" })).toHaveAttribute("aria-current", "page");
     expect(document.querySelector(".fg-frame--default")).not.toBeNull();
     expect(document.querySelector(".fg-page")).toHaveClass("fg-page--default");
     expect(document.querySelector(".fg-page")).toHaveAttribute("data-page-kind", "read");
@@ -215,7 +218,7 @@ describe("AppShell (standalone frame)", () => {
   it("desktop: text buttons, 설정, and ⋯", () => {
     setDesktop(true);
     renderAt("/map");
-    expect(screen.getByRole("link", { name: "새 챕터" })).toHaveAttribute("href", "/chapters/new");
+    expect(screen.getByRole("link", { name: "새 코스" })).toHaveAttribute("href", "/chapters/new");
     expect(screen.getByRole("link", { name: "punisher 설정" })).toHaveAttribute("href", "/settings");
     expect(screen.getByRole("button", { name: "동작 더 보기" })).toBeInTheDocument();
   });
@@ -232,7 +235,7 @@ describe("AppShell (standalone frame)", () => {
 
   it("phone: one icon button, settings in ⋯", () => {
     renderAt("/map");
-    const icon = screen.getByRole("link", { name: "새 챕터" });
+    const icon = screen.getByRole("link", { name: "새 코스" });
     expect(icon).toHaveAttribute("href", "/chapters/new");
     expect(icon.textContent).toBe("");
     expect(screen.queryByRole("link", { name: "설정" })).toBeNull();
@@ -250,7 +253,7 @@ describe("AppShell (standalone frame)", () => {
   it("← from a direct visit replaces with the section first screen", () => {
     renderAt("/chapters/new");
     fireEvent.click(screen.getByRole("link", { name: "뒤로" }));
-    expect(where()).toBe("/map");
+    expect(where()).toBe("/courses");
   });
 
   it("← after moving inside the app goes back", async () => {

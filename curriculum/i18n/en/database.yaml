@@ -30,6 +30,16 @@ concepts:
       - Explain the conceptual differences among nested loop, hash, and merge joins.
     practical_cases:
       - A report shows inflated totals because orders were joined with order items before applying SUM.
+  db.window-functions:
+    name: "Using SQL Window Functions"
+    summary: "Window functions compute ranks, running totals and neighboring values next to each row without collapsing rows. They answer questions such as latest per group or change from last month in one query, but you must know the sort cost and the default frame."
+    objectives:
+      - "Explain how the result rows of GROUP BY and window functions differ and choose the right one"
+      - "Use ROW_NUMBER, RANK and LAG to get the latest row per group, ranks with ties and the change from the previous row"
+      - "Find a running total that is wrong because of the default frame with ORDER BY and fix it with ROWS"
+      - "Find the sort cost of a window function in the plan and reduce it with an index"
+    practical_cases:
+      - "Getting each member's latest order with ROW_NUMBER instead of a correlated subquery and comparing plans"
   db.normalization:
     name: Normalization and Denormalization
     summary: Normalization reduces redundancy to prevent update anomalies, while denormalization deliberately allows redundancy for read performance. Either way, the key question is who bears the cost of keeping data consistent.

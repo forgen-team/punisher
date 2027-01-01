@@ -12,7 +12,7 @@ import { useSectionBadges } from "./sectionBadges";
 
 /**
  * 셸 안에서의 앱 틀: Witems 가 상단 바·메뉴·제목(데스크톱 h1)·← 를 맡고, 앱은 Page(inShell)로 본문 폭·Claude 배너만 둔다.
- * 섹션 [오늘·지도·기록]은 셸 섹션 메뉴(manifest nav.items)가 그리고, '오늘' 숫자는 useSectionBadges 가 보낸다.
+ * 섹션 [오늘·코스·기록]은 셸 섹션 메뉴(manifest nav.items)가 그리고, '오늘' 숫자는 useSectionBadges 가 보낸다.
  * 제목: 화면이 정한 구체적인 제목(useScreenTitle) → 없으면 경로별 제목(오늘도 "오늘", D11 ①) → ctx.setTitle.
  * 페이지 동작: 화면의 동작 + 끝에 "punisher 설정"(/settings 에서는 뺌)을 ctx.setActions 로. 구버전 셸이면 넘기지 않는다.
  * ⌘K: 새 셸은 명령(setCommands — 단독판 팔레트와 같은 목록)을 받고 키는 셸이 쥔다. 앱은 팔레트를 띄우지 않는다.

@@ -80,8 +80,8 @@ describe("지도 목록 보기", () => {
     expect(swatch(/프로세스/)?.classList.contains("outline-success")).toBe(false);
   });
 
-  it("영역 선택지의 이미 만든 챕터는 '내 챕터: <이름>'(새 챕터는 만드는 동작의 낱말)", () => {
-    expect(messages.ko.chapterOption("쿠버네티스 네트워킹")).toBe("내 챕터: 쿠버네티스 네트워킹");
-    expect(messages.en.chapterOption("K8s")).toBe("My chapter: K8s");
+  it("영역 선택지의 이미 만든 챕터는 '내 코스: <이름>'(새 코스는 만드는 동작의 낱말)", () => {
+    expect(messages.ko.chapterOption("쿠버네티스 네트워킹")).toBe("내 코스: 쿠버네티스 네트워킹");
+    expect(messages.en.chapterOption("K8s")).toBe("My course: K8s");
   });
 });

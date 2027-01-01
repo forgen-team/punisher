@@ -180,6 +180,22 @@ concepts:
     practical_cases:
       - 권한 그룹 상속 관계에서 사용자가 가진 모든 권한 계산
 
+  - id: ds.weighted-shortest-path
+    name: "가중치 최단 경로(다익스트라)"
+    aliases: ["벨만-포드", "Bellman-Ford", "Weighted Shortest Path"]
+    depth: 2
+    summary: "간선마다 비용이 다르면 가까운 순서가 아니라 누적 비용이 작은 순서로 탐색해야 한다. 다익스트라는 음수 비용이 없을 때 우선순위 큐로 이 순서를 지키며, 음수 비용이 있으면 벨만-포드가 필요하다."
+    objectives:
+      - "BFS가 가중치 그래프에서 틀린 답을 내는 예를 만들고 이유를 설명한다"
+      - "다익스트라가 우선순위 큐에서 꺼낸 노드의 거리를 확정할 수 있는 이유와 O((V+E) log V)를 설명한다"
+      - "음수 간선에서 다익스트라가 틀리는 이유와 벨만-포드로 음수 순환을 찾는 방법을 설명한다"
+    prerequisites: [ds.graph-traversal, ds.heap-priority-queue]
+    practical_cases:
+      - "리전 사이 지연과 전송 요금을 함께 비용으로 놓고 데이터 복제 경로 고르기"
+    doc_links:
+      - title: "Rust std - BinaryHeap (Dijkstra 예제)"
+        url: https://doc.rust-lang.org/std/collections/binary_heap/index.html
+
   - id: ds.topological-sort
     name: 위상 정렬
     aliases: [Topological Sort, 위상정렬, 의존성 순서]
@@ -204,6 +220,38 @@ concepts:
     prerequisites: [ds.complexity, ds.array]
     practical_cases:
       - 날짜순 정렬 뒤 상태순 정렬을 했더니 날짜 순서가 깨지는 문제
+
+  - id: ds.greedy
+    name: "탐욕 알고리즘"
+    aliases: ["그리디", "Greedy"]
+    depth: 2
+    summary: "탐욕 알고리즘은 매 순간 가장 좋아 보이는 것을 고르고 되돌리지 않는다. 빠르고 단순하지만 늘 최선은 아니라서, 맞는 이유를 증명하거나 반례를 찾아야 한다."
+    objectives:
+      - "겹치지 않는 예약을 가장 많이 고를 때 끝나는 시각 순으로 고르면 되는 이유를 교환 논증으로 설명한다"
+      - "탐욕 선택이 실패하는 반례를 만들고 동적 계획법이 필요한 경우를 구분한다"
+      - "최선이 아니어도 탐욕을 쓰는 실무 상황에서 오차의 한계와 비용을 근거로 판단한다"
+    prerequisites: [ds.sorting, ds.heap-priority-queue]
+    practical_cases:
+      - "서버에 작업을 배치할 때 큰 작업부터 넣는 방식과 최적 배치의 서버 수 비교"
+    doc_links:
+      - title: "Python - heapq"
+        url: https://docs.python.org/3/library/heapq.html
+
+  - id: ds.dynamic-programming
+    name: "동적 계획법"
+    aliases: ["DP", "다이내믹 프로그래밍"]
+    depth: 2
+    summary: "동적 계획법은 같은 작은 문제를 여러 번 풀지 않도록 답을 저장해 두고 큰 문제를 푼다. 상태와 점화식을 정하는 것이 핵심이고, 상태 수가 시간과 메모리를 정한다."
+    objectives:
+      - "겹치는 부분 문제와 최적 부분 구조를 확인해 동적 계획법을 쓸 수 있는지 판단한다"
+      - "상태, 점화식, 시작값을 정해 편집 거리를 구현하고 시간과 메모리를 계산한다"
+      - "메모이제이션과 표 채우기를 비교하고 필요한 행만 남겨 메모리를 줄인다"
+    prerequisites: [ds.complexity, ds.hash-table, ds.stack]
+    practical_cases:
+      - "두 문서의 바뀐 줄을 보여 주는 diff를 최장 공통 부분 수열로 만들기"
+    doc_links:
+      - title: "Python - functools (lru_cache)"
+        url: https://docs.python.org/3/library/functools.html
 
   - id: ds.binary-search
     name: 이진 탐색

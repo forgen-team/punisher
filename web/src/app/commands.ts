@@ -27,17 +27,18 @@ export function nextLecture(items: Recommendation[] | undefined): CommandInput["
 /**
  * ⌘K 명령(셸·단독판 같은 목록 — 재설계 §3). 셸 안은 셸 통합 검색에(ctx.setCommands), 단독판은 AppFrame 명령 팔레트에 넣는다.
  * 화면 이동(APP-CONTRACT §3 "명령", 재설계 §3 목록). 화면 이동은 href(진짜 링크), 복습 시작은 onSelect.
- * 최대 50개 — 지금은 11개. 모양은 ui CommandItem 과 같다(셸 계약 AppCommand ⊂ CommandItem).
+ * 최대 50개 — 지금은 12개. 모양은 ui CommandItem 과 같다(셸 계약 AppCommand ⊂ CommandItem).
  */
 export function buildCommands(t: T, input: CommandInput): ShellCommand[] {
   const list: ShellCommand[] = [
     { id: "today", label: t.cmdToday, keywords: ["today", "오늘", "추천"], href: "/" },
+    { id: "courses", label: t.cmdCourses, keywords: ["course", "코스", "강의 목차"], href: "/courses" },
     { id: "map", label: t.cmdMap, keywords: ["map", "지도", "개념"], href: "/map" },
     { id: "history", label: t.cmdHistory, keywords: ["history", "기록"], href: "/history" },
     { id: "review", label: t.cmdReview, group: t.cmdGroupReview, keywords: ["review", "복습"], onSelect: input.startReview },
     { id: "cards", label: t.cmdCards, group: t.cmdGroupReview, keywords: ["cards", "카드", "flashcard"], href: "/cards" },
     { id: "find", label: t.cmdFind, keywords: ["search", "find", "검색", "찾기", "메모", "질문"], href: "/history" },
-    { id: "new-chapter", label: t.cmdNewChapter, keywords: ["chapter", "챕터"], href: "/chapters/new" },
+    { id: "new-chapter", label: t.cmdNewChapter, keywords: ["chapter", "course", "챕터", "코스"], href: "/chapters/new" },
     { id: "goals", label: t.cmdGoals, keywords: ["goal", "deadline", "목표", "기한"], href: "/map?panel=goals" },
     { id: "prompts", label: t.cmdPrompts, keywords: ["prompt", "프롬프트"], href: "/settings/prompts" },
     { id: "settings", label: t.appSettings, keywords: ["settings", "설정", "FSRS", "유지율", "알림"], href: "/settings" },

@@ -3,10 +3,12 @@ module github.com/forgen-team/punisher
 go 1.26.0
 
 require (
+	github.com/dop251/goja v0.0.0-20261231123138-920737dd7ef2
+	github.com/evanw/esbuild v0.28.2
 	github.com/go-chi/chi/v5 v5.2.0
 	github.com/jackc/pgx/v5 v5.7.2
 	golang.org/x/sync v0.25.0
-	golang.org/x/text v0.25.0
+	golang.org/x/text v0.43.0
 	gopkg.in/yaml.v3 v3.0.1
 	modernc.org/sqlite v1.62.0
 	mvdan.cc/sh/v3 v3.10.0
@@ -14,7 +16,10 @@ require (
 )
 
 require (
+	github.com/dlclark/regexp2/v2 v2.19.0 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
+	github.com/go-sourcemap/sourcemap v2.1.3+incompatible // indirect
+	github.com/google/pprof v0.0.0-20261016150608-1facf8f91b50 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect

@@ -121,6 +121,13 @@
         "value": 0,
         "limit": "principles·walkthrough 끝에 1~2개",
         "detail": "principles 회상 0개, walkthrough 회상 0개"
+      },
+      "G24": {
+        "id": "G24",
+        "status": "pass",
+        "value": 0,
+        "limit": "불일치 0",
+        "detail": "코드 1개(일치 1, 불일치 0, 실행만 0, 건너뜀 0)"
       }
     }
   },
@@ -252,6 +259,13 @@
         "value": 0,
         "limit": "principles·walkthrough 끝에 1~2개",
         "detail": "principles 회상 0개, walkthrough 회상 0개"
+      },
+      "G24": {
+        "id": "G24",
+        "status": "pass",
+        "value": 0,
+        "limit": "불일치 0",
+        "detail": "코드 1개(일치 1, 불일치 0, 실행만 0, 건너뜀 0)"
       }
     }
   },
@@ -378,6 +392,13 @@
         "value": 0,
         "limit": "principles·walkthrough 끝에 1~2개",
         "detail": "principles 회상 0개, walkthrough 회상 0개"
+      },
+      "G24": {
+        "id": "G24",
+        "status": "pass",
+        "value": 0,
+        "limit": "불일치 0",
+        "detail": "코드 1개(일치 0, 불일치 0, 실행만 0, 건너뜀 1)"
       }
     }
   },
@@ -505,6 +526,13 @@
         "value": 0,
         "limit": "principles·walkthrough 끝에 1~2개",
         "detail": "principles 회상 0개, walkthrough 회상 0개"
+      },
+      "G24": {
+        "id": "G24",
+        "status": "pass",
+        "value": 0,
+        "limit": "불일치 0",
+        "detail": "코드 2개(일치 1, 불일치 0, 실행만 0, 건너뜀 1)"
       }
     }
   },
@@ -631,6 +659,13 @@
         "value": 0,
         "limit": "principles·walkthrough 끝에 1~2개",
         "detail": "principles 회상 0개, walkthrough 회상 0개"
+      },
+      "G24": {
+        "id": "G24",
+        "status": "pass",
+        "value": 0,
+        "limit": "불일치 0",
+        "detail": "코드 1개(일치 0, 불일치 0, 실행만 0, 건너뜀 1)"
       }
     }
   },
@@ -756,6 +791,13 @@
         "value": 0,
         "limit": "principles·walkthrough 끝에 1~2개",
         "detail": "principles 회상 0개, walkthrough 회상 0개"
+      },
+      "G24": {
+        "id": "G24",
+        "status": "pass",
+        "value": 0,
+        "limit": "불일치 0",
+        "detail": "코드 2개(일치 1, 불일치 0, 실행만 0, 건너뜀 1)"
       }
     }
   }

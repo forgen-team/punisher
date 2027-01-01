@@ -62,17 +62,18 @@ func RubricRules() string {
 	return b.String()
 }
 
-// ReviewEvidence is what the app computed for the review: in-memory SQL runs,
+// ReviewEvidence is what the app computed for the review: in-memory SQL and code runs,
 // recomputed arithmetic, independent solutions, broken links (one line each).
 type ReviewEvidence struct {
 	SQL         []string
+	Code        []string
 	Arithmetic  []string
 	Independent []string
 	Links       []string
 }
 
 func (e ReviewEvidence) empty() bool {
-	return len(e.SQL)+len(e.Arithmetic)+len(e.Independent)+len(e.Links) == 0
+	return len(e.SQL)+len(e.Code)+len(e.Arithmetic)+len(e.Independent)+len(e.Links) == 0
 }
 
 // writeEvidence appends the evidence section (nothing when there is none).
@@ -91,6 +92,7 @@ func writeEvidence(b *strings.Builder, e ReviewEvidence) {
 		}
 	}
 	section("SQL 예시를 SQLite 메모리 DB 에서 실행한 결과", e.SQL)
+	section("TypeScript·JavaScript 예시를 실제로 실행한 결과", e.Code)
 	section("본문의 식을 다시 계산한 결과", e.Arithmetic)
 	section("초안의 풀이·출력을 보지 않고 따로 푼 답", e.Independent)
 	section("열리지 않는 출처 링크", e.Links)

@@ -20,9 +20,9 @@ describe("foundationsView", () => {
     expect(hiddenFoundationsCount(shown)).toBe(0);
   });
 
-  it("first setup asks the 8 areas without foundations", () => {
+  it("first setup asks the 9 areas without foundations", () => {
     expect(PUNISHER_AREAS).toContain("foundations");
-    expect(FAMILIARITY_AREAS).toHaveLength(8);
+    expect(FAMILIARITY_AREAS).toHaveLength(9);
     expect(FAMILIARITY_AREAS as readonly string[]).not.toContain("foundations");
   });
 });

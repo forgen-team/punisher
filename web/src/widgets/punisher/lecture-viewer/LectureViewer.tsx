@@ -24,6 +24,8 @@ import { LevelSuggestionCard } from "@/src/features/punisher/level-suggestion";
 import { FeedbackBar, LectureWrapup, useLectureActions } from "@/src/features/punisher/lecture-actions";
 import type { DocumentLink, Lecture, LectureContent, SectionFix } from "@/src/shared/api/punisher";
 import { formatDate, useLocale, useT } from "@/src/shared/i18n";
+import { TrailBackButtons, TrailPanel } from "@/src/features/punisher/trail";
+import { BeforeLectures } from "./ui/BeforeLectures";
 import { DeeperLecturesSection } from "./ui/DeeperLectures";
 import { DeepLectureStatus } from "./ui/DeepLectureStatus";
 import { FlaggedBanner } from "./ui/FlaggedBanner";
@@ -149,7 +151,10 @@ function LectureReading({ lecture, content, getAnchor, saveNow }: LectureReading
 
   // 표시 시간은 서버가 분량으로 계산한 값(v2.2 §5). 예전 응답(0)이면 섹션 합.
   const totalMinutes = lecture.estimatedMinutes || content.estimatedMinutes;
-  const parentLecture = links.data?.parents[0];
+  const trail = links.data?.trail ?? null;
+  // 파고드는 중이면 위의 길이 원 강의를 보여 준다 — 메타 줄에 또 적지 않는다.
+  const parentLecture = trail ? undefined : links.data?.parents[0];
+  const trailConcepts = useMemo(() => new Set(trail?.steps.map((s) => s.conceptId)), [trail]);
   const deeperLectures = (links.data?.children ?? []).filter((l) => l.linkKind !== "regenerated");
   const regenerated = (links.data?.children ?? []).filter((l) => l.linkKind === "regenerated");
   const newerVersion = latestPublished(regenerated);
@@ -184,11 +189,14 @@ function LectureReading({ lecture, content, getAnchor, saveNow }: LectureReading
                 nextReview: reviewAt ? formatDate(reviewAt, locale, { month: "long", day: "numeric" }) : undefined,
               } : null}
               next={next}
+              back={trail ? (primary) => <TrailBackButtons trail={trail} primary={primary} /> : undefined}
             />
             <FeedbackBar lectureId={lectureId} getAnchor={getAnchor} />
           </div>
         }
       >
+        {trail && <TrailPanel trail={trail} />}
+        {!actions.done && <BeforeLectures lectureId={lectureId} prerequisites={concept.data?.prerequisites ?? []} onTrail={trailConcepts} />}
         <LevelSuggestionCard />
         <DeepLectureStatus lectureId={lectureId} />
         {lecture.reviewState === "flagged" && <FlaggedBanner lectureId={lectureId} reason={lecture.flagReason} reasonCodes={lecture.flagReasonCodes} newerId={newerVersion?.id} />}

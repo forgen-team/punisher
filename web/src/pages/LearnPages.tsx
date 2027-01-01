@@ -3,8 +3,9 @@ import { useParams } from "react-router-dom";
 import { EmptyState, ListSkeleton, Skeleton } from "@forgen-team/ui";
 import { Link, useSearchParams } from "@/src/shared/lib/router";
 import { TodayWidget } from "@/src/widgets/punisher/today";
+import { CourseWidget, CoursesWidget } from "@/src/widgets/punisher/courses";
 import { KnowledgeMapWidget } from "@/src/widgets/punisher/knowledge-map";
-import { HistoryWidget } from "@/src/widgets/punisher/history";
+import { HistoryWidget, LectureRecordWidget } from "@/src/widgets/punisher/history";
 import { LectureViewer } from "@/src/widgets/punisher/lecture-viewer";
 import { InstantStreamView } from "@/src/widgets/punisher/instant-stream";
 import { InquiryView } from "@/src/widgets/punisher/inquiry-view";
@@ -29,6 +30,15 @@ export function TodayPage() {
   return <TodayWidget />;
 }
 
+export function CoursesPage() {
+  return <CoursesWidget />;
+}
+
+export function CoursePage() {
+  const { id = "" } = useParams();
+  return <CourseWidget key={id} courseId={id} />;
+}
+
 export function MapPage() {
   return (
     <Suspense fallback={<Skeleton lines={3} className="h-96" />}>
@@ -43,6 +53,12 @@ export function HistoryPage() {
       <HistoryWidget />
     </Suspense>
   );
+}
+
+/** /history/lectures/:conceptId — 강의 하나를 어떻게 공부했는지. */
+export function LectureRecordPage() {
+  const { conceptId = "" } = useParams();
+  return <LectureRecordWidget key={conceptId} conceptId={conceptId} />;
 }
 
 export function LecturePage() {

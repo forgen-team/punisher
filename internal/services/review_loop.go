@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/forgen-team/punisher/internal/learning"
 	"github.com/forgen-team/punisher/internal/lecture"
 	"github.com/forgen-team/punisher/internal/llm"
 	"github.com/forgen-team/punisher/internal/llmjson"
@@ -510,6 +511,7 @@ func RunReviewLoop(ctx context.Context, maxAttempts int, f LoopFuncs) (LoopResul
 		rev = Revision{Notes: revisionNotes(a, a.Passed() || n+1 < maxAttempts, notes)}
 		if a.drafted() {
 			rev.Previous, revFrom = a.Markup, idx
+			rev.Notes += lengthNote(a.Content)
 		}
 	}
 	if best >= 0 {
@@ -532,6 +534,18 @@ func RunReviewLoop(ctx context.Context, maxAttempts int, f LoopFuncs) (LoopResul
 	}
 	res.Status = "needs_revision"
 	return res, nil
+}
+
+// lengthNote tells a rewrite how much it may add. Without it a rewrite grows
+// with every finding it fixes (22 → 31 minutes, measured 2027-01-01).
+func lengthNote(c lecture.Content) string {
+	minutes := learning.EstimateMinutes(c)
+	room := (quality.MaxMinutes - minutes) * learning.ProseCharsPerMinute
+	head := fmt.Sprintf("\n### 분량(반드시 지킬 것)\n- 이전 초안은 예상 읽기 %d분이고 상한은 %d분입니다. ", minutes, quality.MaxMinutes)
+	if room > 0 {
+		return head + fmt.Sprintf("늘어나는 글과 코드는 모두 합쳐 %d자 이내입니다. 더 필요하면 같은 내용을 되풀이하는 문장, 목표와 먼 세부, 곁가지 코드를 그만큼 덜어냅니다.\n", room)
+	}
+	return head + fmt.Sprintf("지적을 고치면서 %d자 이상 줄입니다. 같은 내용을 되풀이하는 문장, 목표와 먼 세부, 곁가지 코드를 덜어냅니다. 학습 목표, 손계산, 연습은 남깁니다.\n", learning.ProseCharsPerMinute-room)
 }
 
 // maxGapNotes bounds reader-gap lines in revision notes (prompt size).

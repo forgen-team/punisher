@@ -70,7 +70,9 @@ export function useStartInstant() {
     // "더 깊게"로 연 강의는 원 강의 아래 목록에 바로 보여야 한다.
     onSuccess: (_res, body) => {
       if (body.parentLectureId) {
-        void queryClient.invalidateQueries({ queryKey: punisherKeys.lectureLinks(body.parentLectureId) });
+        // 파고든 길은 새로 연 강의에서도 바로 보여야 한다 — 강의 연결을 모두 새로 읽는다.
+        void queryClient.invalidateQueries({ queryKey: ["punisher", "lecture-links"] });
+        void queryClient.invalidateQueries({ queryKey: punisherKeys.trail() });
       }
     },
   });

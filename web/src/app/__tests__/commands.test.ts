@@ -23,7 +23,7 @@ describe("shell commands", () => {
       expect((c.keywords ?? []).length).toBeLessThanOrEqual(10);
     }
     expect(list.map((c) => c.label.startsWith("다음 강의:") ? "다음 강의" : c.label)).toEqual([
-      "punisher 오늘", "다음 강의", "지도", "기록", "복습 시작", "카드로 복습", "기록에서 찾기", "새 챕터", "목표 관리", "강의 프롬프트", "punisher 설정",
+      "punisher 오늘", "다음 강의", "코스", "지도", "기록", "복습 시작", "카드로 복습", "기록에서 찾기", "새 코스", "목표 관리", "강의 프롬프트", "punisher 설정",
     ]);
     expect(list.find((c) => c.id === "find")?.href).toBe("/history");
     expect(list.find((c) => c.id === "goals")?.href).toBe("/map?panel=goals");

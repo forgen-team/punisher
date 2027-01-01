@@ -21,19 +21,19 @@ vi.mock("../../reading-assist/ReadingThreadsProvider", () => ({
 const { TermPopover } = await import("../TermPopover");
 
 describe("용어 팝오버", () => {
-  it("[더 깊게][더 쉽게][이어서 묻기][나중에 공부] 순서", () => {
+  it("짧은 설명으로 끝내기 → 더 쉽게·질문 → 부족하면 강의로 파고들기·나중에 순서", () => {
     render(<TermPopover term="ETag" conceptId="c9" onBeforeDeeper={() => undefined} />);
     fireEvent.click(screen.getByRole("button", { name: "ETag" }));
     const labels = screen.getAllByRole("button").map((b) => b.textContent);
-    const order = ["더 깊게", "더 쉽게", "이어서 묻기", "나중에 공부"].map((l) => labels.indexOf(l));
+    const order = ["이해했어요, 계속 읽기", "더 쉽게", "질문하기", "강의로 파고들기", "나중에"].map((l) => labels.indexOf(l));
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
-  it("[나중에 공부] → 공부할 주제에 넣고 토스트 [오늘에서 보기] 로 오늘 화면", async () => {
+  it("[나중에] → 공부할 주제에 넣고 토스트 [오늘에서 보기] 로 오늘 화면", async () => {
     render(<TermPopover term="ETag" conceptId="c9" onBeforeDeeper={() => undefined} />);
     fireEvent.click(screen.getByRole("button", { name: "ETag" }));
-    fireEvent.click(screen.getByRole("button", { name: "나중에 공부" }));
+    fireEvent.click(screen.getByRole("button", { name: "나중에" }));
     expect(createStudyRequest).toHaveBeenCalledWith("ETag", expect.anything());
     expect(await screen.findByText("공부할 주제에 넣었어요")).toBeInTheDocument();
     act(() => fireEvent.click(screen.getByRole("button", { name: "오늘에서 보기" })));

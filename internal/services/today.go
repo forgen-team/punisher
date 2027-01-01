@@ -42,6 +42,9 @@ func (s *Service) Today(ctx context.Context, userID string, limit int) (learning
 	in.Locale = st.Locale
 	in.ReaderLevel = st.ReaderLevel // 0단계 기초 추천 여부·순서(learner-level ②)
 	in.Review = learning.ReviewInput{Counts: data.Review, ReviewMinutes: st.ReviewMinutes, Grader: s.reviewGrader(userID, st)}
+	if in.Course, err = s.currentCourse(ctx, userID, data); err != nil {
+		return learning.TodayResult{}, err
+	}
 	res := learning.BuildToday(in)
 	// 이미 만든 강의가 있는 추천은 그 강의의 계산 시간을 보인다(없으면 기본값) — 세션 합계와 같은 기준.
 	if in.LectureMinutes = s.recommendedLectureMinutes(ctx, userID, res.Items); len(in.LectureMinutes) > 0 {

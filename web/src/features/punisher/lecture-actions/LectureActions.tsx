@@ -110,6 +110,8 @@ interface LectureWrapupProps {
   /** 확인하기까지 마쳤으면 결과 */
   checked?: CheckOutcomeSummary | null;
   next: NextLectureLink | null;
+  /** 파고들어 온 강의면 다음 강의 대신 돌아가기 */
+  back?: (primary: boolean) => ReactNode;
 }
 
 /**
@@ -117,10 +119,10 @@ interface LectureWrapupProps {
  * 읽기 전 [완료로 표시](주) [확인하기] / 완료 뒤 "완료했어요 · 학습 목표 n개" [확인하기](주) [다음 강의] /
  * 확인까지 했으면 "확인 결과 a/b · 다음 복습 날짜" [다음 강의](주).
  */
-export function LectureWrapup({ actions, checkAction, checkStatus, objectiveCount, checked, next }: LectureWrapupProps) {
+export function LectureWrapup({ actions, checkAction, checkStatus, objectiveCount, checked, next, back }: LectureWrapupProps) {
   const t = useT(messages);
   const { complete, done } = actions;
-  const nextButton = (primary: boolean) => (
+  const nextButton = (primary: boolean) => back?.(primary) ?? (
     <Button asChild variant={primary ? "primary" : "secondary"}>
       <Link href={next?.href ?? "/"}>{next ? t.nextLecture(next.title) : t.toToday}</Link>
     </Button>
@@ -145,6 +147,7 @@ export function LectureWrapup({ actions, checkAction, checkStatus, objectiveCoun
           {t.markComplete}
         </Button>
         {checkAction(false)}
+        {back?.(false)}
       </>
     );
   }

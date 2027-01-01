@@ -27,8 +27,8 @@ type DeeperLink struct {
 }
 
 // LinkDeeper records that the user went deeper from ParentLecture. The parent
-// must be readable by the user (else ErrNotFound); a link to itself or an
-// identical existing link is a no-op.
+// must be readable by the user (else ErrNotFound); a link to itself is a no-op.
+// Digging the same way again reopens the existing link from the new spot.
 func (s *SQLiteStore) LinkDeeper(ctx context.Context, l DeeperLink) error {
 	if _, err := s.lectureConcept(ctx, l.UserID, l.ParentLecture); err != nil {
 		return err
@@ -39,17 +39,35 @@ func (s *SQLiteStore) LinkDeeper(ctx context.Context, l DeeperLink) error {
 	if l.Kind == "" {
 		l.Kind = LinkDeeperKind
 	}
+	if err := s.reopenLink(ctx, l); err != nil {
+		return err
+	}
 	_, err := s.c().exec(ctx, `
-		INSERT INTO lecture_links (user_id, parent_lecture_id, child_lecture_id, child_job_id, child_concept_id, anchor, kind)
-		SELECT $1, $2, NULLIF($3, ''), NULLIF($4, ''), $5, $6, $7
+		INSERT INTO lecture_links (user_id, parent_lecture_id, child_lecture_id, child_job_id, child_concept_id, anchor, kind, last_opened_at)
+		SELECT $1, $2, NULLIF($3, ''), NULLIF($4, ''), $5, $6, $7, NOW()
 		WHERE NOT EXISTS (
 			SELECT 1 FROM lecture_links k
 			WHERE k.user_id = $1 AND k.parent_lecture_id = $2
-			  AND ((NULLIF($3, '') IS NOT NULL AND k.child_lecture_id = $3)
+			  AND ((NULLIF($3, '') IS NOT NULL AND `+linkedChildSQL+` = $3)
 			    OR (NULLIF($4, '') IS NOT NULL AND k.child_job_id = $4)))`,
 		l.UserID, l.ParentLecture, l.ChildLectureID, l.ChildJobID, l.ChildConceptID, l.Anchor, l.Kind)
 	if err != nil {
 		return fmt.Errorf("link deeper lecture: %w", err)
+	}
+	return nil
+}
+
+// reopenLink puts an already recorded dig back on the trail, from the new spot.
+func (s *SQLiteStore) reopenLink(ctx context.Context, l DeeperLink) error {
+	if l.ChildLectureID == "" || l.Kind != LinkDeeperKind {
+		return nil
+	}
+	_, err := s.c().exec(ctx, `
+		UPDATE lecture_links AS k SET last_opened_at = NOW(), closed_at = NULL, anchor = $4
+		WHERE k.user_id = $1 AND k.parent_lecture_id = $2 AND k.kind = 'deeper' AND `+linkedChildSQL+` = $3`,
+		l.UserID, l.ParentLecture, l.ChildLectureID, l.Anchor)
+	if err != nil {
+		return fmt.Errorf("reopen lecture link: %w", err)
 	}
 	return nil
 }
@@ -90,7 +108,7 @@ func (s *SQLiteStore) LectureLinks(ctx context.Context, userID, lectureID string
 	parents, err = s.linkedLectures(ctx, `
 		SELECT child, created_at, anchor, kind FROM (
 			SELECT k.parent_lecture_id AS child, k.created_at, k.anchor, k.kind,
-				ROW_NUMBER() OVER (PARTITION BY k.parent_lecture_id ORDER BY k.created_at DESC) AS rn
+				ROW_NUMBER() OVER (PARTITION BY k.parent_lecture_id ORDER BY k.last_opened_at DESC) AS rn
 			FROM lecture_links k
 			WHERE k.user_id = $1 AND `+linkedChildSQL+` = $2)
 		WHERE rn = 1`, userID, lectureID)
@@ -125,5 +143,5 @@ func (s *SQLiteStore) linkedLectures(ctx context.Context, q string, userID, lect
 func parentLectureSQL(col string) string {
 	return `COALESCE((SELECT k.parent_lecture_id FROM lecture_links k
 		WHERE k.user_id = $1 AND ` + linkedChildSQL + ` = ` + col + `
-		ORDER BY k.created_at DESC LIMIT 1), '')`
+		ORDER BY k.last_opened_at DESC LIMIT 1), '')`
 }

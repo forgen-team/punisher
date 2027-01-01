@@ -254,6 +254,23 @@ concepts:
     practical_cases:
       - 도메인 로직이 특정 LLM SDK 타입에 직접 의존해 공급자 교체가 어려워진 코드
 
+  - id: sec.testing-strategy
+    name: "테스트 전략"
+    aliases: ["Test Strategy", "테스트 피라미드", "Test Pyramid", "통합 테스트", "Integration Test"]
+    depth: 2
+    summary: "테스트 전략은 어떤 위험을 어떤 종류의 테스트로 막을지 정하는 일이다. 빠른 단위 테스트, 실제 DB를 쓰는 통합 테스트, 적은 수의 전체 흐름 테스트를 위험과 비용에 맞게 나눈다."
+    objectives:
+      - "단위, 통합, 전체 흐름 테스트가 잡는 버그와 드는 비용을 비교해 비율을 정한다"
+      - "모의 객체를 쓸 곳과 실제 의존성을 쓸 곳을 구분하고 모의 객체가 숨기는 버그를 설명한다"
+      - "가끔 실패하는 테스트의 원인을 시간, 순서, 공유 상태로 나눠 찾고 고친다"
+      - "커버리지 숫자의 한계를 설명하고 일부러 넣은 버그로 테스트의 힘을 확인한다"
+    prerequisites: [sec.module-boundaries, sec.dependency-direction]
+    practical_cases:
+      - "모든 단위 테스트가 통과했는데 DB의 고유 제약 때문에 운영에서 실패한 배포"
+    doc_links:
+      - title: "The Practical Test Pyramid"
+        url: https://martinfowler.com/articles/practical-test-pyramid.html
+
   - id: sec.api-contracts
     name: API 계약과 버전 관리
     aliases: [API Contract, API 계약, API Versioning, API 버전 관리, 하위 호환성, Backward Compatibility, OpenAPI]

@@ -7,6 +7,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/forgen-team/punisher/internal/clicore"
 	"github.com/forgen-team/punisher/internal/i18n"
 	"github.com/forgen-team/punisher/internal/lecture"
 	"github.com/forgen-team/punisher/internal/llm"
@@ -19,8 +20,11 @@ import (
 const (
 	draftTimeout  = 7 * time.Minute
 	reviewTimeout = 3 * time.Minute
+	// queueAllowance: a draft, its check or its review may each wait this long for its turn behind
+	// other lectures (digging starts several) without losing writing time.
+	queueAllowance = clicore.LongQueueWait
 	// attemptBudget: the draft, the evidence pass before the review (verifyTimeout) and the review.
-	attemptBudget = draftTimeout + verifyTimeout + reviewTimeout
+	attemptBudget = draftTimeout + verifyTimeout + reviewTimeout + 3*queueAllowance
 	// adjudicateTimeout bounds one adjudication (a short call; adjudications
 	// of one review run in parallel).
 	adjudicateTimeout = 90 * time.Second
@@ -96,8 +100,8 @@ func (s *Service) lectureLoop(apiKey string, t Target, outlineJSON string, u *us
 		},
 		Parse:             t.parseAndValidate,
 		Notes:             func(c lecture.Content) []lecture.Issue { return rubricNotes(c, t.Quality) },
-		DraftTimeout:      draftTimeout,
-		ReviewTimeout:     verifyTimeout + reviewTimeout,
+		DraftTimeout:      queueAllowance + draftTimeout,
+		ReviewTimeout:     2*queueAllowance + verifyTimeout + reviewTimeout,
 		AdjudicateTimeout: adjudicateTimeout,
 	}
 }

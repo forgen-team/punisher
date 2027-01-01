@@ -13,7 +13,12 @@ const hits: SearchHit[] = [
   { kind: "lecture", refId: "l1", lectureId: "l1", anchor: "s1", title: "HTTP 캐시", sectionTitle: "개요", snippet: "[[캐시]] 개요" },
 ];
 
+const node = (conceptId: string, name: string, extra = {}) => ({ conceptId, name, lectureId: `l-${conceptId}`, percent: 100, lastAt: "2026-12-30T01:00:00Z", completedAt: "2026-12-30T01:00:00Z", questions: 0, notes: 0, missed: 0, children: [], ...extra });
+const dug = [node("mem", "메모리 계층", { course: "컴퓨터구조", children: [node("cache", "CPU 캐시", { children: [node("loc", "지역성")] })] })];
+const courses = [{ id: "area-os", title: "운영체제", current: true, done: 7, total: 28, startedAt: "2026-12-08T00:00:00Z", dug: 3, questions: 2, onlyDug: false, lectures: [node("vm", "가상 메모리", { number: 8, percent: 35, completedAt: undefined, questions: 2, children: dug })] }];
+
 const api = {
+  listCourseHistory: vi.fn(async (): Promise<unknown[]> => []),
   listInquiries: vi.fn(async () => [inquiry]),
   listMyQuestions: vi.fn(async () => ({ items: [lq], nextCursor: "" })),
   listNotes: vi.fn(async () => [memo]),
@@ -55,13 +60,23 @@ function renderAt(url: string) {
 const where = () => screen.getByTestId("where").textContent;
 
 describe("기록 화면", () => {
-  it("shows three tabs and one search box", async () => {
+  it("shows four tabs and one search box", async () => {
     renderAt("/history");
     const tabs = screen.getByRole("navigation", { name: "기록 종류" });
-    expect(Array.from(tabs.querySelectorAll("a")).map((a) => a.textContent)).toEqual(["학습", "복습·통계", "질문·메모"]);
+    expect(Array.from(tabs.querySelectorAll("a")).map((a) => a.textContent)).toEqual(["코스별", "날짜별", "복습·통계", "질문·메모"]);
     expect(screen.getAllByRole("searchbox")).toHaveLength(1);
     expect(screen.getByPlaceholderText("강의·개념·질문·메모에서 찾기")).toBeInTheDocument();
     expect(await screen.findByText("아직 들은 강의가 없어요")).toBeInTheDocument();
+  });
+
+  it("shows each course with what was dug into from a lecture as a tree", async () => {
+    api.listCourseHistory.mockResolvedValueOnce(courses);
+    renderAt("/history");
+    expect(await screen.findByText("2026. 12. 8부터 · 7 / 28강 · 파고든 강의 3편 · 질문 2개")).toBeInTheDocument();
+    const rows = screen.getAllByRole("listitem");
+    expect(rows.map((r) => r.querySelector("a")?.getAttribute("href"))).toEqual(["vm", "mem", "cache", "loc"].map((id) => `/history/lectures/${id}`));
+    expect(screen.getByText("8강 · 2026. 12. 30 · 35% 읽음 · 질문 2개")).toBeInTheDocument();
+    expect(screen.getByText("3단계 파고듦 · 2026. 12. 30")).toBeInTheDocument();
   });
 
   it("maps an old tab value to the new tab and replaces the address", async () => {
@@ -88,9 +103,9 @@ describe("기록 화면", () => {
   it("puts each tab's result count next to its name when a search term is in the address", async () => {
     renderAt("/history?tab=notes&q=캐시");
     const tabs = screen.getByRole("navigation", { name: "기록 종류" });
-    await waitFor(() => expect(tabs.textContent).toBe("학습2복습·통계0질문·메모2"));
+    await waitFor(() => expect(tabs.textContent).toBe("코스별날짜별2복습·통계0질문·메모2"));
     const rows = await screen.findAllByRole("listitem");
-    expect(rows).toHaveLength(2); // 강의 본문 결과는 학습 탭 몫
+    expect(rows).toHaveLength(2); // 강의 본문 결과는 날짜별 탭 몫
   });
 
   it("says nothing matches and offers to clear the search", async () => {

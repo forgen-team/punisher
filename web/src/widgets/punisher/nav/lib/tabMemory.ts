@@ -1,20 +1,20 @@
 /**
- * 섹션 [오늘·지도·기록] — 경로가 어느 섹션에 속하는지(manifest nav.items 의 href·match 와 같다, 재설계 §1-1)와
+ * 섹션 [오늘·코스·기록] — 경로가 어느 섹션에 속하는지(manifest nav.items 의 href·match 와 같다, 재설계 §1-1)와
  * 섹션마다 마지막 주소·스크롤 기억(policy/20 §4: 돌아오면 복원, 지금 섹션을 다시 누르면 첫 화면).
  */
-export type LearnSegment = "today" | "map" | "history";
+export type LearnSegment = "today" | "courses" | "history";
 
 export const HREFS: Record<LearnSegment, string> = {
   today: "/",
-  map: "/map",
+  courses: "/courses",
   history: "/history",
 };
-export const SEGMENTS = ["today", "map", "history"] as const;
+export const SEGMENTS = ["today", "courses", "history"] as const;
 
 /** 섹션 첫 화면이 아닌데도 그 섹션에 속하는 경로 앞부분(internal/witems/app.go nav.items match 와 같게). */
 const MATCH: Record<LearnSegment, string[]> = {
   today: ["/lectures", "/check", "/cards", "/inquiries", "/instant", "/start"],
-  map: ["/chapters"],
+  courses: ["/map", "/chapters"],
   history: [],
 };
 

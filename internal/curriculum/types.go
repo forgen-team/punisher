@@ -26,6 +26,7 @@ var Areas = []string{
 	"distributed",
 	"infra-ops",
 	"security-design",
+	"ai-llm",
 }
 
 // ProposalAreas are the areas new (proposed) concepts may be filed under:
@@ -82,6 +83,7 @@ var AreaTitles = map[string]string{
 	"distributed":           "분산 시스템",
 	"infra-ops":             "인프라와 운영",
 	"security-design":       "보안과 설계",
+	"ai-llm":                "인공지능과 LLM",
 }
 
 // AreaTitlesEn are the English area names (i18n/en/*.yaml title).
@@ -95,6 +97,7 @@ var AreaTitlesEn = map[string]string{
 	"distributed":           "Distributed Systems",
 	"infra-ops":             "Infrastructure and Operations",
 	"security-design":       "Security and Design",
+	"ai-llm":                "AI and LLMs",
 }
 
 // AreaTitleIn is the area name in the locale ("en" → English, otherwise Korean).

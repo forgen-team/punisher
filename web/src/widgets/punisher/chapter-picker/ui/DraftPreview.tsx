@@ -59,6 +59,9 @@ export function DraftPreview({ draft, names }: DraftPreviewProps) {
               </p>
               {metaOf(c, t) && <p className="mt-0.5 text-xs text-fg-muted">{metaOf(c, t)}</p>}
               {c.summary && c.action !== "reuse" && <p className="mt-1 break-keep text-sm text-fg-secondary">{c.summary}</p>}
+              {(c.practical_cases ?? []).length > 0 && (
+                <p className="mt-1 break-keep text-sm text-fg-secondary">{t.practicalCase((c.practical_cases ?? [])[0] ?? "")}</p>
+              )}
               {(c.prerequisites ?? []).length > 0 && (
                 <p className="mt-1 break-keep text-xs text-fg-secondary">{t.prerequisites((c.prerequisites ?? []).map((id) => nameOf(id)).join(", "))}</p>
               )}
@@ -66,6 +69,13 @@ export function DraftPreview({ draft, names }: DraftPreviewProps) {
           </li>
         ))}
       </ol>
+      {draft.task?.title && (
+        <div className="border-t border-line py-3">
+          <p className="text-sm font-semibold text-accent-text">{t.finalTask}</p>
+          <p className="break-keep text-base font-semibold text-fg">{draft.task.title}</p>
+          <p className="mt-1 break-keep text-sm text-fg-secondary">{draft.task.situation}</p>
+        </div>
+      )}
     </section>
   );
 }
