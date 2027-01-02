@@ -17,4 +17,4 @@ export {
   type Locale,
 } from "./locale";
 export { defineMessages, useT, translate, type Messages } from "./messages";
-export { formatDate, formatNumber, localeTag } from "./format";
+export { formatDate, formatNumber } from "./format";

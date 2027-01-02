@@ -136,7 +136,7 @@ export function ThreadCountBadge() {
   const count = ctx ? countPassageThreads(ctx.passages) : 0;
   if (count === 0) { return null; }
   return (
-    <span aria-hidden="true" className="pointer-events-none absolute right-1 top-1 inline-flex h-4 min-w-4 items-center justify-center bg-accent-solid px-1 text-[10px] font-semibold leading-none text-accent-on">
+    <span aria-hidden="true" className="pointer-events-none absolute right-1 top-1 inline-flex h-4 min-w-4 items-center justify-center bg-accent-solid px-1 text-xs font-semibold leading-none text-accent-on">
       {count > 99 ? "99+" : count}
     </span>
   );
@@ -187,7 +187,7 @@ function PassageGroup({ passage, expandedId, onExpand, focusId, onCloseFocus }: 
                 type="button"
                 aria-label={`${t.expandThread}: ${threadPreview(thread, t)}`}
                 onClick={() => onExpand(thread.root.id)}
-                className={cn("flex min-h-touch w-full items-center gap-2 rounded-md px-1 text-left text-sm text-fg hover:bg-canvas-hover", focusRing)}
+                className={cn("flex min-h-touch w-full items-center gap-2 px-1 text-left text-sm text-fg hover:bg-canvas-hover", focusRing)}
               >
                 <MessageCircle className="size-4 shrink-0 text-fg-muted" aria-hidden="true" />
                 <span className="min-w-0 flex-1 truncate">{threadPreview(thread, t)}</span>

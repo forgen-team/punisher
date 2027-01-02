@@ -28,7 +28,7 @@ export function DeeperGroup({ parent, children }: DeeperGroupProps) {
           aria-controls={listId}
           onClick={() => setOpen((prev) => !prev)}
           className={cn(
-            "flex min-h-touch items-center gap-1 rounded-md pl-8 pr-2 text-xs font-medium text-fg-secondary hover:text-fg md:min-h-8",
+            "flex min-h-touch items-center gap-1 pl-8 pr-2 text-xs font-medium text-fg-secondary hover:text-fg md:min-h-8",
             focusRing,
           )}
         >

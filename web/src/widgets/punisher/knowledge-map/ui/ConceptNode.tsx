@@ -62,7 +62,7 @@ function ConceptNodeImpl({ id, data }: NodeProps<ConceptFlowNode>) {
           opacity: nodeOpacity(data),
         }}
         className={cn(
-          "flex flex-col items-start justify-center rounded-md px-2.5 text-left text-xs text-fg",
+          "flex flex-col items-start justify-center px-2 text-left text-xs text-fg",
           "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
           recommended || data.highlighted ? "border-[3px] shadow-sm" : "border-2",
           data.selected && "ring-2 ring-focus ring-offset-2 ring-offset-canvas",
@@ -79,7 +79,7 @@ function ConceptNodeImpl({ id, data }: NodeProps<ConceptFlowNode>) {
             {recommended && data.unlocks > 0 && t.nodeUnlocksShort(data.unlocks)}
           </span>
           {data.inquiries > 0 && (
-            <span aria-hidden="true" className="ml-auto inline-flex shrink-0 items-center gap-0.5 rounded-sm bg-accent-subtle px-1 font-medium text-accent-text">
+            <span aria-hidden="true" className="ml-auto inline-flex shrink-0 items-center gap-1 bg-accent-subtle px-1 font-medium text-accent-text">
               <MessageCircleQuestion className="size-3" />
               {data.inquiries}
             </span>

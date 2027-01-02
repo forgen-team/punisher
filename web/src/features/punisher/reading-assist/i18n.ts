@@ -1,4 +1,5 @@
 import { defineMessages } from "@/src/shared/i18n";
+import { unit } from "@/src/shared/i18n/format";
 
 export const messages = defineMessages({
   ko: {
@@ -32,7 +33,7 @@ export const messages = defineMessages({
     deepLecture: "이 대화로 심화 강의 만들기",
     deepStarted: "심화 강의를 만들고 있어요. 강의 위 상태 줄에서 볼 수 있어요.",
     conversations: (n: number) => `대화 ${n}`,
-    openThread: (n: number, quote: string) => `대화 ${n}개 열기: ${quote}`,
+    openThread: (n: number, quote: string) => `대화 ${unit(n, "item")} 열기: ${quote}`,
     passageThreads: "구절별 대화",
     expandThread: "대화 펼치기",
     noThreads: "아직 구절 대화가 없어요",

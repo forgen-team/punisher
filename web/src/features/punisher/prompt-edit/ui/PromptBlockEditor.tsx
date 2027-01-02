@@ -102,8 +102,8 @@ export function PromptBlockEditor({ block, suggestion, titleInFrame = false }: P
       </header>
 
       {block.warning && (
-        <p role="note" className="flex gap-2 break-keep rounded-md bg-warning-subtle px-3 py-2 text-sm text-warning">
-          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <p role="note" className="flex gap-2 break-keep bg-warning-subtle px-3 py-2 text-sm text-warning">
+          <AlertTriangle className="h-5 w-4 shrink-0" aria-hidden="true" />
           {block.warning}
         </p>
       )}

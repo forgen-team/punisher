@@ -19,12 +19,12 @@ export function LectureSummary({ text }: { text?: string }) {
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((prev) => !prev)}
-        className={cn("inline-flex min-h-touch items-center gap-1 self-start rounded-sm text-sm font-medium text-accent-text md:min-h-9", focusRing)}
+        className={cn("inline-flex min-h-touch items-center gap-1 self-start text-sm font-medium text-accent-text md:min-h-9", focusRing)}
       >
         <ChevronRight className={cn("size-4 transition-transform", open && "rotate-90")} aria-hidden="true" />
         {t.lectureSummary}
       </button>
-      <div id={id} hidden={!open} className="rounded-md border border-line bg-canvas-elevated px-3 py-1 text-sm">
+      <div id={id} hidden={!open} className="border border-line bg-canvas-elevated px-3 py-1 text-sm">
         {open && <Markdown>{text}</Markdown>}
       </div>
     </div>

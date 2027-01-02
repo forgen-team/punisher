@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from "react";
-import { Button, Disclosure, ErrorState, ListRow, ListSkeleton, Menu, ProgressCircle, useToast, type MenuItemDef, TodayBundle } from "@forgen-team/ui";
+import { Button, Disclosure, ErrorState, ListRow, Menu, ProgressCircle, useToast, type MenuItemDef, TodayBundle } from "@forgen-team/ui";
 import { useConcepts, useDismissStudyRequest, useRetryStudyRequest, useStudyRequests } from "@/src/entities/punisher";
 import { describePunisherError, type StudyRequest } from "@/src/shared/api/punisher";
 import { translate, useT } from "@/src/shared/i18n";
 import { messages } from "../i18n";
 import { BUNDLE_LIMIT } from "../lib/recommendations";
-import { BoxPad, BundleList, MoreToggle } from "./TodayBox";
+import { BoxPad, BoxSkeleton, BundleList, MoreToggle } from "./TodayBox";
 
 /** 요청한 주제 자체(첫 해석 개념) — [강의 시작]은 여기로 간다. */
 function topicConcept(req: StudyRequest): string {
@@ -78,9 +78,7 @@ export function StudyTopicsBundle({ starting, onStart }: StudyTopicsBundleProps)
   if (isLoading) {
     return (
       <TodayBundle source={t.studyTopics} label="">
-        <div aria-busy="true" className="px-4">
-          <ListSkeleton rows={2} />
-        </div>
+        <BoxSkeleton rows={2} />
       </TodayBundle>
     );
   }

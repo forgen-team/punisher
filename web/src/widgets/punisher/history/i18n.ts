@@ -1,5 +1,6 @@
 import type { CheckSessionStatus } from "@/src/shared/api/punisher";
 import { defineMessages, type Locale } from "@/src/shared/i18n";
+import { unit } from "@/src/shared/i18n/format";
 
 export const messages = defineMessages({
   ko: {
@@ -16,8 +17,8 @@ export const messages = defineMessages({
     dugCount: (n: number) => `파고든 강의 ${n}편`,
     dugLevel: (n: number) => (n === 1 ? "파고듦" : `${n}단계 파고듦`),
     onlyDug: "모두 파고들다가 들은 강의",
-    questionCount: (n: number) => `질문 ${n}개`,
-    missed: (n: number) => `확인 문제 ${n}개 틀림`,
+    questionCount: (n: number) => `질문 ${unit(n, "item")}`,
+    missed: (n: number) => `확인 문제 ${unit(n, "item")} 틀림`,
     // 강의 하나의 기록
     howStudied: "이렇게 공부했어요",
     noRecord: "이 강의를 들은 기록이 없어요",
@@ -27,7 +28,7 @@ export const messages = defineMessages({
     evReturned: "읽던 곳으로 돌아옴",
     evQuestion: (text: string) => `질문: ${text}`,
     evNote: (text: string) => `메모: ${text}`,
-    evCheck: (correct: number, total: number) => `확인 문제 ${total}개 중 ${correct}개 맞힘`,
+    evCheck: (correct: number, total: number) => `확인 문제 ${unit(total, "item")} 중 ${unit(correct, "item")} 맞힘`,
     evCompleted: "강의 완료",
     remaining: "아직 남은 것",
     leftReading: (percent: number) => `강의 ${percent}%와 확인 문제`,
@@ -53,7 +54,7 @@ export const messages = defineMessages({
     untitledSection: "제목 없는 섹션",
     areaDepth: (area: string, depth: number) => `${area} · 깊이 ${depth}`,
     inquiry: "질문 해설",
-    followups: (n: number) => `이어서 ${n}번`,
+    followups: (n: number) => `이어서 ${unit(n, "times")}`,
     instant: "즉석",
     library: "라이브러리",
     loadMore: "더 보기",
@@ -69,7 +70,7 @@ export const messages = defineMessages({
     heatmapTitle: "지난 12주",
     heatmapLabel: "지난 12주 학습",
     heatmapCell: (day: string, n: number) => `${day}: ${n > 0 ? `활동 ${n}` : "쉼"}`,
-    activeDays: (n: number) => `최근 7일 중 ${n}일`,
+    activeDays: (n: number) => `최근 7일 중 ${unit(n, "day")}`,
     weekdayShort: (d: number) => ["일", "월", "화", "수", "목", "금", "토"][d] ?? "",
     legendLess: "적음",
     legendMore: "많음",
@@ -80,13 +81,13 @@ export const messages = defineMessages({
     forecastBars: (summary: string) => `앞으로 14일 복습 개수: ${summary}`,
     forecastEmpty: "앞으로 14일 동안 예정된 복습이 없어요",
     axisToday: "오늘",
-    axisPlus: (n: number) => `+${n}일`,
+    axisPlus: (n: number) => `+${unit(n, "day")}`,
     retention: "기억 유지 지표",
-    recentWeeks: (n: number) => `최근 ${n}주`,
+    recentWeeks: (n: number) => `최근 ${unit(n, "week")}`,
     interval: "간격",
-    intervalDays: (n: number) => `${n}일`,
+    intervalDays: (n: number) => unit(n, "day"),
     leechTitle: "자꾸 막히는 개념",
-    leechMeta: (concept: string, n: number) => [concept, `${n}번 틀렸어요`].filter(Boolean).join(" · "),
+    leechMeta: (concept: string, n: number) => [concept, `${unit(n, "times")} 틀렸어요`].filter(Boolean).join(" · "),
     leechRelearn: "다르게 설명한 강의",
     leechPrereq: "앞 개념부터",
     leechSuspend: "잠시 보류",

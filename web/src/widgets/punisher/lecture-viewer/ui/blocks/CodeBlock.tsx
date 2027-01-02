@@ -59,7 +59,7 @@ export function CodeBlock({ code, lang, isLog, label, changedLines = NO_LINES, c
   const marking = changedLines.length > 0;
 
   return (
-    <figure className="punisher-code my-4 overflow-hidden rounded-md border border-line bg-canvas-subtle">
+    <figure className="punisher-code my-4 overflow-hidden border border-line bg-canvas-subtle">
       <figcaption className="flex items-center justify-between border-b border-line pl-3 text-xs text-fg-muted">
         <span>{heading}</span>
         <button

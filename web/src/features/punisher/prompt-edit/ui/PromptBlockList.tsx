@@ -37,7 +37,7 @@ export function PromptBlockList({ blocks, selectedId, onSelect }: PromptBlockLis
   const advanced = blocks.filter((b) => b.advanced);
   const stages = STAGE_ORDER.filter((stage) => basic.some((b) => b.stage === stage));
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       {stages.map((stage, index) => {
         const items = basic.filter((b) => b.stage === stage);
         return (

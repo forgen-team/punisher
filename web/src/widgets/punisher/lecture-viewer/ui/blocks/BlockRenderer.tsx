@@ -19,7 +19,7 @@ import { blockMessages } from "../../i18n";
 function SourceLabel({ text }: { text: string }) {
   const cut = text.lastIndexOf(" ") + 1;
   const tail = text.slice(cut);
-  const icon = <ExternalLink className="ml-0.5 inline size-3 align-[-0.1em]" aria-hidden="true" />;
+  const icon = <ExternalLink className="ml-1 inline size-3 align-[-0.1em]" aria-hidden="true" />;
   // 공백 없는 긴 URL 은 줄바꿈이 필요하므로 묶지 않고 단어 결합 문자(U+2060)만 둔다.
   if (tail.length > 24) {
     return (
@@ -134,7 +134,7 @@ export function BlockRenderer({ block, onBeforeDeeper }: BlockRendererProps) {
     case "misconception":
       return (
         <aside role="note" className={WARNING_BOX}>
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-warning">
+          <p className="flex items-center gap-2 text-sm font-semibold text-warning">
             <AlertOctagon className="size-4" aria-hidden="true" />
             {t.misconception}
           </p>

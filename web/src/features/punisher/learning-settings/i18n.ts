@@ -1,5 +1,6 @@
 import type { LabOS } from "@/src/shared/api/punisher";
 import { defineMessages } from "@/src/shared/i18n";
+import { unit } from "@/src/shared/i18n/format";
 
 export const messages = defineMessages({
   ko: {
@@ -10,7 +11,7 @@ export const messages = defineMessages({
     exampleLanguageHint: "강의·질문 답변·'이 부분 설명'의 코드 예시를 이 언어로 써요. 셸 명령·SQL·설정 파일은 원래 형식 그대로예요. 이미 만든 강의는 바뀌지 않아요.",
     dailyMinutes: "하루 학습량",
     dailyMinutesHint: "남은 강의가 이 속도로 2주 치보다 적어지면 오늘 화면에서 '다음 코스 고르기'를 띄워요.",
-    dailyOption: (m: number) => `하루 ${m}분`,
+    dailyOption: (m: number) => `하루 ${unit(m, "minute")}`,
     labOs: "실습 환경",
     pretest: "강의 전 예측 질문",
     saved: "저장했어요",
@@ -19,7 +20,7 @@ export const messages = defineMessages({
     masteryOption: (level: number, label: string) => `레벨 ${level} · ${label}`,
     reviewIntervals: "복습 간격(일)",
     reviewMinutes: "하루 복습 시간",
-    minutes: (m: number) => `${m}분`,
+    minutes: (m: number) => unit(m, "minute"),
     adaptiveIntervals: "복습 간격 자동 조절",
     reviewGrader: "복습 채점 방식",
     // 구역 이름(복습은 학습 설정의 복습 항목과 복습·기억 항목을 한 구역으로 합친 이름)
@@ -28,7 +29,7 @@ export const messages = defineMessages({
     aboutVersion: "버전",
     aboutDataDir: "데이터 위치",
     // 간격 검증
-    intervalsCount: (max: number) => `간격은 1~${max}개로 적어 주세요.`,
+    intervalsCount: (max: number) => `간격은 1~${unit(max, "item")}로 적어 주세요.`,
     intervalsInteger: "간격은 1 이상의 정수(일)로 적어 주세요.",
     intervalsIncreasing: "간격은 점점 커져야 해요.",
   },

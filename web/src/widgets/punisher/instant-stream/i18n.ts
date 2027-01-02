@@ -1,4 +1,5 @@
 import { defineMessages } from "@/src/shared/i18n";
+import { unit } from "@/src/shared/i18n/format";
 
 export const messages = defineMessages({
   ko: {
@@ -15,8 +16,8 @@ export const messages = defineMessages({
     stepWrite: "작성",
     stepReview: "검수",
     stepFix: "고침",
-    elapsedSeconds: (s: number) => `${s}초`,
-    elapsedMinutes: (m: number, s: number) => `${m}분 ${s}초`,
+    elapsedSeconds: (s: number) => unit(s, "second"),
+    elapsedMinutes: (m: number, s: number) => `${unit(m, "minute")} ${unit(s, "second")}`,
     failedTitle: "강의를 만들지 못했어요",
     retry: "다시 만들기",
     title: "강의 만드는 중",

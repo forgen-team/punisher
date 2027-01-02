@@ -6,7 +6,7 @@ import { messages } from "../i18n";
 /** 후속 문답의 '내가 물은 것' — 문서 흐름(질문 → 해설)으로 읽히게 섹션 제목 아래에 둔다. */
 export function FollowupQuestion({ followup }: { followup: Pick<InquiryFollowup, "question" | "quote"> }) {
   return (
-    <div className="mb-3 flex flex-col gap-1.5">
+    <div className="mb-3 flex flex-col gap-2">
       {followup.quote && <blockquote className="break-keep border-l-2 border-line pl-3 text-sm text-fg-muted">{followup.quote}</blockquote>}
       <p className="whitespace-pre-wrap break-keep border-l-2 border-line-strong pl-3 text-base text-fg-secondary">{followup.question}</p>
     </div>
@@ -20,7 +20,7 @@ export function inquirySectionNote(section: LectureSection, followups: ReadonlyM
   if (followup) { return <FollowupQuestion followup={followup} />; }
   if (section.kind === "summary") {
     return (
-      <p className="mb-3 flex items-center gap-1.5 break-keep text-xs text-fg-muted">
+      <p className="mb-3 flex items-center gap-2 break-keep text-xs text-fg-muted">
         <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />
         {t.summaryNote}
       </p>
@@ -28,7 +28,7 @@ export function inquirySectionNote(section: LectureSection, followups: ReadonlyM
   }
   if (section.kind === "causes") {
     return (
-      <p className="mb-3 flex items-center gap-1.5 text-xs text-fg-muted">
+      <p className="mb-3 flex items-center gap-2 text-xs text-fg-muted">
         <BookCheck className="size-3.5 shrink-0" aria-hidden="true" />
         {t.causesNote}
       </p>
@@ -36,8 +36,8 @@ export function inquirySectionNote(section: LectureSection, followups: ReadonlyM
   }
   if (section.kind === "assumptions") {
     return (
-      <p role="note" className="mb-3 flex gap-2 break-keep rounded-md bg-warning-subtle px-3 py-2 text-sm text-warning">
-        <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      <p role="note" className="mb-3 flex gap-2 break-keep bg-warning-subtle px-3 py-2 text-sm text-warning">
+        <AlertTriangle className="h-5 w-4 shrink-0" aria-hidden="true" />
         {t.assumptionsNote}
       </p>
     );

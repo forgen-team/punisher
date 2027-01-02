@@ -51,13 +51,13 @@ export function DraftPreview({ draft, names }: DraftPreviewProps) {
       <ol>
         {draft.concepts.map((c, index) => (
           <li key={c.id} className="flex break-inside-avoid gap-3 border-b border-line py-3 last:border-b-0">
-            <span className="mt-0.5 w-6 shrink-0 text-right text-sm font-semibold tabular-nums text-fg-muted">{index + 1}</span>
+            <span className="mt-1 w-6 shrink-0 text-right text-sm font-semibold tabular-nums text-fg-muted">{index + 1}</span>
             <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-center gap-1.5 text-base font-semibold text-fg">
+              <p className="flex flex-wrap items-center gap-2 text-base font-semibold text-fg">
                 {c.name}
                 <Badge variant="weak" tone={c.action === "create" ? "brand" : "neutral"}>{actionLabels[c.action]}</Badge>
               </p>
-              {metaOf(c, t) && <p className="mt-0.5 text-xs text-fg-muted">{metaOf(c, t)}</p>}
+              {metaOf(c, t) && <p className="mt-1 text-xs text-fg-muted">{metaOf(c, t)}</p>}
               {c.summary && c.action !== "reuse" && <p className="mt-1 break-keep text-sm text-fg-secondary">{c.summary}</p>}
               {(c.practical_cases ?? []).length > 0 && (
                 <p className="mt-1 break-keep text-sm text-fg-secondary">{t.practicalCase((c.practical_cases ?? [])[0] ?? "")}</p>

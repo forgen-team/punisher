@@ -47,13 +47,13 @@ function FailurePanel({ state, jobId }: { state: StageState; jobId: string }) {
   const retry = useRetryInstant(jobId);
   const lines = failureLines(state);
   return (
-    <div role="alert" className="flex flex-col gap-2 rounded-md bg-danger-subtle px-3 py-3">
-      <p className="flex items-center gap-1.5 text-sm font-semibold text-danger">
+    <div role="alert" className="flex flex-col gap-2 bg-danger-subtle px-3 py-3">
+      <p className="flex items-center gap-2 text-sm font-semibold text-danger">
         <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
         {t.failedTitle}
       </p>
       {lines.length > 0 && (
-        <ul className="flex flex-col gap-0.5 text-sm text-fg">
+        <ul className="flex flex-col gap-1 text-sm text-fg">
           {lines.map((line, index) => (
             <li key={index} className="line-clamp-1 break-all">{line}</li>
           ))}

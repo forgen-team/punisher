@@ -20,7 +20,7 @@ export function AttemptFeedback({ attempt }: { attempt: ExerciseAttempt }) {
   if (attempt.status === "pending") {
     return (
       <p role="status" aria-live="polite" className="mt-2 flex items-center gap-2 text-sm text-fg-muted">
-        <span className="h-3 w-24 animate-pulse rounded bg-canvas-muted" aria-hidden="true" />
+        <span className="h-3 w-24 animate-pulse bg-canvas-muted" aria-hidden="true" />
         {t.grading}
       </p>
     );
@@ -30,7 +30,7 @@ export function AttemptFeedback({ attempt }: { attempt: ExerciseAttempt }) {
       {attempt.verdict && (
         <p className={cn("font-semibold", VERDICT_TONE[attempt.verdict])}>{VERDICT_LABELS[locale][attempt.verdict]}</p>
       )}
-      <p className="mt-0.5 break-keep text-fg-secondary">{attempt.feedback}</p>
+      <p className="mt-1 break-keep text-fg-secondary">{attempt.feedback}</p>
     </div>
   );
 }

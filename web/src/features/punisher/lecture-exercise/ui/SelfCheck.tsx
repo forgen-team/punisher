@@ -50,7 +50,7 @@ export function PausePanel({ anchor, question, outputText, output, fallback }: P
     return (
       <div className="mt-2 flex flex-col gap-2">
         {attempt.answer && (
-          <p className="break-keep rounded-sm bg-canvas-subtle px-2 py-1.5 text-sm text-fg-secondary">
+          <p className="break-keep bg-canvas-subtle px-2 py-2 text-sm text-fg-secondary">
             <span className="font-medium">{t.myPrediction}</span>
             {attempt.confidence && ` · ${t.confidence(attempt.confidence)}`}: {attempt.answer}
           </p>

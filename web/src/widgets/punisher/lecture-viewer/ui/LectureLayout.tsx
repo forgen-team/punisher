@@ -42,7 +42,7 @@ export function LectureLayout({ sections, totalMinutes, activeAnchor, assist, ch
         {hasToc && <SectionToc sections={sections} totalMinutes={totalMinutes} activeAnchor={activeAnchor} />}
       </aside>
       {/* 본문 폭: 설정 > 읽기(이 기기). 보통 = 42rem(max-w-2xl). 글자 배율은 LectureBody(Prose scale) */}
-      <article style={readingStyle} className="w-full min-w-0 max-w-[var(--reading-measure,42rem)] pb-16">{children}</article>
+      <article style={readingStyle} className="w-full min-w-0 max-w-[var(--reading-measure,42rem)] pb-12">{children}</article>
       {assist && <aside className={`${STICKY} hidden w-72 lg:block 2xl:w-80`}>{assist}</aside>}
     </div>
   );

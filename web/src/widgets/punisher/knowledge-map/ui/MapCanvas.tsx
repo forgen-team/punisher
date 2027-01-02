@@ -188,7 +188,7 @@ export default function MapCanvas({ nodes, edges, highlightIds, selectedId, stag
           <Background />
           {partial && (
             <Panel position="top-left" className="!m-2">
-              <div className="flex items-center gap-2 rounded-md border border-line bg-canvas-elevated py-0.5 pl-2.5 pr-0.5 text-xs text-fg-secondary shadow-xs">
+              <div className="flex items-center gap-2 border border-line bg-canvas-elevated py-1 pl-3 pr-1 text-xs text-fg-secondary shadow-xs">
                 {showingAll ? null : <span>{t.partialView(fitIds?.length ?? 0, nodes.length)}</span>}
                 <Button variant="ghost" size="sm" onClick={showingAll ? showFocus : showAll}>
                   {showingAll ? <Minimize2 className="size-3.5" aria-hidden="true" /> : <Maximize2 className="size-3.5" aria-hidden="true" />}
@@ -212,7 +212,7 @@ export default function MapCanvas({ nodes, edges, highlightIds, selectedId, stag
             maskStrokeColor="var(--color-accent)"
             maskStrokeWidth={2}
             style={{ width: 144, height: 96 }}
-            className="!hidden overflow-hidden rounded-md border border-line md:!block"
+            className="!hidden overflow-hidden border border-line md:!block"
           />
         </ReactFlow>
       ) : (

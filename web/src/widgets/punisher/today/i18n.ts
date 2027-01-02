@@ -1,4 +1,5 @@
 import { defineMessages } from "@/src/shared/i18n";
+import { unit } from "@/src/shared/i18n/format";
 
 export const messages = defineMessages({
   ko: {
@@ -9,7 +10,7 @@ export const messages = defineMessages({
     courseCount: (done: number, total: number) => `${done} / ${total}강`,
     lectureNumber: (n: number) => `${n}강`,
     percentRead: (n: number) => `${n}% 읽음`,
-    minutesLeft: (m: number) => `약 ${m}분 남음`,
+    minutesLeft: (m: number) => `약 ${unit(m, "minute")} 남음`,
     continueLecture: "이어서 듣기",
     startThisLecture: "강의 듣기",
     courseLectures: "강의 목차",
@@ -21,19 +22,19 @@ export const messages = defineMessages({
     takeCourseNamed: (title: string) => `${title} 듣기`,
     allCourses: "코스 모두 보기",
     otherLectures: "읽다 만 다른 강의",
-    countItems: (n: number) => `${n}개`,
+    countItems: (n: number) => unit(n, "item"),
     askHint: "만들어도 지금 코스는 그대로예요",
     ask: "새 코스 만들기",
     review: "복습",
     studyTopics: "나중에 볼 주제",
-    more: (n: number) => `${n}개 더`,
+    more: (n: number) => `${unit(n, "item")} 더`,
     collapse: "접기",
     // 복습 묶음
     countReview: (n: number) => `복습 ${n}`,
     countConfirm: (n: number) => `확인 대기 ${n}`,
     countCards: (n: number) => `카드 ${n}`,
     countSynthesis: (n: number) => `종합 ${n}`,
-    aboutMinutes: (m: number) => `약 ${m}분`,
+    aboutMinutes: (m: number) => `약 ${unit(m, "minute")}`,
     startReview: "복습 시작",
     reviewCards: "카드로 복습",
     reviewDone: "오늘 복습을 다 했어요",
@@ -42,7 +43,7 @@ export const messages = defineMessages({
     reviewAnyway: "그래도 복습",
     reviewNone: "지금 볼 복습은 없어요",
     resumeReview: "이어서 복습",
-    reviewLeft: (n: number) => `${n}개 남음`,
+    reviewLeft: (n: number) => `${unit(n, "item")} 남음`,
     undo: "되돌리기",
     recheckReason: "다시 확인할 개념",
     // 공부할 주제

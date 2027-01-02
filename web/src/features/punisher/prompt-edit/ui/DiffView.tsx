@@ -19,7 +19,7 @@ export function DiffView({ before, after }: { before: string; after: string }) {
       </p>
       {/* 같으면 본문을 한 벌 더 보이지 않는다. 줄머리(+ · −)는 따로 열에 둬 줄이 접혀도 글자 시작이 맞는다. */}
       {changed > 0 && (
-        <pre className="max-h-[60vh] overflow-auto rounded-md border border-line bg-canvas-subtle py-2 text-xs leading-5">
+        <pre className="max-h-[60vh] overflow-auto border border-line bg-canvas-subtle py-2 text-xs leading-5">
           {diff.map((line, index) => (
             <div
               key={index}

@@ -33,7 +33,7 @@ export function CheckTurnItem({ turn, onRetry, retrying }: CheckTurnItemProps) {
     const text = turn.text || learnerActionText(turn, locale);
     return (
       <li className="flex justify-end">
-        <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-lg bg-accent-subtle px-3 py-2 text-sm text-fg">
+        <p className="max-w-[85%] whitespace-pre-wrap break-words bg-accent-subtle px-3 py-2 text-sm text-fg">
           <span className="sr-only">{t.myAnswer}</span>
           {text}
         </p>
@@ -66,10 +66,10 @@ export function CheckTurnItem({ turn, onRetry, retrying }: CheckTurnItemProps) {
   const accepted = turn.move === "dispute" && turn.grade?.accepted !== undefined ? turn.grade.accepted : undefined;
   const body = turnBody(turn);
   return (
-    <li className="flex flex-col gap-1.5 rounded-lg bg-canvas-muted px-3 py-2 text-sm">
+    <li className="flex flex-col gap-2 bg-canvas-muted px-3 py-2 text-sm">
       <span className="sr-only">{t.tutor}</span>
       {(turn.verdict || accepted !== undefined) && (
-        <span className="flex flex-wrap items-center gap-1.5">
+        <span className="flex flex-wrap items-center gap-2">
           {turn.verdict && <Badge variant="weak" tone={BADGE_TONE[VERDICT_TONE[turn.verdict]]}>{VERDICT_LABELS_BY_LOCALE[locale][turn.verdict]}</Badge>}
           {accepted !== undefined && (
             <Badge variant="weak" tone={accepted ? "positive" : "neutral"}>

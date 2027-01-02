@@ -44,12 +44,12 @@ export function SectionToc({ sections, totalMinutes, onNavigate, hideHeading = f
               }}
               className={cn(
                 // 두 줄 제목: 번호 칸을 따로 둬 둘째 줄이 제목 첫 글자에 맞춰지고(내어쓰기), 위아래 여백으로 항목 사이를 띄운다.
-                "flex min-h-touch items-start justify-between gap-2 rounded-md px-2 py-2.5 leading-snug text-fg-secondary hover:bg-canvas-hover hover:text-fg md:min-h-9 md:py-2",
+                "flex min-h-touch items-start justify-between gap-2 px-2 py-3 leading-snug text-fg-secondary hover:bg-canvas-hover hover:text-fg md:min-h-9 md:py-2",
                 "aria-[current=location]:bg-canvas-hover aria-[current=location]:font-medium aria-[current=location]:text-fg",
                 focusRing,
               )}
             >
-              <span className="flex min-w-0 gap-1.5">
+              <span className="flex min-w-0 gap-2">
                 <span className="w-4 shrink-0 text-right tabular-nums">{index + 1}.</span>
                 <span className="min-w-0 break-keep">{s.title || SECTION_KIND_LABELS[s.kind] || s.kind}</span>
               </span>

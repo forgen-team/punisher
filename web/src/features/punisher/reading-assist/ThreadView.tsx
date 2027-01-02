@@ -37,7 +37,7 @@ function RequestLine({ request, isReply }: { request: Request; isReply: boolean 
     );
   }
   return (
-    <p className="self-end rounded-lg bg-canvas-subtle px-3 py-1.5 text-sm text-fg-secondary">
+    <p className="self-end bg-canvas-subtle px-3 py-2 text-sm text-fg-secondary">
       <span className="sr-only">{t.you}: </span>
       {request.question || (isReply ? t.followupLabel : t.question)}
     </p>
@@ -57,7 +57,7 @@ function Answering() {
 function Turn({ q, isReply }: { q: Question; isReply: boolean }) {
   const t = useT(messages);
   return (
-    <li className="flex flex-col gap-1.5">
+    <li className="flex flex-col gap-2">
       <RequestLine request={q} isReply={isReply} />
       {q.status === "answered" && <Markdown className="text-base leading-[1.7]">{q.answer}</Markdown>}
       {q.status === "pending" && <Answering />}
@@ -136,7 +136,7 @@ function ThreadBody({ thread, showQuote, autoFocusInput }: { thread: ReadingThre
           <Turn key={r.id} q={r} isReply />
         ))}
         {followup.isPending && lastFollowup && (
-          <li className="flex flex-col gap-1.5">
+          <li className="flex flex-col gap-2">
             <RequestLine request={lastFollowup} isReply />
             <Answering />
           </li>

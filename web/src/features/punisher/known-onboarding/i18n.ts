@@ -1,4 +1,5 @@
 import { defineMessages } from "@/src/shared/i18n";
+import { unit } from "@/src/shared/i18n/format";
 
 export const messages = defineMessages({
   ko: {
@@ -6,8 +7,8 @@ export const messages = defineMessages({
     areasLabel: "아는 영역",
     markKnown: "이미 앎으로 표시",
     saving: (done: number, total: number) => `저장 중 ${done}/${total}`,
-    savedToast: (n: number) => `${n}개를 이미 앎으로 표시했어요`,
-    saveFailed: (n: number) => `${n}개를 저장하지 못했어요. 남은 영역으로 다시 시도해 주세요.`,
+    savedToast: (n: number) => `${unit(n, "item")}를 이미 앎으로 표시했어요`,
+    saveFailed: (n: number) => `${unit(n, "item")}를 저장하지 못했어요. 남은 영역으로 다시 시도해 주세요.`,
     allMarked: "모두 표시됨",
   },
   en: {

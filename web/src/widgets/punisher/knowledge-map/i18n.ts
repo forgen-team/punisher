@@ -1,4 +1,5 @@
 import { defineMessages } from "@/src/shared/i18n";
+import { unit } from "@/src/shared/i18n/format";
 
 export const messages = defineMessages({
   ko: {
@@ -12,12 +13,12 @@ export const messages = defineMessages({
     markKnown: "이미 아는 개념 표시",
     // 0단계 기초(learner-level ②)
     foundationsTitle: "기초 개념",
-    foundationsHidden: (n: number) => `${n}개 숨김`,
-    foundationsShown: (n: number) => `${n}개 보임`,
+    foundationsHidden: (n: number) => `${unit(n, "item")} 숨김`,
+    foundationsShown: (n: number) => `${unit(n, "item")} 보임`,
     foundationsReason: "설명 수준 설정",
     foundationsExpand: "보이기",
     foundationsCollapse: "숨기기",
-    partialView: (shown: number, total: number) => `일부만 보여요 · ${shown}/${total}개`,
+    partialView: (shown: number, total: number) => `일부만 보여요 · ${shown}/${unit(total, "item")}`,
     showAll: "전체 보기",
     focusView: "진행 중심으로",
     // 목록 | 그래프 (폰 기본은 목록)
@@ -29,10 +30,10 @@ export const messages = defineMessages({
     layoutError: "지도 배치를 계산하지 못했어요.",
     mapLabel: "지식 지도",
     proposed: "제안 개념",
-    nodeUnlocks: (n: number) => `, 열리는 개념 ${n}개`,
+    nodeUnlocks: (n: number) => `, 열리는 개념 ${unit(n, "item")}`,
     nodeProposed: ", 제안 개념",
-    nodeInquiries: (n: number) => `, 내 질문 ${n}개`,
-    nodeUnlocksShort: (n: number) => ` · +${n}개 열림`,
+    nodeInquiries: (n: number) => `, 내 질문 ${unit(n, "item")}`,
+    nodeUnlocksShort: (n: number) => ` · +${unit(n, "item")} 열림`,
     // 툴바
     area: "영역",
     allAreas: "전체 영역",
@@ -87,7 +88,7 @@ export const messages = defineMessages({
     unknownToast: "이미 앎을 해제했어요",
     undoFailed: "되돌리지 못했어요. 잠시 뒤 다시 해 주세요.",
     prerequisites: "선행 개념",
-    notesLink: (n: number, more: boolean) => (n === 0 ? "질문·메모 보기" : `질문·메모 ${n}개${more ? " 이상" : ""} 보기`),
+    notesLink: (n: number, more: boolean) => (n === 0 ? "질문·메모 보기" : `질문·메모 ${unit(n, "item")}${more ? " 이상" : ""} 보기`),
   },
   en: {
     emptyMapTitle: "The map is still empty",

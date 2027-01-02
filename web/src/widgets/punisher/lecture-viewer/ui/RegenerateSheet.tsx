@@ -51,7 +51,7 @@ export function RegenerateSheet({ lectureId, open, onClose }: RegenerateSheetPro
         </>
       }
     >
-      <ul className="list-disc space-y-1 break-keep pl-5 text-sm text-fg-secondary">
+      <ul className="list-disc space-y-1 break-keep pl-6 text-sm text-fg-secondary">
         <li>{t.regenStep1}</li>
         <li>{t.regenStep2}</li>
         <li>{t.regenStep3}</li>

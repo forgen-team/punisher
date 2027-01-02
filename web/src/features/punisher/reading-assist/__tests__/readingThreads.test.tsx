@@ -209,7 +209,7 @@ describe("per-thread state", () => {
     fireEvent.click(await screen.findByRole("button", { name: "open-thread" }));
     const dialog = await screen.findByRole("dialog");
     fireEvent.change(within(dialog).getByRole("textbox", { name: "이어서 묻기" }), { target: { value: "쓰다 만 질문" } });
-    fireEvent.click(screen.getByRole("button", { name: "open-root2", hidden: true }));
+    fireEvent.click(screen.getByText("open-root2"));
     expect(await within(dialog).findByText("둘째 스레드 답")).toBeInTheDocument();
     expect(within(dialog).getByRole("textbox", { name: "이어서 묻기" })).toHaveValue("");
   });
@@ -222,7 +222,7 @@ describe("per-thread state", () => {
     await waitFor(() => expect(api.startDeepLecture).toHaveBeenCalledWith("root1"));
     expect(await within(dialog).findByText(/심화 강의를 만들고 있어요/)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "open-root2", hidden: true }));
+    fireEvent.click(screen.getByText("open-root2"));
     expect(await within(dialog).findByText("둘째 스레드 답")).toBeInTheDocument();
     expect(within(dialog).queryByText(/심화 강의를 만들고 있어요/)).toBeNull();
     expect(within(dialog).getByRole("button", { name: "이 대화로 심화 강의 만들기" })).toBeEnabled();

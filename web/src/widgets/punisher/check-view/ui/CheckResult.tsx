@@ -60,9 +60,9 @@ function ConfidentErrors({ rows }: { rows: ResultRow[] }) {
   const list = confidentErrors(rows);
   if (list.length === 0) { return null; }
   return (
-    <aside className="mb-2 rounded-md border-l-2 border-warning bg-warning-subtle px-3 py-2 text-sm">
+    <aside className="mb-2 border-l-2 border-warning bg-warning-subtle px-3 py-2 text-sm">
       <p className="font-semibold text-warning">{t.confidentErrors(list.length)}</p>
-      <ul className="mt-1 list-disc pl-5 text-fg-secondary">
+      <ul className="mt-1 list-disc pl-6 text-fg-secondary">
         {list.map((r) => (
           <li key={r.itemId} className="break-keep">{r.text}</li>
         ))}
@@ -181,7 +181,7 @@ export const CheckResult = forwardRef<HTMLDivElement, CheckResultProps>(function
           const missing = (row.missing ?? []).join(" · ");
           const relearned = relearnedIds.has(row.objectiveId);
           return (
-            <li key={row.itemId} className="flex flex-col gap-1.5 py-3 text-sm">
+            <li key={row.itemId} className="flex flex-col gap-2 py-3 text-sm">
               <p className="break-keep text-fg">{row.text}</p>
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-fg-secondary">
                 <MasteryDots level={row.levelAfter} />

@@ -133,7 +133,7 @@ export function PanelSheets({ panel, onClose, sections, totalMinutes, lectureId,
 export function LectureAssistPlaceholder({ children }: { children?: ReactNode }) {
   const t = useT(messages);
   return (
-    <p className="break-keep rounded-xl border border-line bg-canvas-elevated p-4 text-sm text-fg-muted shadow-xs">
+    <p className="break-keep border border-line bg-canvas-elevated p-4 text-sm text-fg-muted shadow-xs">
       {children ?? t.assistPlaceholder}
     </p>
   );
